@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Streak</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+@keyframes flr{0%{transform:scale(1,1)}40%{transform:scale(1,.95)}70%{transform:scale(.97,1)}}
+.flr{transform-box:fill-box;transform-origin:50% 100%;animation:flr 1s steps(1,end) infinite}
+@keyframes fli{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.fli{animation:fli .7s steps(1,end) infinite}
+@keyframes spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(1px,-7px);opacity:0}}
+.spk{opacity:0;animation:spk 1.6s steps(7,end) infinite}
+.spk2{animation-delay:-.5s;animation-duration:1.9s}.spk3{animation-delay:-1.1s;animation-duration:1.4s}
+@keyframes cfly{0%{transform:translate(0,0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.cf{position:absolute;left:0;top:0;width:6px;height:6px;opacity:0;animation:cfly .9s steps(9,end) 1 forwards}
+@keyframes stampin{0%{transform:rotate(-6deg) scale(1.6);opacity:0}60%{transform:rotate(-6deg) scale(.95);opacity:1}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+.stamp{animation:stampin .4s steps(5,end) 1}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:{{t.bg}};color:{{t.text}};font-family:Inter,system-ui,sans-serif">
+
+  <div style="position:absolute;left:0;right:0;top:0;height:64px;box-sizing:border-box;padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center">
+    <h1 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:26px;font-weight:600;line-height:32px">Streak</h1>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;height:32px;box-sizing:border-box;padding:0 12px;border-radius:16px;border:1px solid {{t.border}};font-size:13px;font-weight:600;color:{{t.muted}}">Sample data</div>
+      <button aria-label="Switch between day and night theme" onClick="{{toggleTime}}" style="width:44px;height:44px;border-radius:22px;background:{{t.chip}};color:{{t.text}};display:flex;align-items:center;justify-content:center">
+        <sc-if value="{{isDay}}" hint-placeholder-val="{{ false }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+        </sc-if>
+        <sc-if value="{{isNight}}" hint-placeholder-val="{{ true }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        </sc-if>
+      </button>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;top:64px;bottom:0;overflow-y:auto;padding:0 20px 96px;box-sizing:border-box">
+
+    <div style="display:flex;gap:8px">
+      <div style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;background:{{t.chip}};border:1px solid {{t.border}};font-size:14px;font-weight:600;color:{{t.text}}">
+        <svg width="16" height="16" viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true"><g fill="#E5484D"><rect x="7" y="0" width="2" height="2"/><rect x="5" y="4" width="5" height="2"/><rect x="3" y="8" width="10" height="2"/><rect x="2" y="10" width="12" height="6"/><rect x="5" y="18" width="6" height="2"/></g><g fill="#FFD84D"><rect x="6" y="12" width="4" height="6"/></g></svg>
+        {{streakNum}}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;background:{{t.chip}};border:1px solid {{t.border}};font-size:14px;font-weight:600;color:{{t.text}}">
+        <svg width="16" height="16" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="#4FB8E0"><rect x="3" y="0" width="1" height="7"/><rect x="0" y="3" width="7" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/></g></svg>
+        1 freeze
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;background:{{t.chip}};border:1px solid {{t.border}};font-size:14px;font-weight:600;color:{{t.text}}">
+        <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><g fill="{{t.gold}}"><rect x="1" y="0" width="6" height="1"/><rect x="0" y="1" width="8" height="2"/><rect x="1" y="3" width="6" height="1"/><rect x="2" y="4" width="4" height="1"/><rect x="3" y="5" width="2" height="1"/><rect x="2" y="6" width="4" height="2"/></g></svg>
+        Best 11
+      </div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;margin-top:12px;background:{{t.card}};border:1px solid {{t.border}};border-radius:24px;padding:16px;box-sizing:border-box">
+      <div style="position:absolute;left:-10px;top:-6px;width:170px;height:170px;border-radius:85px;background:radial-gradient(circle,rgba(255,154,46,0.30),rgba(255,154,46,0) 68%)"></div>
+      <div style="position:relative;display:flex;align-items:center;gap:16px">
+        <svg width="80" height="100" viewBox="0 0 16 20" shape-rendering="crispEdges" role="img" aria-label="Pixel flame" style="flex:none;overflow:visible">
+          <g class="flr"><g fill="#E5484D"><rect x="7" y="0" width="2" height="2"/><rect x="6" y="2" width="4" height="2"/><rect x="5" y="4" width="5" height="2"/><rect x="4" y="6" width="7" height="2"/><rect x="3" y="8" width="10" height="2"/><rect x="2" y="10" width="12" height="6"/><rect x="3" y="16" width="10" height="2"/><rect x="5" y="18" width="6" height="2"/></g></g>
+          <g class="fli"><g fill="#FF9A2E"><rect x="6" y="6" width="3" height="2"/><rect x="5" y="8" width="6" height="2"/><rect x="4" y="10" width="8" height="2"/><rect x="4" y="12" width="8" height="4"/><rect x="5" y="16" width="6" height="2"/><rect x="6" y="18" width="4" height="2"/></g>
+          <g fill="#FFD84D"><rect x="7" y="10" width="2" height="2"/><rect x="6" y="12" width="4" height="4"/><rect x="6" y="16" width="4" height="2"/></g></g>
+          <g fill="#7A1F10"><rect x="6" y="13" width="1" height="2"/><rect x="9" y="13" width="1" height="2"/></g>
+          <g class="spk"><rect x="5" y="1" width="1" height="1" fill="#FFD84D"/></g><g class="spk spk2"><rect x="10" y="2" width="1" height="1" fill="#FF9A2E"/></g><g class="spk spk3"><rect x="8" y="0" width="1" height="1" fill="#FFD84D"/></g>
+        </svg>
+        <div>
+          <div style="font-family:Doto,'DotGothic16',monospace;font-size:84px;font-weight:700;line-height:88px">{{streakNum}}</div>
+          <div style="font-family:'Pixelify Sans',monospace;font-size:20px;font-weight:600;line-height:24px">day streak</div>
+        </div>
+      </div>
+      <div style="position:relative;margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;color:{{t.text2}}">
+        <div>{{nextLine}}</div>
+        <div style="color:{{t.muted}}">{{progressLabel}}</div>
+      </div>
+      <div style="position:relative;margin-top:6px;height:10px;box-sizing:border-box;border-radius:5px;background:{{t.chip}};border:1px solid {{t.border}};overflow:hidden"><div style="height:8px;border-radius:4px;width:{{progressW}};background:#FF9A2E"></div></div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:'Pixelify Sans',monospace;font-size:20px;font-weight:600;line-height:26px">This week</div>
+      <div style="display:flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:14px;background:{{t.chip}};font-size:12px;font-weight:600;color:{{t.chipText}}">
+        <svg width="12" height="12" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="#4FB8E0"><rect x="3" y="0" width="1" height="7"/><rect x="0" y="3" width="7" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/></g></svg>
+        Freeze saved Dec 8
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;gap:6px">
+      <sc-for list="{{week}}" as="item" hint-placeholder-count="7">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="font-size:12px;font-weight:600;color:{{item.labelColor}}">{{item.label}}</div>
+          <div style="width:100%;max-width:46px;height:46px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;background:{{item.bg}};border:{{item.border}}">
+            <sc-if value="{{item.isDone}}" hint-placeholder-val="{{ false }}">
+              <svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" role="img" aria-label="Checked in"><rect x="3" y="3" width="2" height="5" fill="#2F7D4A"/><rect x="2" y="0" width="4" height="3" fill="#5FCB71"/><rect x="0" y="4" width="3" height="1" fill="#5FCB71"/><rect x="5" y="5" width="3" height="1" fill="#5FCB71"/></svg>
+            </sc-if>
+            <sc-if value="{{item.isFreeze}}" hint-placeholder-val="{{ false }}">
+              <svg width="22" height="22" viewBox="0 0 7 7" shape-rendering="crispEdges" role="img" aria-label="Saved by a freeze"><g fill="#4FB8E0"><rect x="3" y="0" width="1" height="7"/><rect x="0" y="3" width="7" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/></g></svg>
+            </sc-if>
+            <sc-if value="{{item.isPending}}" hint-placeholder-val="{{ false }}">
+              <svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" role="img" aria-label="Today, not checked in yet"><rect x="3" y="3" width="2" height="2" fill="{{item.seed}}"/></svg>
+            </sc-if>
+          </div>
+          <div style="font-size:12px;color:{{item.dateColor}}">{{item.date}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="position:relative;margin-top:16px;background:{{t.card}};border:1px solid {{t.border}};border-radius:24px;padding:16px;box-sizing:border-box">
+      <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{checkIn}}" style="display:block;width:100%;height:48px;border-radius:16px;background:{{t.accent}};color:{{t.accentFg}};font-size:15px;font-weight:600;box-shadow:0 4px 0 {{t.accentDark}}">Check in today</button>
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:{{t.muted}}">Free signed message. Nothing is sent or spent.</div>
+      </sc-if>
+      <sc-if value="{{signing}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;box-sizing:border-box;border-radius:16px;background:{{t.chip}};border:1px solid {{t.accent}};color:{{t.text}};font-size:15px;font-weight:600">
+          <svg width="30" height="8" viewBox="0 0 15 4" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="3" height="3" fill="{{t.accent}}"/><rect x="6" y="0" width="3" height="3" fill="#9A93EC"/><rect x="12" y="0" width="3" height="3" fill="{{t.muted}}"/></svg>
+          Waiting for your wallet
+        </div>
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:{{t.muted}}">Approve in your wallet app.</div>
+      </sc-if>
+      <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:10px">
+          <button style="flex:1;height:48px;border-radius:16px;background:{{t.text}};color:{{t.bg}};font-size:15px;font-weight:600;box-shadow:0 4px 0 {{t.edge}}">Share to X</button>
+          <button onClick="{{redo}}" style="width:104px;height:48px;border-radius:16px;background:{{t.chip}};border:1px solid {{t.border}};color:{{t.text}};font-size:15px;font-weight:600;box-shadow:0 4px 0 {{t.edge}}">Redo</button>
+        </div>
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:{{t.muted}}">Signature 4tY8…Qm2c (sample)</div>
+        <div aria-hidden="true" style="position:absolute;left:50%;top:24px;width:0;height:0;pointer-events:none"><div class="cf" style="--x:-70px;--y:-60px;background:#FFD84D;animation-delay:0.00s"></div><div class="cf" style="--x:-45px;--y:-85px;background:#FF9A2E;animation-delay:0.04s"></div><div class="cf" style="--x:-20px;--y:-70px;background:#5FCB71;animation-delay:0.08s"></div><div class="cf" style="--x:10px;--y:-90px;background:#4FB8E0;animation-delay:0.12s"></div><div class="cf" style="--x:35px;--y:-75px;background:#E5484D;animation-delay:0.00s"></div><div class="cf" style="--x:60px;--y:-85px;background:#9A93EC;animation-delay:0.04s"></div><div class="cf" style="--x:80px;--y:-55px;background:#FFD84D;animation-delay:0.08s"></div><div class="cf" style="--x:-85px;--y:-30px;background:#FF9A2E;animation-delay:0.12s"></div><div class="cf" style="--x:90px;--y:-25px;background:#5FCB71;animation-delay:0.00s"></div><div class="cf" style="--x:-30px;--y:-40px;background:#4FB8E0;animation-delay:0.04s"></div><div class="cf" style="--x:25px;--y:-45px;background:#E5484D;animation-delay:0.08s"></div><div class="cf" style="--x:55px;--y:-35px;background:#9A93EC;animation-delay:0.12s"></div></div>
+        <div class="stamp" style="position:absolute;right:16px;top:-14px;transform:rotate(-6deg);border:3px solid {{t.gold}};border-radius:6px;padding:1px 8px;font-family:'Pixelify Sans',monospace;font-size:16px;font-weight:600;letter-spacing:1px;color:{{t.gold}};background:{{t.card}}">CHECKED IN</div>
+      </sc-if>
+    </div>
+
+    <div style="margin-top:16px;background:{{t.card}};border:1px solid {{t.border}};border-radius:24px;padding:16px;box-sizing:border-box">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div style="font-family:'Pixelify Sans',monospace;font-size:20px;font-weight:600;line-height:26px">December 2026</div>
+        <div style="font-size:12px;color:{{t.muted}}">{{checkedCount}} check-ins</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px">
+        <div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">M</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">T</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">W</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">T</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">F</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">S</div><div style="text-align:center;font-size:12px;font-weight:600;color:{{t.muted}}">S</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px">
+        <sc-for list="{{cells}}" as="item" hint-placeholder-count="35">
+          <div style="height:34px;box-sizing:border-box;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:{{item.weight}};background:{{item.bg}};color:{{item.fg}};border:{{item.border}}">{{item.n}}</div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;background:{{t.card}};border:1px solid {{t.border}};border-radius:24px;padding:16px;box-sizing:border-box">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div style="font-family:'Pixelify Sans',monospace;font-size:20px;font-weight:600;line-height:26px">Collection</div>
+        <div style="font-size:12px;color:{{t.muted}}">{{ownedCount}} of 6</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px">
+        <sc-for list="{{slots}}" as="item" hint-placeholder-count="6">
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px 10px;box-sizing:border-box;border-radius:18px;background:{{item.bg}};border:{{item.border}}">
+            <div style="width:48px;height:48px;border-radius:14px;overflow:hidden;background:{{item.iconBg}};opacity:{{item.artOp}}">
+              <sc-if value="{{item.ic3}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 14 14" shape-rendering="crispEdges" role="img" aria-label="Stars" style="display:block"><rect width="14" height="14" fill="#14122E"/><g fill="#EDE9FF"><rect x="2" y="2" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="10" y="3" width="3" height="1"/><rect x="9" y="4" width="4" height="3"/><rect x="10" y="7" width="3" height="1"/></g></svg>
+              </sc-if>
+              <sc-if value="{{item.ic7}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 28 28" shape-rendering="crispEdges" role="img" aria-label="Scarf" style="display:block"><rect x="8" y="23" width="4" height="3" fill="#4B44A0"/><rect x="16" y="23" width="4" height="3" fill="#4B44A0"/><rect x="5" y="2" width="4" height="8" fill="#7F77DD"/><rect x="19" y="2" width="4" height="8" fill="#7F77DD"/><rect x="8" y="7" width="12" height="3" fill="#7F77DD"/><rect x="5" y="10" width="18" height="10" fill="#7F77DD"/><rect x="7" y="20" width="14" height="3" fill="#6A62C8"/><rect x="9" y="12" width="2" height="3" fill="#1A1440"/><rect x="17" y="12" width="2" height="3" fill="#1A1440"/><rect x="12" y="16" width="4" height="1" fill="#1A1440"/><rect x="11" y="15" width="1" height="1" fill="#1A1440"/><rect x="16" y="15" width="1" height="1" fill="#1A1440"/><rect x="5" y="17" width="18" height="2" fill="#E5484D"/><rect x="17" y="19" width="3" height="5" fill="#E5484D"/></svg>
+              </sc-if>
+              <sc-if value="{{item.ic14}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 28 28" shape-rendering="crispEdges" role="img" aria-label="Glasses" style="display:block"><rect x="8" y="23" width="4" height="3" fill="#4B44A0"/><rect x="16" y="23" width="4" height="3" fill="#4B44A0"/><rect x="5" y="2" width="4" height="8" fill="#7F77DD"/><rect x="19" y="2" width="4" height="8" fill="#7F77DD"/><rect x="8" y="7" width="12" height="3" fill="#7F77DD"/><rect x="5" y="10" width="18" height="10" fill="#7F77DD"/><rect x="7" y="20" width="14" height="3" fill="#6A62C8"/><rect x="7" y="11" width="6" height="5" fill="#1A1440"/><rect x="15" y="11" width="6" height="5" fill="#1A1440"/><rect x="8" y="12" width="4" height="3" fill="#7CCBF5"/><rect x="16" y="12" width="4" height="3" fill="#7CCBF5"/><rect x="13" y="12" width="2" height="1" fill="#1A1440"/><rect x="12" y="17" width="4" height="1" fill="#1A1440"/></svg>
+              </sc-if>
+              <sc-if value="{{item.ic30}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 28 28" shape-rendering="crispEdges" role="img" aria-label="Crown" style="display:block"><rect x="8" y="23" width="4" height="3" fill="#4B44A0"/><rect x="16" y="23" width="4" height="3" fill="#4B44A0"/><rect x="5" y="4" width="4" height="8" fill="#7F77DD"/><rect x="19" y="4" width="4" height="8" fill="#7F77DD"/><rect x="8" y="9" width="12" height="3" fill="#7F77DD"/><rect x="5" y="12" width="18" height="9" fill="#7F77DD"/><rect x="7" y="21" width="14" height="2" fill="#6A62C8"/><rect x="9" y="14" width="2" height="3" fill="#1A1440"/><rect x="17" y="14" width="2" height="3" fill="#1A1440"/><rect x="12" y="18" width="4" height="1" fill="#1A1440"/><rect x="9" y="6" width="10" height="3" fill="#F5C84B"/><rect x="9" y="3" width="2" height="3" fill="#F5C84B"/><rect x="13" y="1" width="2" height="5" fill="#F5C84B"/><rect x="17" y="3" width="2" height="3" fill="#F5C84B"/><rect x="13" y="7" width="2" height="1" fill="#E5484D"/></svg>
+              </sc-if>
+              <sc-if value="{{item.ic60}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 14 14" shape-rendering="crispEdges" role="img" aria-label="Gold dome rim" style="display:block"><rect width="14" height="14" fill="#14122E"/><g fill="#F5C84B"><rect x="4" y="1" width="6" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="10" y="2" width="2" height="1"/><rect x="1" y="3" width="1" height="2"/><rect x="12" y="3" width="1" height="2"/><rect x="0" y="5" width="1" height="7"/><rect x="13" y="5" width="1" height="7"/><rect x="0" y="12" width="14" height="1"/></g><rect x="6" y="8" width="2" height="4" fill="#5FCB71"/><rect x="4" y="9" width="2" height="1" fill="#5FCB71"/></svg>
+              </sc-if>
+              <sc-if value="{{item.ic100}}" hint-placeholder-val="{{ false }}">
+                <svg width="48" height="48" viewBox="0 0 14 14" shape-rendering="crispEdges" role="img" aria-label="Glowing aura" style="display:block"><rect width="14" height="14" fill="#2A2058"/><rect x="2" y="2" width="10" height="10" fill="#4B3C8F"/><rect x="4" y="4" width="6" height="6" fill="#7F77DD"/><rect x="6" y="6" width="2" height="2" fill="#FAC775"/></svg>
+              </sc-if>
+            </div>
+            <sc-if value="{{item.locked}}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:11px;background:{{item.lockBg}};display:flex;align-items:center;justify-content:center">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{item.lockFg}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Locked"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              </div>
+            </sc-if>
+            <div style="margin-top:4px;font-size:13px;font-weight:600;color:{{item.titleColor}}">{{item.title}}</div>
+            <div style="font-size:12px;font-weight:600;color:{{item.statusColor}}">{{item.status}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:16px;right:16px;bottom:12px;height:64px;box-sizing:border-box;padding:0 10px;border-radius:32px;display:flex;align-items:center;justify-content:space-between;background:{{t.navBg}};border:1px solid {{t.border}};backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)">
+    <a href="Main.dc.html" aria-label="Home" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:{{t.muted}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+    </a>
+    <a href="Tokens.dc.html" aria-label="Tokens" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:{{t.muted}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>
+    </a>
+    <a href="Discover.dc.html" aria-label="Discover" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:{{t.muted}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+    </a>
+    <a href="Streak.dc.html" aria-label="Streak" aria-current="page" style="display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 14px;border-radius:22px;background:{{t.accentSoft}};color:{{t.navActive}};font-size:12px;font-weight:600">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>
+      Streak
+    </a>
+    <a href="Widgets.dc.html" aria-label="Widgets" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:{{t.muted}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const h = new Date().getHours();
+    this.state = { time: (h >= 6 && h < 18) ? 'day' : 'night', phase: 'idle' };
+  }
+  renderVals() {
+    const day = this.state.time === 'day';
+    const phase = this.state.phase;
+    const isDone = phase === 'done';
+    const t = day
+      ? { bg: '#F6F3FF', card: '#FFFFFF', border: '#E3DCFA', text: '#1D1738', text2: '#4A4375', muted: '#6B6590', accent: '#5B4BDB', accentDark: '#3F32A8', accentFg: '#FFFFFF', accentSoft: 'rgba(91,75,219,0.16)', navActive: '#4636C9', gain: '#187A3C', loss: '#C42B31', navBg: 'rgba(255,255,255,0.78)', chip: '#EFEAFF', chipText: '#4A4375', gold: '#B8860B', edge: 'rgba(29,23,56,0.28)' }
+      : { bg: '#0E0B1A', card: '#1B1633', border: '#2A2450', text: '#EDE9FF', text2: '#B7B0DD', muted: '#9A93B8', accent: '#6C5CE7', accentDark: '#4637B8', accentFg: '#FFFFFF', accentSoft: 'rgba(108,92,231,0.22)', navActive: '#B3A8FF', gain: '#5FCB71', loss: '#F2555A', navBg: 'rgba(27,22,51,0.78)', chip: '#241D45', chipText: '#B7B0DD', gold: '#F5C84B', edge: 'rgba(0,0,0,0.5)' };
+    const doneBg = day ? '#DDF3E4' : '#1F3D2B';
+    const freezeBg = day ? '#D8F2FC' : '#16384A';
+    const doneFg = day ? '#FFFFFF' : '#0E0B1A';
+    const streak = isDone ? 6 : 5;
+
+    const weekDefs = [
+      { label: 'Tue', date: 8, kind: 'freeze' },
+      { label: 'Wed', date: 9, kind: 'done' },
+      { label: 'Thu', date: 10, kind: 'done' },
+      { label: 'Fri', date: 11, kind: 'done' },
+      { label: 'Sat', date: 12, kind: 'done' },
+      { label: 'Sun', date: 13, kind: 'done' },
+      { label: 'Mon', date: 14, kind: isDone ? 'done' : 'today' }
+    ];
+    const week = weekDefs.map((d) => {
+      const today = d.date === 14;
+      return {
+        label: d.label,
+        date: d.date,
+        labelColor: today ? t.text : t.muted,
+        dateColor: today ? t.text : t.muted,
+        isDone: d.kind === 'done',
+        isFreeze: d.kind === 'freeze',
+        isPending: d.kind === 'today',
+        seed: t.accent,
+        bg: d.kind === 'done' ? doneBg : (d.kind === 'freeze' ? freezeBg : t.card),
+        border: d.kind === 'today' ? ('2px solid ' + t.accent) : ('1px solid ' + t.border)
+      };
+    });
+
+    const cells = [];
+    cells.push({ n: '', bg: 'transparent', fg: t.muted, border: '1px solid transparent', weight: 400 });
+    for (let n = 1; n <= 31; n++) {
+      let c;
+      if (n <= 7) c = { bg: t.chip, fg: t.muted, border: '1px solid transparent', weight: 400 };
+      else if (n === 8) c = { bg: '#6FD3F5', fg: '#0E0B1A', border: '1px solid transparent', weight: 600 };
+      else if (n >= 9 && n <= 13) c = { bg: t.gain, fg: doneFg, border: '1px solid transparent', weight: 600 };
+      else if (n === 14) c = isDone
+        ? { bg: t.gain, fg: doneFg, border: '2px solid ' + t.gain, weight: 700 }
+        : { bg: 'transparent', fg: t.text, border: '2px solid ' + t.accent, weight: 700 };
+      else c = { bg: 'transparent', fg: t.muted, border: '1px solid ' + t.border, weight: 400 };
+      c.n = n;
+      cells.push(c);
+    }
+    while (cells.length < 35) cells.push({ n: '', bg: 'transparent', fg: t.muted, border: '1px solid transparent', weight: 400 });
+    const checkedCount = isDone ? 6 : 5;
+
+    const defs = [
+      { id: 3, key: 'ic3', title: 'Stars', short: 'stars', iconBg: '#14122E' },
+      { id: 7, key: 'ic7', title: 'Scarf', short: 'scarf', iconBg: day ? '#EFEAFF' : '#241D45' },
+      { id: 14, key: 'ic14', title: 'Glasses', short: 'glasses', iconBg: day ? '#EFEAFF' : '#241D45' },
+      { id: 30, key: 'ic30', title: 'Crown', short: 'crown', iconBg: day ? '#EFEAFF' : '#241D45' },
+      { id: 60, key: 'ic60', title: 'Gold rim', short: 'gold rim', iconBg: '#14122E' },
+      { id: 100, key: 'ic100', title: 'Aura', short: 'aura', iconBg: '#2A2058' }
+    ];
+    const nextDef = defs.find((d) => d.id > streak) || defs[defs.length - 1];
+    const nextReq = nextDef.id;
+    let owned = 0;
+    const slots = defs.map((d) => {
+      const reached = streak >= d.id;
+      const next = !reached && d.id === nextReq;
+      if (reached) owned++;
+      const o = {
+        title: d.title,
+        iconBg: d.iconBg,
+        bg: next ? t.chip : t.card,
+        border: next ? ('2px solid ' + t.accent) : ('1px solid ' + (reached ? t.gain : t.border)),
+        artOp: (reached || next) ? 1 : 0.4,
+        locked: !reached,
+        lockBg: t.chip,
+        lockFg: t.text2,
+        titleColor: t.text,
+        status: reached ? 'Owned' : ('Day ' + d.id),
+        statusColor: reached ? t.gain : (next ? t.navActive : t.muted),
+        ic3: false, ic7: false, ic14: false, ic30: false, ic60: false, ic100: false
+      };
+      o[d.key] = true;
+      return o;
+    });
+    const nd = nextReq - streak;
+    const nextLine = nd + (nd === 1 ? ' day' : ' days') + ' to the ' + nextDef.short;
+    const progressW = Math.min(100, Math.round((streak / nextReq) * 100)) + '%';
+    const progressLabel = streak + ' / ' + nextReq;
+
+    return {
+      t: t,
+      isDay: day,
+      isNight: !day,
+      streakNum: String(streak),
+      nextLine: nextLine,
+      progressLabel: progressLabel,
+      progressW: progressW,
+      week: week,
+      cells: cells,
+      checkedCount: checkedCount,
+      slots: slots,
+      ownedCount: owned,
+      idle: phase === 'idle',
+      signing: phase === 'signing',
+      done: isDone,
+      toggleTime: () => this.setState({ time: this.state.time === 'day' ? 'night' : 'day' }),
+      checkIn: () => {
+        this.setState({ phase: 'signing' });
+        setTimeout(() => this.setState({ phase: 'done' }), 1600);
+      },
+      redo: () => this.setState({ phase: 'idle' })
+    };
+  }
+}
+</script>
+</body>
+</html>

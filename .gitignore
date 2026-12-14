@@ -1,0 +1,27 @@
+*.iml
+*.jks
+*.keystore
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# secrets and local config
+.env
+*.env
+!.env.example
+!proxy/.env.example
+proxy/node_modules
+proxy/.vercel
+*.pem
+keystore.properties

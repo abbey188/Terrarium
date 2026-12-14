@@ -1,0 +1,67 @@
+# Terrarium: build brief for Claude Code
+
+Native Android app (Kotlin, Jetpack Compose, Glance) for the Superteam Earn **Long Tail** hackathon, Seeker Mobile Apps track (CoinGecko API + Solana Mobile).
+**Hard deadline: Dec 15 2026 23:59 UTC (Dec 16 00:59 Lagos).** Aim to submit by 20:00 Lagos on Dec 15. Owner: Tobi (Lagos, UTC+1). Be fast, build the must-list first, and never leave the app in a non-building state.
+
+## What it is
+A **portfolio, not a wallet**: it holds no keys. The wallet signs; the app reads. The portfolio is drawn as a pixel-art glass-dome garden: each token is a plant, the token logo is the bloom, stem height is the token's share of the wallet. A small creature's mood and the weather follow the 24h portfolio change. A home-screen widget shows the same scene. One line: "Terrarium, your portfolio, alive on your home screen."
+Design source of truth: `docs/DESIGN-SPEC.md` (tokens, components, sample data) and `docs/design/*.dc.html` (7 screen boards: Main, Moved, Widgets, Tokens, Token, Discover, Streak; open as text, they hold the exact layout, colours and pixel-art SVG). Match them.
+
+## Repo state (verified)
+- Template: `kotlin-compose-minimal` from solana-mobile (Seeker Connect). Do NOT restart from another template; the track requires an official one and a reskin-only entry is disqualified, so we add real features.
+- `namespace`/`applicationId` is `com.terrarium`. **Task 0: rename to `com.tobirama.terrarium`** (namespace, applicationId, folders, manifest, tests) before any other work. The package name is permanent on the dApp Store.
+- Stack pinned by the template: AGP 9.3.2, Kotlin 2.4.10, compileSdk/targetSdk 37, minSdk 26, JDK 21, Compose BOM 2026.08.00, `seeker-connect` 0.2.0. **Do not upgrade any of them.** Add libraries only as needed (kotlinx-serialization, OkHttp or Ktor, Glance, WorkManager, DataStore).
+- `MainViewModel` already does connect, restore, signMessages, disconnect through `SeekerConnect`. Keep that flow. It is set to `chain = "solana:devnet"` and a placeholder `DappIdentity` URL (`https://yourdapp.com`): set the chain to mainnet for real reads and put a real URL (the GitHub repo or a simple page).
+- Verified on the Pixel 8 API 35 emulator: Connect with Seeker works with the Mock MWA Wallet, and **Sign message works** (needs a screen lock plus simulated fingerprint on the emulator).
+- `.claude/skills/solana-dev` and `.agents/skills/solana-dev` came with the template; use them for Solana questions.
+- Builds: run from Android Studio or `gradlew.bat` on Windows. Do not run Gradle from WSL against `/mnt/c` (very slow).
+
+## Security rules (a leaked key disqualifies the entry)
+1. **No API key, token or server secret in the APK, the repo, screenshots or the video.** Keys live only in `proxy/.env` (gitignored). The app talks to our proxy, never to CoinGecko or Helius directly.
+2. `.env`, `*.jks`, `*.keystore`, `local.properties` stay gitignored. Commit `proxy/.env.example` with empty values.
+3. The app never holds private keys. The check-in is a **free signed message** (`signMessages`), not a transaction.
+4. Never show a plain-text key anywhere in the demo.
+5. Do not run `git push`; the owner pushes. Local commits at each milestone are fine. Only run git inside this folder.
+6. The weed alert is a **risk signal, not financial advice**; say so in the UI where it appears.
+7. "Data provided by CoinGecko" with a link to coingecko.com must be visible in the app.
+
+## Architecture
+- **PortfolioSnapshot** is the single contract (serialisable): wallet address, total USD, 24h change % and USD, `fx` (USD to NGN), per-token {mint, symbol, share, price, change24h, valueUsd, gtScore, risky}, sparkline points, `asOf`, `source` (live | cached | sample).
+- Everything (screens, widget, mood and weather) renders from a snapshot. **The widget never fetches; it renders the last cached snapshot** (DataStore JSON). A WorkManager job (15 min minimum) fetches from the proxy and updates the cache, then updates the widgets.
+- Packages under `com.tobirama.terrarium`: `data` (proxy client, snapshot cache, sample data), `domain` (weather, mood, what-moved, streak), `ui` (screens, theme, components, garden canvas), `widget` (Glance), `wallet` (existing Seeker Connect code).
+- **Demo-safe mode is first-class:** a bundled `sample_snapshot.json` (numbers in the design spec) plus a "Demo controls" sheet (force weather state, day/night, replay) so the video and screenshots never depend on live data. Real mode reads the connected or pasted address through the proxy and falls back to cached, then to sample, if the proxy fails. Always show the `source` as a small chip.
+
+### Weather rules (24h portfolio change)
+| State | Change | Caption | Sky (day) |
+|---|---|---|---|
+| Rainbow | >= +8% or new 7-day high | New high | #7FD0F5 to #F6E3F0 (aurora at night) |
+| Sunny | +1% to +8% | Steady | #6EC6FF to #BFE9FF |
+| Partly cloudy | -1% to +1% | Mixed | #8FB8D8 to #D6E6F2 |
+| Drizzle | -1% to -5% | Soft dip | #7A8FA3 to #A9B7C2 |
+| Storm | <= -5% | Sharp drop | #2E3550 to #55607A, lightning #FFF3A0 |
+Mood chips: Thriving/Steady, Cautious, Rattled, Glowing. Time of day follows the phone clock, with a sun/moon toggle in Demo controls.
+
+### What moved
+Contribution per token = weight x 24h move (e.g. 38% x +7.5% = +2.85 pts). Separate market moves from deposits and withdrawals so a deposit is never shown as a gain. The creature speaks the top mover in one line.
+
+## Data plan (verify each endpoint before relying on it)
+- Proxy: small hosted service (Vercel function or Cloudflare Worker), caches 60s. Routes: `GET /portfolio?wallet=`, `GET /token/{mint}`, `GET /discover`. Provide `proxy/.env.example` with `COINGECKO_API_KEY=` and `HELIUS_API_KEY=`.
+- CoinGecko (paid base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`): token prices in batch, pool OHLCV for charts (`/onchain/networks/solana/pools/{pool}/ohlcv/{day|hour|minute}`), token info with GT Score and safety fields, new_pools and trending_pools for Discover. The megafilter and wallet-PnL endpoints need the Analyst plan; **the key's tier is unconfirmed, so test it first and design around Demo plan limits** (use Helius for balances).
+- Helius Wallet API for balances: `GET https://api.helius.xyz/v1/wallet/{wallet}/balances` (called only from the proxy).
+- GT Score under 50 is a "weed"; 80+ is healthy. FX: USD to NGN from the proxy (sample 1,540).
+
+## Build order (cut from the bottom, never from the top)
+**Must (target 8h):** Task 0 rename; theme, fonts (Pixelify Sans, Doto, Inter in `res/font`) and tokens; PortfolioSnapshot plus sample data; **Home** (dome with token-bloom plants, weather, mood, hero value, USD/NGN, allocation bar); **widget** (hero 4x2 with tap-to-cycle strip Value, Streak, 24h chart, New seed, plus 2x2); **Tokens list and Token detail** (chart, GT Score verdict, risk signals); proxy with live data; wallet connect with sample-wallet fallback.
+**If time:** What moved (with What-if slider), Discover with Seeds, Streak with the signed check-in and the collection grid.
+**Stretch:** Replay scrub, tap-the-creature, widget tap-burst animation, share card, read-only "paste an address".
+Animation: one `withFrameNanos` loop at 12-15 fps, 30-60 particles, stops when the app is not resumed, respects reduce-motion. Widgets are static images: draw the scene into an `android.graphics.Bitmap` with `Canvas.drawRect`, pre-scaled by an integer factor and sized to the widget in dp (RemoteViews memory cap is about 6 x screen w x h bytes), bake day/night into the bitmap, and cycle panels by writing an index to Glance state on tap. Auto-flip is unverified, so use tap-to-cycle.
+
+## Submission checklist (do last, but reserve the final 4 hours)
+- Public repo, official template history kept, `.env.example`, README with: setup steps, "How CoinGecko API is used", "How Solana Mobile is used", 2-4 screenshots or GIFs, and the APK link.
+- Release-signed APK (generate a keystore locally, never commit it), 512x512 icon, 1200x600 banner, 4-8 screenshots for the dApp Store.
+- Demo video at most 3 minutes showing the wallet flow, with the widget on a real home screen.
+- Check on a physical device if one is available; the widget must be tested on real hardware or at least the emulator launcher.
+- Open items: confirm the key tier, check "Terrarium" for a dApp Store name clash, SKR / Genesis Token bonus reads if time allows.
+
+## How to work
+Read this file and `docs/DESIGN-SPEC.md` first. Do Task 0, confirm the app still builds and connects, then follow the build order. After each screen, build and run on the emulator and compare against its board in `docs/design`. Keep commits small. Report anything blocked in one line instead of working around the security rules.
