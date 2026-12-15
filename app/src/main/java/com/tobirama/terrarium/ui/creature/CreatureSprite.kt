@@ -37,15 +37,15 @@ data class CreatureLook(
     val coffee: Boolean = false, val aura: Boolean = false, val sneezePuff: Boolean = false, val seed: Boolean = false,
 )
 
-private val EXCITED = Triple(px(0xFF8F87F0), px(0xFF7A72E0), px(0xFFB0AAFF))
-private val SADC = Triple(px(0xFF6F69B8), px(0xFF5C57A0), px(0xFF8A84CC))
 private val SICKC = Triple(px(0xFF8DB89A), px(0xFF739E82), px(0xFFB3D6BC))
 
 private fun CreatureLook.body(c: Triple<Int, Int, Int>) = copy(bodyC = c.first, bodyD = c.second, bodyL = c.third)
 
 /** Priority when layers collide: Moment, then Sick, then Sleepy or Wired, then Mood (applied last wins). */
-fun lookOf(m: Mood, h: Health, e: Energy, v: Moment?): CreatureLook {
-    var o = CreatureLook()
+fun lookOf(m: Mood, h: Health, e: Energy, v: Moment?, palette: CreaturePalette = CreaturePalette.LAVENDER): CreatureLook {
+    val EXCITED = palette.excited
+    val SADC = palette.sad
+    var o = CreatureLook().body(palette.body)
     o = when (m) {
         Mood.ECSTATIC -> o.body(EXCITED).copy(eyes = Eyes.STARS, mouth = Mouth.GRIN, sparkles = true, confetti = true, hearts = true, earTips = true, anim = BodyAnim.JUMP)
         Mood.THRIVING -> o.copy(eyes = Eyes.HAPPY, mouth = Mouth.SMILE, hearts = true, sparkles = true, anim = BodyAnim.BOUNCE)
@@ -84,7 +84,8 @@ fun lookOf(m: Mood, h: Health, e: Energy, v: Moment?): CreatureLook {
     return o
 }
 
-fun lookOf(s: CreatureState): CreatureLook = lookOf(s.mood, s.health, s.energy, s.moment)
+fun lookOf(s: CreatureState, palette: CreaturePalette = CreaturePalette.LAVENDER): CreatureLook =
+    lookOf(s.mood, s.health, s.energy, s.moment, palette)
 
 private const val INK = 0xFF1A1440.toInt()
 private const val PALE = 0xFFEDE9FF.toInt()

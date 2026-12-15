@@ -148,7 +148,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = onboardingCloseable) { onboarding = null }
                     OnboardingScreen(
                         start = step,
-                        look = lookOf(state.creature),
+                        look = lookOf(state.creature, state.palette),
                         night = state.night,
                         connecting = walletState.isLoading,
                         connectError = walletState.message?.takeIf { it.startsWith("Failed") }?.let { "Connect did not finish. Try again or use sample data." },
@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
                 } else Box(Modifier.fillMaxSize()) {
                     when (tab) {
                         Tab.HOME -> if (movedOpen && state.snapshot != null) MovedScreen(
-                            snap = state.snapshot!!, details = state.details, look = lookOf(state.creature), night = state.night,
+                            snap = state.snapshot!!, details = state.details, look = lookOf(state.creature, state.palette), night = state.night,
                             onToggleNight = home::toggleNight, onBack = { movedOpen = false },
                             onNeedDetails = { mints -> mints.forEach(home::loadDetail) },
                         ) else HomeScreen(

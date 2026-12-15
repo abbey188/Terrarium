@@ -392,7 +392,7 @@ private fun Dome(
 ) {
     val still = rememberReduceMotion()
     val clock = rememberFrameClock(fps = 12, enabled = !still)
-    val look = lookOf(state.creature)
+    val look = lookOf(state.creature, state.palette)
     val plants = GardenLayout.plants(snap)
     val stable = snap.tokens.filter { it.stable && it.valueUsd > 0 }.maxByOrNull { it.valueUsd }
     val weed = snap.tokens.filter { it.risky }.maxByOrNull { it.valueUsd }

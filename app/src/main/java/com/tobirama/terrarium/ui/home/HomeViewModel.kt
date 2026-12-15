@@ -80,6 +80,9 @@ data class HomeState(
     /** Performance card series by period (value at today's holdings); empty = hide the card. */
     val performance: Map<PerfPeriod, List<Double>> = emptyMap(),
 ) {
+    /** The creature's body colours, from the address on screen (connected, viewed or "sample"). */
+    val palette: com.tobirama.terrarium.ui.creature.CreaturePalette
+        get() = com.tobirama.terrarium.ui.creature.CreaturePalette.of(wallet ?: snapshot?.wallet)
     /** Banner state for data screens. */
     val issue: DataIssue
         get() = when {

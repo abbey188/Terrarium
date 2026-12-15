@@ -87,7 +87,7 @@ class WidgetModel(
 
     fun scene(step: Int): WidgetSceneSpec {
         val k = step.mod(WIDGET_STEPS)
-        val look = lookOf(creature.copy(moment = POSES[k]))
+        val look = lookOf(creature.copy(moment = POSES[k]), com.tobirama.terrarium.ui.creature.CreaturePalette.of(snap.wallet))
         return WidgetSceneSpec(
             weather, night, WidgetSceneSpec.plantsOf(snap), WidgetSceneSpec.stableOf(snap), look, POSE_T[k],
         )

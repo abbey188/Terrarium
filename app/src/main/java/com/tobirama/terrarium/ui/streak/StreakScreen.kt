@@ -359,7 +359,7 @@ private fun CollectionCard(best: Int, next: Reward?, chip: Color, night: Boolean
                     Box(
                         Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (isNext) chip else t.card)
                             .border(if (isNext) 2.dp else 1.dp, when { isNext -> t.accent; owned -> t.gain; else -> t.border }, RoundedCornerShape(18.dp))
-                            .semantics(mergeDescendants = true) { contentDescription = "${r.title}, ${if (owned) "owned" else "unlocks at a ${r.days} day streak"}" },
+                            .semantics(mergeDescendants = true) { contentDescription = "${r.title}, ${if (owned) "unlocked at a ${r.days}-day streak" else "unlocks at a ${r.days}-day streak"}" },
                     ) {
                         Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
