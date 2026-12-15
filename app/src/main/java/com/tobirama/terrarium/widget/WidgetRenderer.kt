@@ -76,10 +76,13 @@ class WidgetModel(
     val asOf: String = runCatching {
         DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(snap.updatedAt).atZone(ZoneId.systemDefault()))
     }.getOrDefault("--:--")
-    val sourceText: String = when (snap.source) {
-        Source.SAMPLE -> "Sample"
-        Source.CACHED -> "Cached"
-        Source.LIVE -> "CoinGecko"
+    /** Sample data is always labelled on the widgets too (same rule and text as the app). */
+    val sample: Boolean = com.tobirama.terrarium.data.DataLabels.showsSample(snap.source)
+    /** Top pill: when the numbers are from; sample data says so instead. */
+    val stampText: String = when {
+        sample -> com.tobirama.terrarium.data.DataLabels.SAMPLE
+        snap.source == Source.CACHED -> "Cached $asOf"
+        else -> "as of $asOf"
     }
 
     fun scene(step: Int): WidgetSceneSpec {
@@ -97,7 +100,7 @@ class WidgetModel(
             3 -> seed?.let { "newest seed ${it.symbol} ${pct(it.gainPct, 0)} since planted" } ?: "no seeds planted yet"
             else -> "wallet $valueText, $pctText today"
         }
-        return "Terrarium, ${weather.caption.lowercase()}. ${CreatureSpeech.describe(feed.creatureName, creature, snap)} $panel. Tap to switch."
+        return "${if (sample) com.tobirama.terrarium.data.DataLabels.SAMPLE_SPOKEN + ". " else ""}Terrarium, ${weather.caption.lowercase()}. ${CreatureSpeech.describe(feed.creatureName, creature, snap)} $panel. Tap to switch."
     }
 }
 
@@ -186,7 +189,7 @@ class WidgetRenderer(private val context: Context) {
         val sceneH = hPx - stripH
         c.scene(m, step, wPx.toFloat(), sceneH, HERO_W, HERO_H, hero = true)
 
-        c.pill(dp(10f), dp(10f), 20f, 8f, "as of ${m.asOf} · ${m.sourceText}", paint(inter, 12f, t.text2), t.pillBg)
+        c.pill(dp(10f), dp(10f), 20f, 8f, m.stampText, paint(if (m.sample) interSemi else inter, 12f, t.text2), t.pillBg)
         c.pill(wPx - dp(10f), sceneH - dp(24f), 20f, 10f, m.caption, paint(interSemi, 12f, t.text), t.pillBg, right = true)
 
         // strip
@@ -279,6 +282,7 @@ class WidgetRenderer(private val context: Context) {
         c.text(m.shortText, box.left + dp(8f), box.top + dp(3f), 28f, vp)
         c.text(m.pctText, box.left + dp(8f), box.top + dp(31f), 16f, pp)
         c.pill(dp(10f), hPx - dp(34f), 20f, 10f, m.caption, paint(interSemi, 12f, t.text), t.pillBg)
+        if (m.sample) c.pill(wPx - dp(10f), hPx - dp(34f), 20f, 8f, com.tobirama.terrarium.data.DataLabels.SAMPLE, paint(interSemi, 11f, t.text2), t.pillBg, right = true)
         c.frame(wPx, hPx, 26f, t.frame)
         return bmp
     }

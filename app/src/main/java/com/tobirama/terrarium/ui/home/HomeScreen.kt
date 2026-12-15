@@ -1,5 +1,8 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.data.DataLabels
+import com.tobirama.terrarium.ui.components.SampleLabel
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -126,7 +129,8 @@ fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
  * back to sample data.
  */
 internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String? = when (s.source) {
-    Source.SAMPLE -> if (offline) "Offline · sample" else null
+    // Sample data always carries the shared SampleLabel instead (offline is in the banner).
+    Source.SAMPLE -> null
     Source.LIVE -> null
     Source.CACHED -> "Cached " + runCatching {
         DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(s.updatedAt).atZone(ZoneId.systemDefault()))
@@ -242,6 +246,7 @@ private fun Header(
             fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (snap != null && DataLabels.showsSample(snap.source)) SampleLabel()
             if (viewing != null) {
                 // Read-only mode: say whose garden this is; tap to change or stop viewing.
                 InfoChip(

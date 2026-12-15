@@ -1,5 +1,8 @@
 package com.tobirama.terrarium.ui.discover
 
+import com.tobirama.terrarium.data.DataLabels
+import com.tobirama.terrarium.ui.components.SampleLabel
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -143,15 +146,8 @@ fun DiscoverScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Discover", Modifier.weight(1f), fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, color = t.text)
-                // A chip only when something is off: offline (tap to retry). Live shows nothing.
-                if (state.offline && !state.loading) {
-                    Box(
-                        Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))
-                            .clickable(onClickLabel = "Retry", onClick = onRefresh).padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("Offline · sample", fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
-                    Spacer(Modifier.width(8.dp))
-                }
+                // Sample seeds always carry the label; offline and Retry live in the banner below.
+                if (DataLabels.showsSample(state.source)) SampleLabel()
             }
 
             // Discover | Seeds (count)

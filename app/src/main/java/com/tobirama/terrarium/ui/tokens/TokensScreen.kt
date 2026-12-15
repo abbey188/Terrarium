@@ -1,5 +1,8 @@
 package com.tobirama.terrarium.ui.tokens
 
+import com.tobirama.terrarium.data.DataLabels
+import com.tobirama.terrarium.ui.components.SampleLabel
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,6 +123,10 @@ internal fun TokensTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) { start() }
+        if (DataLabels.showsSample(snap.source)) {
+            SampleLabel()
+            Spacer(Modifier.width(8.dp))
+        }
         sourceLabel(snap, offline)?.let { label ->
             Box(
                 Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))

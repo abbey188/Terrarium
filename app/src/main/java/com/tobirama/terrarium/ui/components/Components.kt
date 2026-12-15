@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -127,6 +129,23 @@ fun InfoChip(text: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(text, color = t.text2, fontFamily = Inter, fontSize = 13.sp)
+    }
+}
+
+/**
+ * "Sample data": a small, non-tappable label shown wherever the numbers come from the bundled
+ * sample (Home, Tokens, Discover; the widgets draw the same text). See [DataLabels.showsSample].
+ */
+@Composable
+fun SampleLabel(modifier: Modifier = Modifier) {
+    val t = Terrarium.colors
+    Box(
+        modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(t.card)
+            .border(1.dp, t.border, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp)
+            .clearAndSetSemantics { contentDescription = com.tobirama.terrarium.data.DataLabels.SAMPLE_SPOKEN },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(com.tobirama.terrarium.data.DataLabels.SAMPLE, color = t.text2, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
     }
 }
 
