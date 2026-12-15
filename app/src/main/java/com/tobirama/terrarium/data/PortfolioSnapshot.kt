@@ -55,8 +55,6 @@ data class TokenHolding(
     val hasFreezeAuthority: Boolean = false,
     val logoUri: String? = null,
 ) {
-    /** Contribution to the portfolio move in percentage points: weight x 24h move. */
-    val contributionPts: Double get() = share * change24h
 }
 
 @Serializable

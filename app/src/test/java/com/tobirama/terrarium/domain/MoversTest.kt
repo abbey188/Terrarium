@@ -15,11 +15,13 @@ class MoversTest {
         val rows = Movers.rows(snap, details, MovePeriod.TODAY)
         val sol = rows.first()
         assertEquals("SOL", sol.name)
-        assertEquals(2.85, sol.pts, 1e-9) // 38% x +7.5%
+        assertEquals(32.89, sol.usd, 0.01) // $471.39 x 7.5 / 107.5
+        assertEquals(2.73, sol.pts, 0.01)
         val (pct, usd) = Movers.total(snap, rows)
         assertEquals(snap.change24hPct, pct, 0.05)
-        assertEquals(snap.change24hUsd, usd, 0.6)
-        assertEquals("SOL pulled you up 2.85 points.", Movers.speech(sol))
+        assertEquals(snap.change24hUsd, usd, 0.01) // rows sum to the exact total
+        assertEquals(snap.change24hUsd, rows.sumOf { it.usd }, 0.01)
+        assertEquals("SOL pulled you up 2.73 points.", Movers.speech(sol))
     }
 
     @Test fun smallHoldingsFoldIntoOneRow() {
@@ -40,5 +42,18 @@ class MoversTest {
         val (pts, usd) = Movers.whatIf(snap, sol, 10)
         assertEquals(3.8, pts, 1e-9)
         assertEquals(snap.totalUsd * 0.038, usd, 1e-6)
+    }
+
+    @Test fun exactForBigMovesAndEveryDemoWeather() {
+        com.tobirama.terrarium.domain.Weather.entries.forEach { w ->
+            val s = com.tobirama.terrarium.data.SampleData.forWeather(snap, w)
+            val rows = Movers.rows(s, details, MovePeriod.TODAY)
+            assertEquals("$w", s.change24hUsd, rows.sumOf { it.usd }, 0.01)
+            assertEquals("$w", s.change24hPct, Movers.total(s, rows).first, 0.01)
+            assertEquals("$w lands in its weather", w, com.tobirama.terrarium.domain.Weather.of(s))
+        }
+        // A token up 25% that is 77% of the wallet: its dollars can never exceed the wallet's gain.
+        assertEquals(25.0, gainOf(125.0, 25.0), 1e-9)
+        assertEquals(100.0, valueBefore(125.0, 25.0), 1e-9)
     }
 }

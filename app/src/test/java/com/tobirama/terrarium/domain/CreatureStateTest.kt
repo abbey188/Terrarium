@@ -103,8 +103,11 @@ class CreatureStateTest {
         assertEquals(Energy.CALM, state.energy)
         val top = WhatMoved.topInDirection(s)!!
         assertEquals("SOL", top.token.symbol)
-        assertEquals(2.85, top.pts, 0.001)
-        assertEquals(34.30, top.usd, 0.1)
+        // Exact: $471.39 x 7.5 / 107.5 = $32.89, i.e. 2.73 pts of yesterday's $1,204.95.
+        assertEquals(32.89, top.usd, 0.01)
+        assertEquals(2.73, top.pts, 0.01)
+        // Contributions add up to the wallet's 24h change.
+        assertEquals(s.change24hUsd, WhatMoved.contributions(s).sumOf { it.usd }, 0.01)
         assertEquals("SOL lifted you most", WhatMoved.title(s))
         assertEquals("SOL carried you. BONK dragged.", WhatMoved.creatureLine(s))
         for (w in Weather.entries) assertEquals(w, Weather.of(SampleData.forWeather(s, w)))

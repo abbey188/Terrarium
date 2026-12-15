@@ -59,7 +59,7 @@ The creature is one pixel sprite built from stacked layers, so states combine in
 - Signals live in `domain/CreatureState.kt`: `fun creatureOf(snapshot: PortfolioSnapshot, now: Instant): CreatureState(mood, health, energy, moment?)`. Pure function, unit tested against the thresholds above. The Demo controls sheet can override each layer.
 
 ### What moved
-Contribution per token = weight x 24h move (e.g. 38% x +7.5% = +2.85 pts). Separate market moves from deposits and withdrawals so a deposit is never shown as a gain. The creature speaks the top mover in one line.
+Contribution per token = valueNow x c / (1 + c), where c is its move over the period (e.g. $471.39 x 7.5 / 107.5 = +$32.89, 2.73 pts of yesterday's total), so the rows add up exactly to the wallet's change. Separate market moves from deposits and withdrawals so a deposit is never shown as a gain. The creature speaks the top mover in one line.
 
 ## Data plan (verify each endpoint before relying on it)
 - Proxy: small hosted service (Vercel function or Cloudflare Worker), caches 60s. Routes: `GET /portfolio?wallet=`, `GET /token/{mint}`, `GET /discover`. Provide `proxy/.env.example` with `COINGECKO_API_KEY=` and `HELIUS_API_KEY=`.

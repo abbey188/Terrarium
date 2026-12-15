@@ -18,7 +18,7 @@ Built for the Superteam Earn **Long Tail** hackathon, Seeker Mobile Apps track (
 
 ## What it does
 
-- **Home**: the dome garden, the creature, the hero value in USD or NGN, an allocation bar, "what moved" (each token's contribution = share x 24h move) and a risky-token ("weed") card.
+- **Home**: the dome garden, the creature, the hero value in USD or NGN, an allocation bar, "what moved" (each token's contribution = valueNow x c / (1 + c) for its move c, so the rows add up exactly to the 24h change) and a risky-token ("weed") card.
 - **Widgets**: a 4x2 garden with a strip you tap to cycle through Value, Streak, 24h chart and New seed, plus a 2x2 garden. Widgets never fetch; they draw the last cached snapshot.
 - **Tokens**: a list with filters and sparklines; token detail with a 1H/1D/1W/1M chart, market stats, a GT Score verdict and expandable risk signals.
 - **Discover**: trending and new Solana pools as seeds, each with liquidity and its GT Score. Plant a seed to track it from the price you planted at.

@@ -2,6 +2,7 @@ package com.tobirama.terrarium.data
 
 import android.content.Context
 import com.tobirama.terrarium.domain.Weather
+import com.tobirama.terrarium.domain.valueBefore
 
 /** Demo-safe data: the bundled snapshot plus weather variants for the Demo controls sheet. */
 object SampleData {
@@ -29,15 +30,19 @@ object SampleData {
         )
         val smallMove = doubleArrayOf(5.0, 1.0, 0.3, -2.0, -8.0)[i]
         val sunnySmall = 1.025 // the bundled small-token bucket's own average move
-        val tokens = base.tokens.map { t ->
+        val moved = base.tokens.map { t ->
             val row = table[t.symbol]
             if (row != null) t.copy(change24h = row[i])
             else t.copy(change24h = t.change24h - sunnySmall + smallMove)
         }
-        val pct = tokens.sumOf { it.share * it.change24h }
-        val prev = base.totalUsd - base.change24hUsd
-        val total = prev * (1 + pct / 100.0)
-        val scaled = tokens.map { it.copy(valueUsd = total * it.share) }
+        // Exact model: each holding's value before the move stays fixed; its value now follows
+        // the new move, so totals and per-token contributions add up.
+        val before = base.tokens.associate { it.mint to valueBefore(it.valueUsd, it.change24h) }
+        val withValues = moved.map { it.copy(valueUsd = (before[it.mint] ?: 0.0) * (1 + it.change24h / 100.0)) }
+        val total = withValues.sumOf { it.valueUsd }
+        val prev = before.values.sum()
+        val pct = if (prev > 0) (total / prev - 1) * 100 else 0.0
+        val scaled = withValues.map { it.copy(share = if (total > 0) it.valueUsd / total else 0.0) }
         val sparkEnd = base.sparkline.lastOrNull() ?: base.totalUsd
         return base.copy(
             tokens = scaled,

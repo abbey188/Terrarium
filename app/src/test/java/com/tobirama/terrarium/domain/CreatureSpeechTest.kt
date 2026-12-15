@@ -12,7 +12,7 @@ class CreatureSpeechTest {
     @Test fun sampleSaysNameMoodHealthAndWhy() {
         val c = CreatureState(Mood.THRIVING, Health.QUEASY, Energy.CALM)
         assertEquals(
-            "Pip is thriving: your wallet is up 3.2% today. Health: queasy, 2% of your wallet is in risky tokens. Energy: calm.",
+            "Pip is thriving: your wallet is up 3.0% today. Health: queasy, 2% of your wallet is in risky tokens. Energy: calm.",
             CreatureSpeech.describe("Pip", c, sample),
         )
     }

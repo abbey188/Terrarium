@@ -98,9 +98,8 @@ fun MovedScreen(
 
     val rows = Movers.rows(snap, details, period)
     val selected = rows.firstOrNull { it.key == sel } ?: rows.firstOrNull()
-    // Today uses the snapshot's exact 24h figures (computed on yesterday's values, like Home);
-    // longer periods sum each row's share x move.
-    val (pct, usd) = if (period == MovePeriod.TODAY) snap.change24hPct to snap.change24hUsd else Movers.total(snap, rows)
+    // Rows are exact (valueNow x c / (1 + c)), so their sum is the wallet's change for the period.
+    val (pct, usd) = Movers.total(snap, rows)
     val maxPts = rows.maxOfOrNull { abs(it.pts) }?.takeIf { it > 0 } ?: 1.0
     val heroColor = when { abs(usd) < 0.005 -> t.text2; usd > 0 -> t.gain; else -> t.loss }
 
@@ -198,7 +197,9 @@ private fun MoveRowItem(r: MoveRow, picked: Boolean, maxPts: Double, onPick: () 
         }
         if (picked && r.move != null) {
             Text(
-                "$sharePct × ${signed(r.move, 1)}% = ${signed(r.pts, 2)} pts", Modifier.padding(top = 6.dp),
+                "$" + String.format(Locale.US, "%,.2f", r.valueNow) + " × ${String.format(Locale.US, "%.1f", r.move)} ÷ ${String.format(Locale.US, "%.1f", 100 + r.move)} = " +
+                    (if (r.usd >= 0) "+$" else "−$") + String.format(Locale.US, "%,.2f", abs(r.usd)) + " (${signed(r.pts, 2)} pts)",
+                Modifier.padding(top = 6.dp),
                 fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = amtColor,
             )
         }
