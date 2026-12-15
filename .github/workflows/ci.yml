@@ -1,0 +1,36 @@
+# Runs the proxy tests and the app unit tests on every push and pull request. No secrets needed:
+# proxy tests use fixtures, and without keystore.properties the build signs with the debug key.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  proxy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proxy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: proxy/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # Android SDK 37 is fetched by the Android Gradle plugin if the runner image lacks it.
+      - run: chmod +x gradlew && ./gradlew testDebugUnitTest --stacktrace
