@@ -145,6 +145,7 @@ fun HomeScreen(
     onOpenMoved: () -> Unit = {},
     viewing: String? = null,
     onViewingChip: () -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -208,6 +209,7 @@ fun HomeScreen(
             chipAction = if (state.wallet == null) "Connect wallet" else "Refresh",
             viewing = viewing?.takeIf { state.viewOnly },
             onViewingChip = onViewingChip,
+            onSearch = onSearch,
         )
     }
 }
@@ -224,6 +226,7 @@ private fun Header(
     chipAction: String,
     viewing: String? = null,
     onViewingChip: () -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     Row(
@@ -251,6 +254,7 @@ private fun Header(
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
                 )
             }
+            CircleIconButton(Icons.Search, "Look at any wallet", onSearch)
         }
     }
 }

@@ -110,6 +110,8 @@ internal fun TokensTopBar(
     night: Boolean,
     onToggleNight: () -> Unit,
     offline: Boolean = false,
+    /** Tokens list only: opens Look at any wallet. */
+    onSearch: (() -> Unit)? = null,
     start: @Composable () -> Unit,
 ) {
     val t = Terrarium.colors
@@ -126,6 +128,7 @@ internal fun TokensTopBar(
             ) { Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
             Spacer(Modifier.width(8.dp))
         }
+        onSearch?.let { CircleIconButton(Icons.Search, "Look at any wallet", it) }
     }
 }
 
@@ -139,6 +142,7 @@ fun TokensScreen(
     onOpen: (String) -> Unit,
     issue: DataIssue = DataIssue.NONE,
     onRetry: () -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -158,7 +162,7 @@ fun TokensScreen(
 
     Box(Modifier.fillMaxSize().background(t.bg)) {
         Column(Modifier.fillMaxSize()) {
-            TokensTopBar(snap, night, onToggleNight) {
+            TokensTopBar(snap, night, onToggleNight, onSearch = onSearch) {
                 Text("Tokens", fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, color = t.text)
             }
             Column(

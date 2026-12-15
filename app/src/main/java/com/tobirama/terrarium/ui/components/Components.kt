@@ -72,6 +72,7 @@ object Icons {
     val Compass = strokeIcon(circle(12f, 12f, 8f), "M15.5 8.5l-2 5-5 2 2-5z")
     val Flame = strokeIcon("M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z")
     val Widgets = strokeIcon(rr(4f, 4f, 7f, 7f, 1.5f), rr(13f, 4f, 7f, 7f, 1.5f), rr(4f, 13f, 16f, 7f, 1.5f))
+    val Search = strokeIcon(circle(11f, 11f, 6f), "M20 20l-4.5-4.5", width = 2f)
     val Chevron = strokeIcon("M9 5l7 7-7 7", width = 2f)
     val Close = strokeIcon("M6 6l12 12M18 6L6 18", width = 2f)
     val Dice = strokeIcon(rr(4f, 4f, 16f, 16f, 3f), circle(9f, 9f, 1f), circle(15f, 9f, 1f), circle(9f, 15f, 1f), circle(15f, 15f, 1f))

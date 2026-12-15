@@ -55,8 +55,7 @@ import com.tobirama.terrarium.wallet.WalletSection
 import com.tobirama.terrarium.wallet.WalletUiState
 
 /**
- * Settings tab: Widgets (previews and Add buttons), Theme, Rename creature, Wallet, Look at any
- * wallet, About, and the CoinGecko attribution.
+ * Settings tab: Widgets (previews and Add buttons), Theme, Rename creature, Wallet, About, and the CoinGecko attribution.
  */
 @Composable
 fun SettingsScreen(
@@ -69,8 +68,6 @@ fun SettingsScreen(
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onReplayOnboarding: () -> Unit,
-    viewing: String? = null,
-    onLookAtWallet: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val uri = LocalUriHandler.current
@@ -150,19 +147,6 @@ fun SettingsScreen(
             Label("Wallet")
             WalletSection(state = wallet, onConnect = onConnect, onDisconnect = onDisconnect)
             Text("Read only: Terrarium never holds your keys.", fontFamily = Inter, fontSize = 12.sp, color = t.muted)
-
-            Label("Look at any wallet")
-            Box(
-                Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(t.card)
-                    .border(1.dp, t.border, RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onLookAtWallet)
-                    .padding(horizontal = 14.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Text(
-                    viewing?.let { "Viewing ${com.tobirama.terrarium.data.ViewedWallet.short(it)} · change or stop" } ?: "Paste a public address (read only)",
-                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = t.text,
-                )
-            }
 
             Label("About")
             Column(

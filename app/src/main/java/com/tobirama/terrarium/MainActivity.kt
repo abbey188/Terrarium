@@ -174,6 +174,7 @@ class MainActivity : ComponentActivity() {
                             onOpenMoved = { movedOpen = true },
                             viewing = viewing,
                             onViewingChip = { lookOpen = true },
+                            onSearch = { lookOpen = true },
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
@@ -189,6 +190,7 @@ class MainActivity : ComponentActivity() {
                                 snap, state.details, state.night, expandSmall = mint == "small",
                                 onToggleNight = home::toggleNight, onOpen = { openMint = it },
                                 issue = state.issue, onRetry = { home.refresh(force = true) },
+                                onSearch = { lookOpen = true },
                             )
                         }
                         Tab.SETTINGS -> if (widgetsOpen) WidgetsScreen(
@@ -204,8 +206,6 @@ class MainActivity : ComponentActivity() {
                             onConnect = { wallet.connect(this@MainActivity) },
                             onDisconnect = { wallet.disconnect() },
                             onReplayOnboarding = { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
-                            viewing = viewing,
-                            onLookAtWallet = { lookOpen = true },
                         )
                         Tab.DISCOVER -> DiscoverScreen(
                             discoverState, state.night, home::toggleNight,
