@@ -109,7 +109,7 @@ fun GardenDome(
     val domeW = maxWidth
     val art = (domeW - 4.dp) / SCENE_W  // dp per art pixel
     val domeH = art * SCENE_H + 4.dp + SKY_EXTRA
-    val standW = domeW + 28.dp
+    val standW = domeW + 16.dp
     Box(Modifier.width(domeW).height(domeH + 28.dp)) {
         // wooden stand
         Canvas(Modifier.align(Alignment.TopCenter).offset(y = domeH - 8.dp).requiredWidth(standW).height(40.dp)) {

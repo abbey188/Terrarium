@@ -14,6 +14,11 @@ import java.net.URLEncoder
 
 /** Talks only to our proxy (never to CoinGecko or Helius). Holds no keys. */
 class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
+    companion object {
+        /** History loads in the background (the card appears when it lands), so it may take longer. */
+        const val HISTORY_TIMEOUT_MS = 12_000L
+    }
+
 
     /** [code] is the proxy's error code (e.g. wallet_limit, rate_limited, busy), never a secret. */
     class ProxyException(val status: Int, val code: String? = null) : IOException("proxy returned $status") {
@@ -36,7 +41,7 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
 
     /** [holdings] is Performance.holdingsQuery (public mints and amounts; no wallet is sent). */
     suspend fun history(holdings: String): PortfolioHistory =
-        SnapshotJson.decodeFromString(PortfolioHistory.serializer(), get("/api/history?h=" + enc(holdings)))
+        SnapshotJson.decodeFromString(PortfolioHistory.serializer(), get("/api/history?h=" + enc(holdings), HISTORY_TIMEOUT_MS))
 
     suspend fun discover(): List<Seed> =
         SnapshotJson.decodeFromString(DiscoverResponse.serializer(), get("/api/discover")).seeds
@@ -48,14 +53,14 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
      * connection is closed and a [SocketTimeoutException] is thrown (an IOException, so callers
      * fall back to cached or sample data). No retries here.
      */
-    private suspend fun get(path: String): String {
+    private suspend fun get(path: String, deadlineMs: Long = StartupPolicy.NETWORK_TIMEOUT_MS): String {
         val c = URL(baseUrl + path).openConnection() as HttpURLConnection
-        val ms = StartupPolicy.NETWORK_TIMEOUT_MS.toInt()
+        val ms = deadlineMs.toInt()
         c.connectTimeout = ms
         c.readTimeout = ms
         c.setRequestProperty("Accept", "application/json")
         return try {
-            withTimeout(StartupPolicy.NETWORK_TIMEOUT_MS) {
+            withTimeout(deadlineMs) {
                 suspendCancellableCoroutine { cont ->
                     cont.invokeOnCancellation { runCatching { c.disconnect() } }
                     Dispatchers.IO.asExecutor().execute {
@@ -65,7 +70,7 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
                 }
             }
         } catch (e: TimeoutCancellationException) {
-            throw SocketTimeoutException("proxy did not answer in ${StartupPolicy.NETWORK_TIMEOUT_MS} ms")
+            throw SocketTimeoutException("proxy did not answer in $deadlineMs ms")
         } finally {
             c.disconnect()
         }

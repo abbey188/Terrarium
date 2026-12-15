@@ -198,7 +198,7 @@ internal fun AllocationCard(snap: PortfolioSnapshot, onOpen: (String) -> Unit) {
         }
         slices.forEachIndexed { i, s ->
             Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(RoundedCornerShape(10.dp))
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 32.dp).clip(RoundedCornerShape(10.dp))
                     .clickable(role = Role.Button, onClickLabel = "Open ${s.name}") { onOpen(s.key) }
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,

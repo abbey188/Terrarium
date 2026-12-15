@@ -36,7 +36,8 @@ fun signedMoney(usd: Double, cur: Currency, fx: Double): String {
     }
 }
 
-fun sharePct(share: Double): String = "${(share * 100).roundToLong()}%"
+fun sharePct(share: Double): String =
+    if (share > 0 && share < 0.005) "<1%" else "${(share * 100).roundToLong()}%"
 
 /**
  * Token price: $152.40, $0.92 (list) or $0.920 (detail), $0.000021 (two significant digits under a cent).

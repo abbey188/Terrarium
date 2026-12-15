@@ -70,7 +70,7 @@ class HomeV2Test {
     @Test fun topMoversSkipStablesAndNeedTwoForWorst() {
         val m = TopMovers.of(snap(h("A", 10.0, 1.0, 5.0), h("B", 10.0, 1.0, -3.0), h("USDC", 10.0, 1.0, 0.1, stable = true)))!!
         assertEquals("A", m.best.symbol); assertEquals("B", m.worst!!.symbol)
-        assertNull(TopMovers.of(snap(h("A", 10.0, 1.0, 2.0)))!!.worst)
+        assertNull(TopMovers.of(snap(h("A", 10.0, 1.0, 2.0))))
         assertNull(TopMovers.of(snap(h("USDC", 10.0, 1.0, stable = true))))
     }
 

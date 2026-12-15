@@ -239,7 +239,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (key == null) { historyKey = null; _state.update { it.copy(performance = emptyMap()) }; return }
                 if (key == historyKey && _state.value.performance.isNotEmpty()) return
                 historyJob = viewModelScope.launch {
-                    val h = repo.history(key)
+                    // A cold proxy can miss the deadline once; history is a background extra, so retry once.
+                    val h = repo.history(key) ?: run { delay(3_000); repo.history(key) }
                     val m = PerfPeriod.entries.mapNotNull { p -> h?.periods?.get(p.key)?.points?.takeIf { it.size >= 2 }?.let { p to it } }.toMap()
                     historyKey = key.takeIf { m.isNotEmpty() }
                     _state.update { it.copy(performance = m) }

@@ -9,9 +9,10 @@ object TopMovers {
 
     fun of(s: PortfolioSnapshot): Pair? {
         val c = s.tokens.filter { it.valueUsd > 0 && !it.stable }
-        if (c.isEmpty()) return null
+        // Best and worst need at least two holdings to compare; one alone is not a "mover".
+        if (c.size < 2) return null
         val best = c.maxBy { it.change24h }
-        val worst = c.minBy { it.change24h }.takeIf { it.mint != best.mint }
+        val worst = c.filter { it.mint != best.mint }.minBy { it.change24h }
         return Pair(best, worst)
     }
 }
