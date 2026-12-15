@@ -459,25 +459,26 @@ private fun moveColor(v: Double): Color {
 
 @Composable
 private fun Vitals(state: HomeState) {
+    // One recessed strip, three equal columns: small muted label, value in the text colour.
     // The chip names the weather's mood, unless the creature is sick (then it says so).
+    val t = Terrarium.colors
     val mood = if (state.creature.health == com.tobirama.terrarium.domain.Health.SICK) "Sick" else state.weather.moodChip
-    val up = state.weather == Weather.SUNNY || state.weather == Weather.RAINBOW
-    val flat = state.weather == Weather.PARTLY_CLOUDY
-    Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        VitalChip(mood) {
-            rect(1, 1, 6, 6, px(0xFF7F77DD)); rect(2, 3, 1, 2, px(0xFF1A1440)); rect(5, 3, 1, 2, px(0xFF1A1440))
-            when {
-                up -> rect(3, 5, 2, 1, px(0xFF1A1440))
-                flat -> rect(3, 5, 2, 1, px(0xFF1A1440))
-                else -> rect(3, 6, 2, 1, px(0xFF1A1440))
+    val days = "${state.streakDays} ${if (state.streakDays == 1) "day" else "days"}"
+    val seeds = "${state.seeds}"
+    Row(
+        Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(t.bg).background(Color.Black.copy(alpha = if (t.isNight) .22f else .045f))
+            .padding(vertical = 12.dp),
+    ) {
+        listOf("Mood" to mood, "Streak" to days, "Seeds" to seeds).forEach { (label, value) ->
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$label: $value" },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+                Text(value, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = t.text, maxLines = 1)
             }
-        }
-        VitalChip("${state.streakDays} ${if (state.streakDays == 1) "day" else "days"}") {
-            rect(3, 0, 2, 1, px(0xFFFF6B3D)); rect(2, 1, 4, 2, px(0xFFFF6B3D)); rect(1, 3, 6, 4, px(0xFFFF6B3D))
-            rect(2, 4, 4, 3, px(0xFFFFB43C)); rect(3, 5, 2, 2, px(0xFFFFE08A)); rect(2, 7, 4, 1, px(0xFFFF6B3D))
-        }
-        VitalChip("${state.seeds} seeds") {
-            rect(3, 3, 2, 5, px(0xFF2F7D4A)); rect(0, 1, 4, 2, px(0xFF5FCB71)); rect(4, 0, 4, 2, px(0xFF5FCB71))
         }
     }
 }
