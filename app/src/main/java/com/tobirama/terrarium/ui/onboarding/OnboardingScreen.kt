@@ -71,7 +71,7 @@ import com.tobirama.terrarium.ui.theme.Pixelify
 import com.tobirama.terrarium.ui.theme.Terrarium
 
 /** Onboarding steps (docs/design/Onboarding.dc.html). DONE is the "Welcome home" card. */
-enum class OnboardingStep { WELCOME, CONNECT, HATCH, NAME, DONE }
+enum class OnboardingStep { WELCOME, CONNECT, HATCH, NAME, SIGN, DONE }
 
 /**
  * First run: Welcome -> Connect (or sample) -> Hatch (tap the seed, skippable) -> Name -> Home.
@@ -96,29 +96,41 @@ fun OnboardingScreen(
     onClose: () -> Unit = {},
     /** Read-only "look at any wallet" from the Connect step. */
     onLookAtWallet: () -> Unit = {},
+    /** A connected wallet (not sample, not view-only) gets the optional first check-in step. */
+    canSign: Boolean = false,
+    /** Asks the wallet to sign today's check-in; reports true if signed. Never required. */
+    onSign: (onResult: (Boolean) -> Unit) -> Unit = { it(false) },
 ) {
     val t = Terrarium.colors
     var step by rememberSaveable(start) { mutableStateOf(start) }
     var taps by rememberSaveable { mutableIntStateOf(0) }
     var name by rememberSaveable { mutableStateOf(CreatureNames.SUGGESTIONS[0]) }
     var savedName by rememberSaveable { mutableStateOf(name) }
+    /** SIGN step: null = not tried, true = signed, false = cancelled or failed (still free to go on). */
+    var signResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var signing by rememberSaveable { mutableStateOf(false) }
+    val total = if (canSign) 4 else 3
+    val dots = total + 1
 
     // A successful connect moves on to the hatch.
     LaunchedEffect(connectedAddress, step) {
         if (step == OnboardingStep.CONNECT && connectedAddress != null) { step = OnboardingStep.HATCH; taps = 0 }
     }
-    val hatched = step == OnboardingStep.NAME || step == OnboardingStep.DONE || (step == OnboardingStep.HATCH && taps >= 3)
-    val index = when (step) { OnboardingStep.WELCOME -> 0; OnboardingStep.CONNECT -> 1; OnboardingStep.HATCH -> 2; else -> 3 }
+    val hatched = step == OnboardingStep.NAME || step == OnboardingStep.SIGN || step == OnboardingStep.DONE || (step == OnboardingStep.HATCH && taps >= 3)
+    val index = when (step) {
+        OnboardingStep.WELCOME -> 0; OnboardingStep.CONNECT -> 1; OnboardingStep.HATCH -> 2; OnboardingStep.NAME -> 3
+        OnboardingStep.SIGN -> 4; OnboardingStep.DONE -> dots - 1
+    }
 
     Box(Modifier.fillMaxSize().background(t.bg)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             // progress dots + day/night
             Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
-                    Modifier.weight(1f).semantics { contentDescription = "Step ${index + 1} of 4" },
+                    Modifier.weight(1f).semantics { contentDescription = "Step ${index + 1} of $dots" },
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    repeat(4) { i ->
+                    repeat(dots) { i ->
                         Box(Modifier.height(8.dp).width(if (i == index) 22.dp else 8.dp).clip(RoundedCornerShape(4.dp)).background(if (i <= index) t.accent else t.border))
                     }
                 }
@@ -140,7 +152,7 @@ fun OnboardingScreen(
                         "A tiny garden that grows with your wallet. Read only: Terrarium never holds your keys.",
                     )
                     OnboardingStep.CONNECT -> Triple(
-                        "STEP 1 OF 3", "Connect your Seeker wallet",
+                        "STEP 1 OF $total", "Connect your Seeker wallet",
                         "We read your public balances and ask for one free signed message. No transactions, no keys.",
                     )
                     OnboardingStep.HATCH -> {
@@ -150,9 +162,17 @@ fun OnboardingScreen(
                             "Almost there" to "One more tap.",
                             "It hatched" to "Say hello to your creature.",
                         )
-                        Triple("STEP 2 OF 3", lines[taps.coerceIn(0, 3)].first, lines[taps.coerceIn(0, 3)].second)
+                        Triple("STEP 2 OF $total", lines[taps.coerceIn(0, 3)].first, lines[taps.coerceIn(0, 3)].second)
                     }
-                    OnboardingStep.NAME -> Triple("STEP 3 OF 3", "What will you call it?", "Only you see this name. It stays on your device.")
+                    OnboardingStep.NAME -> Triple("STEP 3 OF $total", "What will you call it?", "Only you see this name. It stays on your device.")
+                    OnboardingStep.SIGN -> Triple(
+                        "STEP 4 OF 4 · OPTIONAL", "Sign your first check-in",
+                        when (signResult) {
+                            true -> "Signed. Day 1 of your streak is in. It cost nothing and moved nothing."
+                            false -> "Not signed, and that's fine. You can check in any day from the Streak tab."
+                            null -> "A free message, not a transaction. Your wallet signs one line with today's date; nothing is sent or spent."
+                        },
+                    )
                     OnboardingStep.DONE -> Triple(
                         "ALL SET", "Welcome home, $savedName",
                         "Add the widget to your home screen to keep an eye on each other.",
@@ -192,9 +212,21 @@ fun OnboardingScreen(
                     }
                     OnboardingStep.NAME -> {
                         val clean = CreatureNames.clean(name)
-                        Primary("Name it", enabled = clean != null) { clean?.let { savedName = it; onName(it); next(OnboardingStep.DONE) } }
+                        val after = if (canSign) OnboardingStep.SIGN else OnboardingStep.DONE
+                        Primary("Name it", enabled = clean != null) { clean?.let { savedName = it; onName(it); next(after) } }
                         Secondary("Skip, use ${CreatureNames.SUGGESTIONS[0]}") {
-                            savedName = CreatureNames.SUGGESTIONS[0]; onName(savedName); next(OnboardingStep.DONE)
+                            savedName = CreatureNames.SUGGESTIONS[0]; onName(savedName); next(after)
+                        }
+                    }
+                    OnboardingStep.SIGN -> {
+                        // Optional: a failure or cancel only changes the text; Skip/Continue always works.
+                        if (signResult == true) Primary("Continue") { next(OnboardingStep.DONE) }
+                        else {
+                            Primary(if (signing) "Waiting for your wallet…" else if (signResult == false) "Try again" else "Sign", enabled = !signing) {
+                                signing = true
+                                onSign { ok -> signing = false; signResult = ok }
+                            }
+                            Secondary(if (signResult == false) "Continue without signing" else "Skip") { signing = false; next(OnboardingStep.DONE) }
                         }
                     }
                     OnboardingStep.DONE -> Primary("Go to Home", onClick = onFinish)

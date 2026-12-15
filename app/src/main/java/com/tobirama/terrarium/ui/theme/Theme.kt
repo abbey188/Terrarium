@@ -56,6 +56,13 @@ fun TerrariumTheme(
         )
     }
     CompositionLocalProvider(LocalTerrariumColors provides c) {
-        MaterialTheme(colorScheme = scheme, typography = Typography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = Typography) {
+            // Pixelify Sans draws its "fi" ligature as a pixel glyph that reads like "A"
+            // ("first" became "Arst"); every Text inherits this, so ligatures are off app-wide.
+            androidx.compose.material3.ProvideTextStyle(
+                androidx.compose.material3.LocalTextStyle.current.copy(fontFeatureSettings = "liga 0, clig 0"),
+                content,
+            )
+        }
     }
 }

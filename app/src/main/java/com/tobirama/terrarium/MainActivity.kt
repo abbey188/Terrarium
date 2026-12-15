@@ -154,6 +154,15 @@ class MainActivity : ComponentActivity() {
                         connectError = walletState.message?.takeIf { it.startsWith("Failed") }?.let { "Connect did not finish. Try again or use sample data." },
                         connectedAddress = viewing ?: walletState.address,
                         onLookAtWallet = { lookOpen = true },
+                        canSign = walletState.address != null && viewing == null && debugWallet == null,
+                        onSign = { done ->
+                            val msg = streak.message()
+                            if (msg == null) done(false)
+                            else {
+                                streak.signing(true)
+                                wallet.signCheckIn(this@MainActivity, msg) { sig -> streak.signed(sig); done(sig != null) }
+                            }
+                        },
                         onToggleNight = home::toggleNight,
                         onConnect = { wallet.connect(this@MainActivity) },
                         onSample = { home.setWallet(null) },

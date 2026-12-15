@@ -81,6 +81,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         } catch (e: SeekerConnectException) {
             _uiState.update { it.copy(message = "Failed: ${e.code}") }
             null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Any other wallet failure is a quiet "not signed", never a crash or a stuck screen.
+            null
         } finally {
             _uiState.update { it.copy(isLoading = false) }
         }
