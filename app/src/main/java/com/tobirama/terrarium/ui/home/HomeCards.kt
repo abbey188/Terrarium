@@ -87,7 +87,8 @@ private fun CardTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun moveTint(v: Double): Color {
     val t = Terrarium.colors
-    return when { v > 0.0 -> t.gain; v < 0.0 -> t.loss; else -> t.muted }
+    // Matches the one-decimal text: anything that reads 0.0% is neutral, not red or green.
+    return when { v >= 0.05 -> t.gain; v <= -0.05 -> t.loss; else -> t.muted }
 }
 
 /**
