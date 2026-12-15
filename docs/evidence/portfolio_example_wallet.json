@@ -1,0 +1,64 @@
+{
+ "fetchedAt": "2026-12-15T19:10:45Z",
+ "request": "GET https://proxy-two-delta-99.vercel.app/api/portfolio?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+ "note": "full response",
+ "response": {
+  "wallet": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+  "totalUsd": 96501.64,
+  "change24hPct": -1.81,
+  "change24hUsd": -1779.63,
+  "change7dPct": -7.79,
+  "newHigh7d": false,
+  "volatility14d": 5,
+  "fx": {
+   "usdNgn": 1379.15
+  },
+  "tokens": [
+   {
+    "mint": "So11111111111111111111111111111111111111112",
+    "symbol": "SOL",
+    "name": "Solana",
+    "share": 1,
+    "price": 55.91,
+    "change24h": -1.8107470693707581,
+    "valueUsd": 96501.63504535232,
+    "gtScore": 90,
+    "risky": false,
+    "stable": false,
+    "isHoneypot": false,
+    "hasFreezeAuthority": false,
+    "logoUri": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989"
+   }
+  ],
+  "sparkline": [
+   98518.64,
+   98442.6,
+   97391.11,
+   97508.11,
+   95136.33,
+   96356.58,
+   96202.33,
+   95899.08,
+   95486.07,
+   95288.28,
+   95633.88,
+   94928.2,
+   94525.26,
+   95036.71,
+   95630.29,
+   95771.19,
+   96178.81,
+   96006.2,
+   97195.25,
+   97093.11,
+   96176.7,
+   95383.28,
+   95667.09,
+   95484.21,
+   96501.64
+  ],
+  "events": [],
+  "asOf": "2026-12-15T19:09:48.326Z",
+  "source": "live"
+ }
+}

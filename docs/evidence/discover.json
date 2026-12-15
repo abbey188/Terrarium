@@ -1,0 +1,55 @@
+{
+ "fetchedAt": "2026-12-15T19:10:45Z",
+ "request": "GET https://proxy-two-delta-99.vercel.app/api/discover",
+ "note": "trimmed to the first 2 of 12 seeds",
+ "response": {
+  "seeds": [
+   {
+    "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+    "symbol": "TWO",
+    "name": "TWO",
+    "pool": "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo",
+    "priceUsd": 0.004498605913729201,
+    "change24h": 43.267,
+    "liquidityUsd": 190149.6496,
+    "volume24hUsd": 2748138.08721625,
+    "poolCreatedAt": "2026-12-09T12:10:13Z",
+    "kind": "trending",
+    "gtScore": 62,
+    "isHoneypot": false,
+    "spark": [
+     0.00314002,
+     0.00521239,
+     0.00488676,
+     0.00479212,
+     0.00475917,
+     0.00448596,
+     0.00449861
+    ]
+   },
+   {
+    "mint": "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC",
+    "symbol": "SKYNET",
+    "name": "SKYNET",
+    "pool": "FVGTd1d9B14Pru6siQvPaHtAp1qmDKjthZgK6aBoU5r9",
+    "priceUsd": 0.0011132666239037322,
+    "change24h": 134.858,
+    "liquidityUsd": 108492.4864,
+    "volume24hUsd": 786524.639230561,
+    "poolCreatedAt": "2026-09-09T15:28:39Z",
+    "kind": "trending",
+    "gtScore": 70,
+    "isHoneypot": false,
+    "spark": [
+     0.000474017,
+     0.000885217,
+     0.00113882,
+     0.00119183,
+     0.00115318,
+     0.00111611,
+     0.00111327
+    ]
+   }
+  ]
+ }
+}
