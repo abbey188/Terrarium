@@ -1,4 +1,4 @@
-package com.terrarium
+package com.tobirama.terrarium
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.terrarium.ui.theme.TerrariumTheme
+import com.tobirama.terrarium.ui.theme.TerrariumTheme
 import com.solanamobile.seekerconnect.compose.SeekerConnectButton
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
 

@@ -1,4 +1,4 @@
-package com.terrarium.ui.theme
+package com.tobirama.terrarium.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

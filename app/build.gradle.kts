@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.terrarium"
+    namespace = "com.tobirama.terrarium"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.terrarium"
+        applicationId = "com.tobirama.terrarium"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

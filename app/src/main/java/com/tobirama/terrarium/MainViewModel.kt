@@ -1,4 +1,4 @@
-package com.terrarium
+package com.tobirama.terrarium
 
 import android.app.Application
 import androidx.activity.ComponentActivity

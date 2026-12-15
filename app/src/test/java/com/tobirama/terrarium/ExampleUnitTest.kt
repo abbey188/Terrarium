@@ -1,4 +1,4 @@
-package com.terrarium
+package com.tobirama.terrarium
 
 import org.junit.Test
 
