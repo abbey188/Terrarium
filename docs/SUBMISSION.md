@@ -1,20 +1,18 @@
-# Submission checklist (manual steps)
+# Submission: what is left to do by hand
 
-Deadline: **Dec 15 2026, 23:59 UTC** (Dec 16 00:59 Lagos). Aim: 20:00 Lagos.
+Deadline: Dec 15 2026, 23:59 UTC (Dec 16 00:59 Lagos).
 
-Done in the repo: app (Home, Tokens, Token detail, Discover, Streak, Widgets, onboarding, states, TalkBack), widgets (4x2 and 2x2, WorkManager refresh), proxy with tests, README, adaptive icon, release signing config, store icon and banner in `docs/assets/`, 4 screenshots in `docs/screenshots/`.
+Final release APK (signed with the release key, not the debug key):
 
-Still manual:
+- Path: `app/build/outputs/apk/release/app-release.apk` (2,680,198 bytes)
+- SHA-256: `309BF4B4845883B14A876E215920ABD8901107ABCF1CFC69E64CC535182400F5`
 
-- [ ] **Release keystore**: generate it locally (never commit), add `keystore.properties` at the repo root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), run `gradlew assembleRelease`. Check the build log has **no** "signed with the DEBUG key" warning, and run `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`, which must not show `CN=Android Debug`.
-- [ ] **Back up the keystore** somewhere safe; the dApp Store needs the same key for every update.
-- [ ] **Push** the repo (owner only) and make it **public**. Keep the official template history (first commit: "Baseline: official template plus build brief").
-- [ ] **GitHub release** with the signed APK; put its link in the README ("APK" line).
-- [x] **Wallet icon**: identity `https://github.com/abbey188/Terrarium/` with the relative icon `raw/main/docs/assets/Terrarium-icon-512.png` (MWA requires a relative icon), which redirects to the raw `docs/assets/Terrarium-icon-512.png`. Check it shows on a real wallet connect.
-- [ ] **Proxy**: confirm production has all four env vars (`COINGECKO_API_KEY`, `HELIUS_API_KEY`, `COINGECKO_BASE_URL`, `COINGECKO_KEY_HEADER`) and that `/api/discover` returns seeds with `gtScore` and `spark`. Optional: add a Vercel Firewall rate-limit rule as the platform-wide backstop.
-- [ ] **Physical device**: install the signed APK on a Seeker or another Android phone; connect, check in once (free signed message), place both widgets on the real home screen and tap through the strip.
-- [ ] **Demo video** (3 minutes max): first run (hatch and name), connect with Seeker, Home weather and creature, a token's risk signals, Discover and planting a seed, the check-in signature, and the widget on a real home screen. Use sample data or Demo controls (long-press the wordmark) for weather states. Show no keys, `.env` or `keystore.properties`.
-- [ ] **dApp Store listing**: 512x512 icon and 1200x600 banner (`docs/assets/`), 4 to 8 phone screenshots (4 are in `docs/screenshots/`; capture more at full resolution if the store wants them), a short and a long description, and the privacy line: "Reads public balances only; holds no keys; no analytics."
-- [ ] **Name check**: confirm "Terrarium" does not clash with an existing dApp Store listing.
-- [ ] **Optional**: SKR / Genesis Token bonus reads.
-- [ ] **Submit** on Superteam Earn with the repo link, APK link and video link.
+Check the hash before uploading: `certutil -hashfile app\build\outputs\apk\release\app-release.apk SHA256` (Windows) or `shasum -a 256 app/build/outputs/apk/release/app-release.apk`.
+
+## Still to do
+
+- [ ] **GitHub release**: create a release (for example `v1.0`), attach `app-release.apk`, and put the SHA-256 above in the release notes. The README links to https://github.com/abbey188/Terrarium/releases/latest.
+- [ ] **Repo description and topics**: description "Your Solana portfolio as a pixel-art garden, alive on your home screen." Topics: `solana`, `solana-mobile`, `seeker`, `android`, `kotlin`, `jetpack-compose`, `glance`, `coingecko`, `portfolio`, `pixel-art`, `widget`.
+- [ ] **Real-phone test**: install the release APK on a Seeker or another Android phone. Connect a wallet, sign one check-in on the Streak tab, plant a seed in Discover, and place both widgets on the home screen.
+- [ ] **Video** (3 minutes or less): splash and onboarding, connect with Seeker, Home (weather, creature, value), Tokens and a token's GT Score, Discover and planting a seed, the signed check-in, and the widgets on a real home screen. Show no keys, `.env` or `keystore.properties`.
+- [ ] **Form**: submit on Superteam Earn with the repo link, the release (APK) link and the video link.
