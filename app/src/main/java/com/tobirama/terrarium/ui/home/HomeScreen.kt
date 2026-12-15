@@ -103,7 +103,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** A slice of the allocation bar: one of the top holdings, or the "Small" bucket. */
+/** A slice of the allocation bar: one of the top 4 holdings by value, or "Other" (the rest). */
 data class Slice(
     val key: String,
     val symbol: String,
@@ -122,7 +122,7 @@ fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
     if (rest.isEmpty()) return head
     val share = rest.sumOf { it.share }
     val move = if (share > 0) rest.sumOf { it.share * it.change24h } / share else 0.0
-    return head + Slice(SMALL_KEY, "Small", "Smaller tokens", share, move, TokenMarks.SMALL)
+    return head + Slice(SMALL_KEY, "Other", "Other tokens", share, move, TokenMarks.SMALL)
 }
 
 /**
@@ -220,11 +220,15 @@ fun HomeScreen(
                     )
                     AddWidgetCard()
                 } else {
+                    // Order: hero, today's headline, performance, top movers, allocation, risk,
+                    // what moved, add-widget (until placed), attribution.
                     ChangeRow(snap, currency) { currency = it }
-                    Allocation(snap, selected) { selected = if (selected == it) null else it; showSay = false }
-                    MovedCard(snap, currency, onOpenMoved)
+                    PerformanceCard(state.performance, sample = DataLabels.showsSample(snap.source))
+                    TopMoversCard(snap, onOpenToken)
+                    AllocationCard(snap, onOpenToken)
+                    RiskCard(snap, onOpenToken)
+                    MovedLine(snap, currency, onOpenMoved)
                     AddWidgetCard()
-                    snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
                 }
                 CoinGeckoAttribution(Modifier.padding(horizontal = 20.dp))
             }
@@ -501,94 +505,3 @@ private fun ChangeRow(snap: PortfolioSnapshot, currency: Currency, onCurrency: (
         Segmented(listOf("USD", "NGN"), currency.ordinal, { onCurrency(Currency.entries[it]) })
     }
 }
-
-@Composable
-private fun Allocation(snap: PortfolioSnapshot, selected: String?, onSelect: (String) -> Unit) {
-    val t = Terrarium.colors
-    val slices = slicesOf(snap)
-    if (slices.isEmpty()) return
-    val soil = if (t.isNight) listOf(0xFF4A3A6E, 0xFF3E3060, 0xFF342853, 0xFF2B2146, 0xFF231A3A)
-    else listOf(0xFF8A5A3B, 0xFF7A4E33, 0xFF6B432B, 0xFF5C3924, 0xFF4D301F)
-    val grass = if (t.isNight) Color(0xFF3F9B5A) else Color(0xFF4CAF50)
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-        Row(Modifier.fillMaxWidth().height(16.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            slices.forEachIndexed { i, s ->
-                val first = i == 0; val last = i == slices.lastIndex
-                val shape = RoundedCornerShape(
-                    topStart = if (first) 6.dp else 3.dp, bottomStart = if (first) 6.dp else 3.dp,
-                    topEnd = if (last) 6.dp else 3.dp, bottomEnd = if (last) 6.dp else 3.dp,
-                )
-                val dim = selected != null && selected != s.key
-                Box(
-                    Modifier.weight(s.share.toFloat().coerceAtLeast(0.01f)).height(16.dp).clip(shape)
-                        .background(Color(soil[i % soil.size]).copy(alpha = if (dim) .45f else 1f)),
-                ) { Box(Modifier.fillMaxWidth().height(4.dp).background(grass.copy(alpha = if (dim) .45f else 1f))) }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            slices.forEach { s ->
-                val on = selected == s.key
-                val shape = RoundedCornerShape(16.dp)
-                Column(
-                    Modifier.weight(1f).defaultMinSize(minHeight = 76.dp).clip(shape)
-                        .background(if (on) t.selectedBg else t.card).border(2.dp, if (on) t.accent else t.border, shape)
-                        .semantics { contentDescription = "${s.name}, ${(s.share * 100).toInt()} percent of wallet" }
-                        .clickable(role = Role.Button) { onSelect(s.key) }
-                        .padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-                ) {
-                    MarkTile(s.mark)
-                    if (s.symbol.length <= 4) {
-                        Text("${s.symbol} ${sharePct(s.share)}", color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
-                    } else {
-                        // Long symbols: name on one line (ellipsized), share below, so neither is cut off.
-                        Text(s.symbol, Modifier.padding(horizontal = 4.dp), color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(sharePct(s.share), color = t.text2, fontFamily = Inter, fontSize = 11.sp, maxLines = 1)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MovedCard(snap: PortfolioSnapshot, currency: Currency, onOpen: () -> Unit) {
-    val t = Terrarium.colors
-    val top = WhatMoved.topInDirection(snap) ?: return
-    Row(
-        Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp).fillMaxWidth().defaultMinSize(minHeight = 64.dp)
-            .card(t.border, t.card).clickable(role = Role.Button, onClickLabel = "See what moved", onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MarkTile(TokenMarks.forSymbol(top.token.symbol, top.token.risky))
-        Text(WhatMoved.title(snap), Modifier.weight(1f), color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-        Text(signedMoney(top.usd, currency, snap.fx.usdNgn), color = moveColor(top.usd), fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        Icon(Icons.Chevron, null, tint = t.muted, modifier = Modifier.size(16.dp))
-    }
-}
-
-@Composable
-private fun WeedCard(token: TokenHolding, onCheck: () -> Unit) {
-    val t = Terrarium.colors
-    Row(
-        Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp).fillMaxWidth().defaultMinSize(minHeight = 72.dp)
-            .card(Color(0x8CF2A93B), Brand.Warn.copy(alpha = if (t.isNight) .12f else .14f))
-            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MarkTile(TokenMarks.WEED)
-        Column(Modifier.weight(1f)) {
-            Text("${token.symbol} looks risky", color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(
-                "GT Score ${token.gtScore ?: "?"} · Risk signal, not advice",
-                color = t.text2, fontFamily = Inter, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        ChunkyButton("Check", onCheck, fill = Brand.Warn, edge = Brand.WarnDark, textColor = Brand.Ink)
-    }
-}
-
