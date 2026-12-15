@@ -1,5 +1,11 @@
 package com.tobirama.terrarium
 
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.graphics.graphicsLayer
+
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -143,6 +149,31 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
 
+            // Floating nav: hides on scroll down, returns on scroll up or at the top. A short slide,
+            // none under reduce motion; never hidden while TalkBack is on.
+            var navShown by remember { mutableStateOf(true) }
+            val reduceMotion = com.tobirama.terrarium.ui.garden.rememberReduceMotion()
+            val talkBack = remember {
+                (getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager).isTouchExplorationEnabled
+            }
+            val navHide = androidx.compose.animation.core.animateFloatAsState(
+                if (navShown || talkBack) 0f else 1f,
+                if (reduceMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(180),
+                label = "nav",
+            )
+            val navScroll = remember {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPostScroll(
+                        consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset,
+                        source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                    ): androidx.compose.ui.geometry.Offset {
+                        navShown = com.tobirama.terrarium.ui.components.NavVisibility.next(navShown, consumed.y, available.y)
+                        return androidx.compose.ui.geometry.Offset.Zero
+                    }
+                }
+            }
+            LaunchedEffect(tab) { navShown = true }
+
             TerrariumTheme(night = state.night) {
                 val step = onboarding
                 if (!walletState.restored && state.snapshot == null) {
@@ -175,7 +206,7 @@ class MainActivity : ComponentActivity() {
                         closeable = onboardingCloseable,
                         onClose = { onboarding = null },
                     )
-                } else Box(Modifier.fillMaxSize()) {
+                } else Box(Modifier.fillMaxSize().nestedScroll(navScroll)) {
                     when (tab) {
                         Tab.HOME -> if (movedOpen && state.snapshot != null) MovedScreen(
                             snap = state.snapshot!!, details = state.details, look = lookOf(state.creature, state.palette), night = state.night,
@@ -261,7 +292,7 @@ class MainActivity : ComponentActivity() {
                         if (it == Tab.HOME) movedOpen = false
                         if (it == Tab.SETTINGS && tab == Tab.SETTINGS) widgetsOpen = false
                         tab = it
-                    }, Modifier.align(Alignment.BottomCenter))
+                    }, Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = navHide.value * (size.height + 48.dp.toPx()) })
                 }
                 if (demoOpen) {
                     DemoSheet(

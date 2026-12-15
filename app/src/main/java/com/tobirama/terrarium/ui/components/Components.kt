@@ -270,6 +270,22 @@ enum class Tab(val label: String, val icon: ImageVector) {
  */
 val NAV_CLEARANCE = 92.dp
 
+/**
+ * When the floating nav shows: it hides while the user scrolls down and comes back when they
+ * scroll up or pull past the top. [consumedY] is what the content scrolled (negative = moved up,
+ * i.e. the user scrolled down); [overscrollY] > 0 means the content is at its top.
+ */
+object NavVisibility {
+    const val THRESHOLD = 6f
+
+    fun next(shown: Boolean, consumedY: Float, overscrollY: Float): Boolean = when {
+        overscrollY > 0f -> true
+        consumedY <= -THRESHOLD -> false
+        consumedY >= THRESHOLD -> true
+        else -> shown
+    }
+}
+
 /** Bottom padding for scroll content: the floating nav plus the system navigation inset. */
 @Composable
 fun navBottomPadding(): androidx.compose.ui.unit.Dp =
