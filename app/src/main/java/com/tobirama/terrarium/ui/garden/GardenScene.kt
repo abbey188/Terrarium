@@ -101,6 +101,11 @@ private val SKY_NIGHT = arrayOf(
 
 private fun boardIndex(w: Weather) = w.pick(0, 1, 2, 3, 4)
 
+/** Soil colour for the weather and time (Home fades it into the page). Same values as the scene. */
+fun soilColor(w: Weather, night: Boolean): Int =
+    (if (night) longArrayOf(0xFF2B2140, 0xFF2B2140, 0xFF281F3C, 0xFF251C38, 0xFF2B2140)
+    else longArrayOf(0xFF8A5A3B, 0xFF8A5A3B, 0xFF7B4F34, 0xFF6A4430, 0xFF8A5A3B))[boardIndex(w)].toInt()
+
 /** Sky gradient stops (top, middle, bottom) for the weather and time. */
 fun skyColors(w: Weather, night: Boolean): IntArray =
     (if (night) SKY_NIGHT else SKY_DAY)[boardIndex(w)].map { it.toInt() }.toIntArray()
@@ -117,27 +122,63 @@ private fun twk(t: Float, period: Float, delay: Float = 0f, low: Float = .6f) = 
  * Draws the whole dome. [t] is seconds on the shared frame clock; [still] freezes every loop
  * (reduce motion and widget bitmaps).
  */
-fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = false) {
+
+/** Which part of the scene to draw: Home caches the backdrop and redraws only the foreground. */
+enum class SceneLayer { ALL, BACKDROP, FOREGROUND }
+
+/** Allocation-free walks over flat coordinate arrays (x, y, ...) and (x, y, w, h, ...). */
+private inline fun pairs(a: IntArray, f: (Int, Int) -> Unit) { var i = 0; while (i + 1 < a.size) { f(a[i], a[i + 1]); i += 2 } }
+private inline fun quads(a: IntArray, f: (Int, Int, Int, Int) -> Unit) { var i = 0; while (i + 3 < a.size) { f(a[i], a[i + 1], a[i + 2], a[i + 3]); i += 4 } }
+
+private val SC_1 = intArrayOf(20, 30, 36, 16, 52, 36, 70, 12, 88, 28)
+private val SC_2 = intArrayOf(14, 52, 62, 54, 96, 48, 30, 66, 140, 60)
+private val SC_3 = intArrayOf(0, 2, 4, -1, 1, 3, -2, 0, 2)
+private val SC_4 = longArrayOf(0xFF6F7B8A, 0xFF6F7B8A, 0xFF7C8A9A, 0xFF586179, 0xFF6F7B8A)
+private val SC_5 = longArrayOf(0xFF2E2A55, 0xFF2E2A55, 0xFF2E3454, 0xFF1C2036, 0xFF2E2A55)
+private val SC_6 = longArrayOf(0xFFFF5E5E, 0xFFFFA94D, 0xFFFFE066, 0xFF69DB7C, 0xFF4DABF7, 0xFF748FFC, 0xFFB197FC)
+private val SC_7 = intArrayOf(101, 16, 4, 6, 99, 22, 4, 6, 97, 28, 6, 4, 99, 32, 4, 6, 97, 38, 4, 6, 95, 44, 4, 6, 93, 50, 3, 6, 91, 56, 3, 4)
+private val SC_8 = longArrayOf(0xFF8FD18B, 0xFF86C08A, 0xFF8CA98F, 0xFF6C8670, 0xFF98DA95)
+private val SC_9 = longArrayOf(0xFF4CAF50, 0xFF4A9F4E, 0xFF43924A, 0xFF3A7A42, 0xFF52B955)
+private val SC_10 = longArrayOf(0xFF3F9B5A, 0xFF3B8A55, 0xFF357A4D, 0xFF2F6B45, 0xFF3F9B5A)
+private val SC_11 = longArrayOf(0xFF8A5A3B, 0xFF8A5A3B, 0xFF7B4F34, 0xFF6A4430, 0xFF8A5A3B)
+private val SC_12 = longArrayOf(0xFF2B2140, 0xFF2B2140, 0xFF281F3C, 0xFF251C38, 0xFF2B2140)
+private val SC_13 = intArrayOf(12, 122, 30, 130, 52, 118, 70, 128, 88, 120, 104, 134, 120, 124, 138, 132, 146, 120, 20, 138, 60, 140, 96, 142, 128, 142)
+private val SC_14 = longArrayOf(0xFF2F7D4A, 0xFF2F7D4A, 0xFF4E7A3F, 0xFF8A5A2B, 0xFF2F7D4A)
+private val SC_15 = intArrayOf(13, 20, 41, 12, 97, 8, 139, 30)
+private val SC_16 = intArrayOf(23, 60, 147, 64, 61, 44, 125, 10)
+private val SC_17 = intArrayOf(19, 69, 39, 51, 57, 87, 95, 63)
+private val SC_18 = intArrayOf(117, 91, 133, 55, 79, 39, 145, 81)
+
+fun drawGarden(
+    sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = false,
+    layer: SceneLayer = SceneLayer.ALL,
+    /** Home's walking creature: art pixels left (-) or right (+) of its spot. */
+    creatureDx: Float = 0f,
+) {
+    val back = layer != SceneLayer.FOREGROUND
+    val front = layer != SceneLayer.BACKDROP
     val w = spec.weather
     val day = !spec.night
     val tt = if (still) 0f else t
     val storm = w == Weather.STORM
     val sky = skyColors(w, spec.night)
 
-    sink.rect(0, 0, SCENE_W, 48, sky[0]); sink.rect(0, 48, SCENE_W, 30, sky[1]); sink.rect(0, 78, SCENE_W, 30, sky[2])
+    if (back) { sink.rect(0, 0, SCENE_W, 48, sky[0]); sink.rect(0, 48, SCENE_W, 30, sky[1]); sink.rect(0, 78, SCENE_W, 30, sky[2]) }
+
+    if (front) {
 
     // stars
     val starsOp = if (day) 0f else w.pick(.9f, .5f, .2f, 0f, .8f)
     if (starsOp > 0) {
         val a = starsOp * (if (still) 1f else twk(tt, 3f))
         val s = px(0xFFEDE9FF)
-        intArrayOf(20, 30, 36, 16, 52, 36, 70, 12, 88, 28).toList().chunked(2).forEach { (x, y) -> sink.rect(x, y, 2, 2, s, a) }
-        intArrayOf(14, 52, 62, 54, 96, 48, 30, 66, 140, 60).toList().chunked(2).forEach { (x, y) -> sink.rect(x, y, 1, 1, s, a) }
+        SC_1.let { arr -> pairs(arr) { x, y -> sink.rect(x, y, 2, 2, s, a) } }
+        SC_2.let { arr -> pairs(arr) { x, y -> sink.rect(x, y, 1, 1, s, a) } }
     }
     // aurora
     if (!day && w == Weather.RAINBOW) {
         val a = if (still) 1f else twk(tt, 5f)
-        val offs = intArrayOf(0, 2, 4, -1, 1, 3, -2, 0, 2)
+        val offs = SC_3
         for (i in 0 until 9) {
             sink.rect(i * 17, 24 + offs[i], 17, 6, px(0xFF5FE3A1), .28f * a)
             sink.rect(i * 17, 32 + offs[i], 17, 6, px(0xFF4CC2FF), .22f * a)
@@ -183,8 +224,8 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
         }
     }
     if (w == Weather.DRIZZLE || storm) {
-        val c = (if (day) longArrayOf(0xFF6F7B8A, 0xFF6F7B8A, 0xFF7C8A9A, 0xFF586179, 0xFF6F7B8A)
-        else longArrayOf(0xFF2E2A55, 0xFF2E2A55, 0xFF2E3454, 0xFF1C2036, 0xFF2E2A55))[boardIndex(w)].toInt()
+        val c = (if (day) SC_4
+        else SC_5)[boardIndex(w)].toInt()
         drifting {
             rect(18, 24, 30, 5, c); rect(24, 19, 18, 5, c); rect(62, 32, 26, 5, c); rect(68, 27, 14, 5, c); rect(98, 42, 22, 4, c)
         }
@@ -197,7 +238,7 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
     // rainbow arcs, rasterised column by column
     if (day && w == Weather.RAINBOW) {
         val a = if (still) 1f else twk(tt, 2.4f)
-        val colors = longArrayOf(0xFFFF5E5E, 0xFFFFA94D, 0xFFFFE066, 0xFF69DB7C, 0xFF4DABF7, 0xFF748FFC, 0xFFB197FC)
+        val colors = SC_6
         val cx = 76f; val cy = 106f
         colors.forEachIndexed { i, c ->
             val r = 60f - i * 2
@@ -223,8 +264,8 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
         if (a > 0) {
             val y = px(0xFFFFF3A0)
             sink.rect(89, 14, 20, 48, y, .12f * a)
-            intArrayOf(101, 16, 4, 6, 99, 22, 4, 6, 97, 28, 6, 4, 99, 32, 4, 6, 97, 38, 4, 6, 95, 44, 4, 6, 93, 50, 3, 6, 91, 56, 3, 4)
-                .toList().chunked(4).forEach { (x, yy, ww, hh) -> sink.rect(x, yy, ww, hh, y, a) }
+            SC_7
+                .let { arr -> quads(arr) { x, yy, ww, hh -> sink.rect(x, yy, ww, hh, y, a) } }
         }
     }
     // rain
@@ -233,7 +274,7 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
         fun drops(list: IntArray, period: Float, delay: Float) {
             val k = if (still) 0f else floor(frac(tt, period, delay) * 4)
             val s = sink.offset(k, k)
-            list.toList().chunked(2).forEach { (x, y) -> s.rect(x, y, 1, 1, c); s.rect(x + 1, y + 1, 1, 1, c); s.rect(x + 2, y + 2, 1, 1, c) }
+            list.let { arr -> pairs(arr) { x, y -> s.rect(x, y, 1, 1, c); s.rect(x + 1, y + 1, 1, 1, c); s.rect(x + 2, y + 2, 1, 1, c) } }
         }
         drops(RAIN_A, if (storm) .3f else .5f, 0f)
         if (storm) drops(RAIN_B, .3f, -.15f)
@@ -242,16 +283,19 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
         val fa = if (storm && ((f >= .9f && f < .92f) || (f >= .94f && f < .98f))) 1f else 0f
         if (fa > 0) sink.rect(0, 0, SCENE_W, 104, px(0xFFFFFFFF), .07f * fa)
     }
+    } // front: sky life
+
+    if (back) {
     // hills
     if (day) {
-        val c = longArrayOf(0xFF8FD18B, 0xFF86C08A, 0xFF8CA98F, 0xFF6C8670, 0xFF98DA95)[boardIndex(w)].toInt()
+        val c = SC_8[boardIndex(w)].toInt()
         sink.rect(0, 94, 30, 10, c); sink.rect(30, 90, 42, 14, c); sink.rect(72, 95, 28, 9, c); sink.rect(100, 88, 53, 16, c)
     }
     // ground
-    val grass = (if (day) longArrayOf(0xFF4CAF50, 0xFF4A9F4E, 0xFF43924A, 0xFF3A7A42, 0xFF52B955)
-    else longArrayOf(0xFF3F9B5A, 0xFF3B8A55, 0xFF357A4D, 0xFF2F6B45, 0xFF3F9B5A))[boardIndex(w)].toInt()
-    val soil = (if (day) longArrayOf(0xFF8A5A3B, 0xFF8A5A3B, 0xFF7B4F34, 0xFF6A4430, 0xFF8A5A3B)
-    else longArrayOf(0xFF2B2140, 0xFF2B2140, 0xFF281F3C, 0xFF251C38, 0xFF2B2140))[boardIndex(w)].toInt()
+    val grass = (if (day) SC_9
+    else SC_10)[boardIndex(w)].toInt()
+    val soil = (if (day) SC_11
+    else SC_12)[boardIndex(w)].toInt()
     sink.rect(0, GROUND_Y, SCENE_W, 4, grass)
     sink.rect(0, 108, SCENE_W, 38, soil)
     sink.rect(58, 102, 1, 2, grass); sink.rect(96, 102, 1, 2, grass); sink.rect(120, 101, 1, 3, grass); sink.rect(140, 102, 1, 2, grass)
@@ -266,8 +310,8 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
         sink.rect(46, 105, 10, 1, c); sink.rect(78, 106, 8, 1, c); sink.rect(108, 105, 12, 1, c); sink.rect(136, 106, 8, 1, c)
     }
     val speck = if (day) px(0xFFA06B45) else px(0xFF3A2D55)
-    intArrayOf(12, 122, 30, 130, 52, 118, 70, 128, 88, 120, 104, 134, 120, 124, 138, 132, 146, 120, 20, 138, 60, 140, 96, 142, 128, 142)
-        .toList().chunked(2).forEach { (x, y) -> sink.rect(x, y, 2, 1, speck) }
+    SC_13
+        .let { arr -> pairs(arr) { x, y -> sink.rect(x, y, 2, 1, speck) } }
 
     // pond
     sink.rect(6, 108, 34, 8, if (day) px(0xFF35A7E0) else px(0xFF2A8FC4))
@@ -275,6 +319,9 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
     sink.rect(4, 106, 3, 4, px(0xFF4A3F6B)); sink.rect(39, 106, 3, 4, px(0xFF4A3F6B))
     sink.rect(24, 111, 5, 2, px(0xFFEF9F27)); sink.rect(29, 110, 2, 4, px(0xFFEF9F27)); sink.rect(25, 111, 1, 1, px(0xFF1A1440))
     sink.rect(12, 107, 12, 2, px(0xFF5FCB71))
+    } // back: ground and pond
+
+    if (front) {
     if (!still) {
         listOf(Triple(10, 1, 0f to 3f), Triple(19, 2, -1.1f to 3.6f), Triple(33, 1, -2f to 2.8f), Triple(37, 2, -.5f to 4f)).forEach { (x, sz, dp) ->
             val f = frac(tt, dp.second, dp.first)
@@ -291,7 +338,7 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
     val f = GardenLayout.growth(w)
     val lean = w.pick(0f, 0f, 5f, 15f, 0f)
     val wilting = f < .85f
-    val stem = longArrayOf(0xFF2F7D4A, 0xFF2F7D4A, 0xFF4E7A3F, 0xFF8A5A2B, 0xFF2F7D4A)[boardIndex(w)].toInt()
+    val stem = SC_14[boardIndex(w)].toInt()
     val bloomOp = w.pick(1f, 1f, .8f, .55f, 1f)
     val leaf = px(0xFF5FCB71)
     val wilt = px(0xFFB8742F)
@@ -332,15 +379,15 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
     }
 
     // the creature
-    drawCreature(sink.offset(CREATURE_X.toFloat(), CREATURE_Y.toFloat()), spec.look, tt, still)
+    drawCreature(sink.offset(CREATURE_X + creatureDx, CREATURE_Y.toFloat()), spec.look, tt, still)
 
     // rainbow sparkles
     if (w == Weather.RAINBOW) {
         val y = px(0xFFFFF3A0)
         val a1 = if (still) 1f else twk(tt, 1.8f)
         val a2 = if (still) 1f else twk(tt, 1.8f, -.9f)
-        intArrayOf(13, 20, 41, 12, 97, 8, 139, 30).toList().chunked(2).forEach { (x, yy) -> sink.rect(x, yy, 1, 3, y, a1); sink.rect(x - 1, yy + 1, 3, 1, y, a1) }
-        intArrayOf(23, 60, 147, 64, 61, 44, 125, 10).toList().chunked(2).forEach { (x, yy) -> sink.rect(x, yy, 1, 3, y, a2); sink.rect(x - 1, yy + 1, 3, 1, y, a2) }
+        SC_15.let { arr -> pairs(arr) { x, yy -> sink.rect(x, yy, 1, 3, y, a1); sink.rect(x - 1, yy + 1, 3, 1, y, a1) } }
+        SC_16.let { arr -> pairs(arr) { x, yy -> sink.rect(x, yy, 1, 3, y, a2); sink.rect(x - 1, yy + 1, 3, 1, y, a2) } }
     }
     // fireflies
     val ffOp = if (day) 0f else w.pick(1f, .9f, .25f, 0f, 1f)
@@ -350,11 +397,12 @@ fun drawGarden(sink: PixelSink, spec: SceneSpec, t: Float, still: Boolean = fals
             val (dx, dy) = when { mf < .25f -> 0 to 0; mf < .5f -> 2 to -1; mf < .75f -> 3 to 1; else -> 1 to 2 }
             val bf = if (still) 0f else frac(tt, blinkPeriod, blinkDelay)
             val a = ffOp * (if (bf >= .6f && bf < .8f) .35f else 1f)
-            list.toList().chunked(2).forEach { (x, y) ->
+            list.let { arr -> pairs(arr) { x, y ->
                 sink.rect(x + dx, y + dy, 4, 4, px(0xFFF5E27A), .22f * a); sink.rect(x + dx + 1, y + dy + 1, 2, 2, px(0xFFFFF3A0), a)
-            }
+            } }
         }
-        flies(intArrayOf(19, 69, 39, 51, 57, 87, 95, 63), 8f, 0f, 2.4f, 0f)
-        flies(intArrayOf(117, 91, 133, 55, 79, 39, 145, 81), 10f, -3f, 3f, -1f)
+        flies(SC_17, 8f, 0f, 2.4f, 0f)
+        flies(SC_18, 10f, -3f, 3f, -1f)
     }
+    } // front: plants, creature, particles
 }

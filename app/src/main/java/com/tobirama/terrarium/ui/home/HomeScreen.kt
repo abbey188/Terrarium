@@ -1,5 +1,13 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.garden.skyIsDark
+
+import com.tobirama.terrarium.ui.garden.HomeScene
+
+import androidx.compose.foundation.layout.asPaddingValues
+
+import androidx.compose.runtime.derivedStateOf
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import com.tobirama.terrarium.data.DataLabels
@@ -165,18 +173,29 @@ fun HomeScreen(
     var showSay by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier.fillMaxSize().background(t.bg)) {
-        // soft radial glow behind the dome
-        Box(
-            Modifier.statusBarsPadding().padding(top = 20.dp).align(Alignment.TopCenter).fillMaxWidth().height(420.dp)
-                .drawBehind {
-                    drawRect(Brush.radialGradient(0f to t.glow, .66f to Color.Transparent, center = center, radius = size.minDimension / 2 * 1.06f))
-                },
-        )
         val scroll = rememberScrollState()
         val density = androidx.compose.ui.platform.LocalDensity.current.density
+        val scrimmed by remember { derivedStateOf { scroll.value > 24 * density } }
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-            Spacer(Modifier.height(64.dp))
+            if (snap == null) {
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                Spacer(Modifier.height(64.dp))
+                // Loading: skeleton dome and placeholder rows.
+                SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SkeletonBlock(200.dp, 56.dp)
+                    SkeletonBlock(null, 20.dp)
+                    SkeletonBlock(null, 96.dp, radius = 20.dp)
+                }
+            } else {
+                Dome(state, snap, currency, selected, showTip, showSay,
+                    onSelect = { selected = if (selected == it) null else it; showSay = false },
+                    onPill = { showTip = !showTip },
+                    onCreature = { showSay = !showSay; selected = null },
+                    onOpenToken = onOpenToken,
+                )
+                Vitals(state)
+                // Notice slot: below the stats, so the scene never shifts when one appears.
             StatusBanner(
                 state.issue, snap?.let { lastUpdatedText(it.updatedAt) }, onRefresh,
                 Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden", message = state.notice,
@@ -194,22 +213,6 @@ fun HomeScreen(
                     )
                 }
             }
-            if (snap == null) {
-                // Loading: skeleton dome and placeholder rows.
-                SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SkeletonBlock(200.dp, 56.dp)
-                    SkeletonBlock(null, 20.dp)
-                    SkeletonBlock(null, 96.dp, radius = 20.dp)
-                }
-            } else {
-                Dome(state, snap, currency, selected, showTip, showSay,
-                    onSelect = { selected = if (selected == it) null else it; showSay = false },
-                    onPill = { showTip = !showTip },
-                    onCreature = { showSay = !showSay; selected = null },
-                    onOpenToken = onOpenToken,
-                )
-                Vitals(state)
                 Hero(snap, currency)
                 if (state.emptyWallet) {
                     // Empty wallet: the creature in a bare garden and one line.
@@ -244,6 +247,9 @@ fun HomeScreen(
             viewing = viewing?.takeIf { state.viewOnly },
             onViewingChip = onViewingChip,
             onSearch = onSearch,
+            // On the sky: light text on a dark sky, dark on a light one; the page colour once scrolled.
+            onSkyText = snap?.let { if (skyIsDark(state.weather, state.night)) Color(0xFFF4F1FF) else Color(0xFF1A1440) },
+            scrimmed = scrimmed,
         )
     }
 }
@@ -269,8 +275,13 @@ private fun Header(
     viewing: String? = null,
     onViewingChip: () -> Unit = {},
     onSearch: () -> Unit = {},
+    /** Wordmark colour over the sky (null: no scene, use the theme text colour). */
+    onSkyText: Color? = null,
+    /** True once the scrim is mostly in: text goes back to the theme colour. */
+    scrimmed: Boolean = false,
 ) {
     val t = Terrarium.colors
+    val wordmark = if (scrimmed || onSkyText == null) t.text else onSkyText
     Row(
         Modifier.fillMaxWidth().drawBehind {
             // Soft scrim that fades in as content scrolls under the wordmark row, plus a short
@@ -294,7 +305,7 @@ private fun Header(
         Text(
             "terrarium",
             Modifier.combinedClickable(onClick = {}, onLongClick = onOpenDemo, onLongClickLabel = "Open demo controls"),
-            fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text,
+            fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = wordmark,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (snap != null && DataLabels.showsSample(snap.source)) SampleLabel()
@@ -354,9 +365,12 @@ private fun Dome(
         val h = snap.tokens.first { it.mint == p.mint }
         p.mint to "${h.symbol} plant, ${sharePct(h.share)} of wallet, ${pct(h.change24h)} today"
     }
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
-        GardenDome(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        HomeScene(
+            topInset = topInset,
+            pageBg = Terrarium.colors.bg,
+            showPill = !state.emptyWallet,
             spec = spec,
             changeText = pct(snap.change24hPct),
             sceneLabel = label,
