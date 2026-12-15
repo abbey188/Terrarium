@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.settings
 
+import androidx.compose.foundation.layout.heightIn
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,6 +103,21 @@ fun LookSheet(
                 Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.loss)
             }
             ChunkyButton("View wallet", { submit() }, Modifier.fillMaxWidth(), height = 48.dp)
+            // Try an example: real public wallets, labelled by what they hold; data is always live.
+            Text("Try an example", Modifier.padding(top = 4.dp).semantics { heading() }, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.muted)
+            com.tobirama.terrarium.data.ExampleWallet.EXAMPLES.forEach { ex ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(t.bg)
+                        .border(1.dp, t.border, RoundedCornerShape(14.dp))
+                        .clickable(role = Role.Button, onClickLabel = "View this example") { onView(ex.address) }
+                        .semantics(mergeDescendants = true) { contentDescription = "Example wallet, ${ex.label}, ${ViewedWallet.short(ex.address)}" }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(ex.label, Modifier.weight(1f), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = t.text)
+                    Text(ViewedWallet.short(ex.address), fontFamily = Inter, fontSize = 13.sp, color = t.muted)
+                }
+            }
             if (viewing != null) {
                 Box(
                     Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onStop),
