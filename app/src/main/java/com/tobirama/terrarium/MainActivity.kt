@@ -1,5 +1,6 @@
 package com.tobirama.terrarium
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -44,6 +45,8 @@ import com.tobirama.terrarium.ui.creature.lookOf
 import com.tobirama.terrarium.ui.onboarding.OnboardingScreen
 import com.tobirama.terrarium.ui.onboarding.OnboardingStep
 import com.tobirama.terrarium.ui.settings.SettingsSheet
+import com.tobirama.terrarium.ui.streak.StreakScreen
+import com.tobirama.terrarium.ui.streak.StreakViewModel
 import com.tobirama.terrarium.wallet.WalletViewModel
 
 class MainActivity : ComponentActivity() {
@@ -57,6 +60,8 @@ class MainActivity : ComponentActivity() {
             val wallet: WalletViewModel = viewModel()
             val discover: DiscoverViewModel = viewModel()
             val discoverState by discover.state.collectAsStateWithLifecycle()
+            val streak: StreakViewModel = viewModel()
+            val streakState by streak.state.collectAsStateWithLifecycle()
             val state by home.state.collectAsStateWithLifecycle()
             val walletState by wallet.uiState.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
@@ -100,6 +105,9 @@ class MainActivity : ComponentActivity() {
 
             // Discover follows the wallet: live seeds when one is connected, sample seeds otherwise.
             LaunchedEffect(state.wallet) { discover.bind(state.wallet, liveData = state.wallet != null) }
+            // Streak days are per wallet on device; Home's chip and the widget show the same number.
+            LaunchedEffect(state.wallet) { streak.bind(state.wallet) }
+            LaunchedEffect(streakState.summary.current) { home.setStreakDays(streakState.summary.current) }
 
             LaunchedEffect(state.night) {
                 val bars = if (state.night) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -157,6 +165,19 @@ class MainActivity : ComponentActivity() {
                         Tab.DISCOVER -> DiscoverScreen(
                             discoverState, state.night, home::toggleNight,
                             onPlant = discover::togglePlant, onRefresh = { discover.load(force = true) },
+                        )
+                        Tab.STREAK -> StreakScreen(
+                            streakState, state.night, home::toggleNight,
+                            onCheckIn = {
+                                streak.message()?.let { msg ->
+                                    streak.signing(true)
+                                    wallet.signCheckIn(this@MainActivity, msg) { sig -> streak.signed(sig) }
+                                }
+                            },
+                            onConnect = { onboarding = OnboardingStep.CONNECT; onboardingCloseable = true },
+                            onShare = { text ->
+                                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+                            },
                         )
                         else -> ComingSoon(tab)
                     }

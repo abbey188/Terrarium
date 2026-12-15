@@ -69,6 +69,24 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /**
+     * Daily check-in: a free signed message (signMessages), never a transaction. Calls [onDone]
+     * with the base58 signature, or null if the user cancelled or the wallet failed.
+     */
+    fun signCheckIn(host: ComponentActivity, message: String, onDone: (String?) -> Unit) = host.lifecycleScope.launch {
+        val address = _uiState.value.address ?: return@launch onDone(null)
+        _uiState.update { it.copy(isLoading = true, message = null) }
+        val sig = try {
+            Base58.encodeToString(seekerConnect.signMessages(host, listOf(address), listOf(message.encodeToByteArray())).single())
+        } catch (e: SeekerConnectException) {
+            _uiState.update { it.copy(message = "Failed: ${e.code}") }
+            null
+        } finally {
+            _uiState.update { it.copy(isLoading = false) }
+        }
+        onDone(sig)
+    }
+
     fun disconnect() = viewModelScope.launch {
         perform { seekerConnect.disconnect(); null }
     }

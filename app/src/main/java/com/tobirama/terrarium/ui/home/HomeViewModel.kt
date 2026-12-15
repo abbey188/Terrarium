@@ -126,6 +126,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Streak length from the Streak tab (device data), shown on Home and in the widget. */
+    fun setStreakDays(days: Int) {
+        if (days == _state.value.streakDays) return
+        _state.update { it.copy(streakDays = days) }
+        pushToWidgets()
+    }
+
     /** Names the creature for the current wallet (on device only) and updates the widgets. */
     fun setName(name: String) {
         val clean = CreatureNames.clean(name) ?: return
