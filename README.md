@@ -93,7 +93,7 @@ npx vercel dev --listen 3000
 
 ## Screenshots
 
-From the release build with live data, viewing public example wallets (no private address, no keys).
+From the release build with live data, viewing public example wallets (no private address, no keys). Token logos are CoinGecko images turned into 16x16 pixel art on the device.
 
 | Home, night (86xC…MY) | Home, day (86xC…MY) | A riskier wallet in a dip (7xKX…sU) |
 |---|---|---|
