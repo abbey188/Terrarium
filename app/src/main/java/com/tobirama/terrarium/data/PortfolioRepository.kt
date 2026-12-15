@@ -2,7 +2,9 @@ package com.tobirama.terrarium.data
 
 import android.content.Context
 import android.util.AtomicFile
+import com.tobirama.terrarium.domain.Deposits
 import java.io.File
+import java.time.Instant
 
 /**
  * Where the snapshot comes from: the proxy (live), else the last live snapshot for this wallet
@@ -23,7 +25,11 @@ class PortfolioRepository(
     suspend fun load(wallet: String?): Outcome {
         if (wallet == null) return Outcome.Sample(SampleData.load(context), null)
         return try {
-            val live = proxy.portfolio(wallet).copy(source = Source.LIVE)
+            val fetched = proxy.portfolio(wallet).copy(source = Source.LIVE)
+            // Fed moment: a balance rise that price does not explain, against the last snapshot.
+            val prev = runCatching { readLast(wallet) }.getOrNull()
+            val deposit = Deposits.detect(prev, fetched, Instant.now())
+            val live = if (deposit != null) fetched.copy(events = fetched.events + deposit) else fetched
             runCatching { saveLast(live) }
             Outcome.Live(live)
         } catch (e: Exception) {

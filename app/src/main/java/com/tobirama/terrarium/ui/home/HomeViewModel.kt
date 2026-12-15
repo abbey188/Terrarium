@@ -219,6 +219,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             moment = o.moment ?: auto.moment,
         )
         _state.update { it.copy(snapshot = snap, weather = weather, creature = creature) }
+        // A data-driven moment (e.g. Fed after a deposit) lasts about 3 seconds, then rests.
+        if (auto.moment != null && o.moment == null) {
+            momentJob?.cancel()
+            momentJob = viewModelScope.launch { delay(CreatureRules.MOMENT_LENGTH.toMillis() + 100); recompute() }
+        }
         pushToWidgets()
     }
 
