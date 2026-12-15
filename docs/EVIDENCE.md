@@ -35,7 +35,7 @@ commit with a script (each pattern must be found in the file inside the range).
 | Weather from the 24h change | [`app/src/main/java/com/tobirama/terrarium/domain/Weather.kt`](../app/src/main/java/com/tobirama/terrarium/domain/Weather.kt#L7-L11) | 7-11 |
 | Creature mood, health, energy from the snapshot | [`app/src/main/java/com/tobirama/terrarium/domain/CreatureState.kt`](../app/src/main/java/com/tobirama/terrarium/domain/CreatureState.kt#L95-L95) | 95-95 |
 | Creature colour from the wallet address | [`app/src/main/java/com/tobirama/terrarium/ui/creature/CreaturePalette.kt`](../app/src/main/java/com/tobirama/terrarium/ui/creature/CreaturePalette.kt#L10-L27) | 10-27 |
-| Streak value never shown before it loads | [`app/src/main/java/com/tobirama/terrarium/domain/Streak.kt`](../app/src/main/java/com/tobirama/terrarium/domain/Streak.kt#L94-L94) | 94-94 |
+| Streak value never shown before it loads | [`app/src/main/java/com/tobirama/terrarium/domain/Streak.kt`](../app/src/main/java/com/tobirama/terrarium/domain/Streak.kt#L70-L70) | 70-70 |
 | CoinGecko attribution component | [`app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt`](../app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt#L146-L146) | 146-146 |
 | Secrets stay out of git | [`.gitignore`](../.gitignore#L3-L20) | 3-20 |
 | CI runs proxy and app tests with no secrets | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml#L24-L36) | 24-36 |

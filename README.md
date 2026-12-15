@@ -13,7 +13,7 @@ Terrarium is a portfolio, not a wallet: it reads public balances and never holds
 1. Install the APK from the latest release: https://github.com/abbey188/Terrarium/releases/latest
 2. Open Terrarium. On the Connect screen, tap **Look at any wallet** and paste
    `86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY` for live data. (If you connect an empty wallet first, Home offers **See a live example wallet**, which opens the same address.)
-3. Look around: Home (garden, value, performance, top movers, allocation, GT Score check), Tokens, Discover (plant a seed to watch a token), and the widgets in Settings.
+3. Look around: Home (garden, value, performance, top movers, allocation, GT Score check), Tokens, Discover (plant a seed to watch a token), and the widgets in Settings. The Look at any wallet sheet also has a short "Try an example" list of public wallets.
 4. Connect the Fake Wallet (or a Seeker wallet) with **Connect with Seeker**, then sign a check-in on the Streak tab. It is a free signed message, not a transaction.
 
 ## What is real and what is sample
@@ -93,15 +93,15 @@ npx vercel dev --listen 3000
 
 ## Screenshots
 
-From the release build, viewing the public example wallet.
+From the release build with live data, viewing public example wallets (no private address, no keys).
 
-| Home, night | Home, day | Tokens and seeds |
+| Home, night (86xC…MY) | Home, day (86xC…MY) | A riskier wallet in a dip (7xKX…sU) |
 |---|---|---|
-| ![Home at night](docs/screenshots/home_night.png) | ![Home by day](docs/screenshots/home_day.png) | ![Tokens with seeds](docs/screenshots/tokens_seeds.png) |
+| ![Home at night](docs/screenshots/home_night.png) | ![Home by day](docs/screenshots/home_day.png) | ![Riskier wallet](docs/screenshots/home_riskier.png) |
 
-| Discover | Streak | Widgets |
-|---|---|---|
-| ![Discover](docs/screenshots/discover.png) | ![Streak](docs/screenshots/streak.png) | ![Widgets on the home screen](docs/screenshots/widgets.png) |
+| Tokens | Discover | Streak (Streak and Best tiles) | Widgets |
+|---|---|---|---|
+| ![Tokens](docs/screenshots/tokens.png) | ![Discover](docs/screenshots/discover.png) | ![Streak](docs/screenshots/streak.png) | ![Widgets on the home screen](docs/screenshots/widgets.png) |
 
 ## Built during the hackathon
 
