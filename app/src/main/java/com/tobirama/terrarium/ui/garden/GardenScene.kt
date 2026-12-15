@@ -334,6 +334,9 @@ fun drawGarden(
         sink.drawMark(m, 15f, 100f + bob)
     }
 
+    // the creature, behind the plants so a stroll never hides a bloom
+    drawCreature(sink.offset(CREATURE_X + creatureDx, CREATURE_Y.toFloat()), spec.look, tt, still)
+
     // token plants
     val f = GardenLayout.growth(w)
     val lean = w.pick(0f, 0f, 5f, 15f, 0f)
@@ -378,8 +381,6 @@ fun drawGarden(
         sink.drawMark(TokenMarks.WEED, 143f, 86f)
     }
 
-    // the creature
-    drawCreature(sink.offset(CREATURE_X + creatureDx, CREATURE_Y.toFloat()), spec.look, tt, still)
 
     // rainbow sparkles
     if (w == Weather.RAINBOW) {
