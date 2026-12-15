@@ -25,3 +25,6 @@ proxy/node_modules
 proxy/.vercel
 *.pem
 keystore.properties
+
+# IDE
+.idea/
