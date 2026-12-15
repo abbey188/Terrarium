@@ -19,6 +19,17 @@ object Terrarium {
 /** Day runs 06:00 to 18:00 on the phone clock, same rule as the design boards. */
 fun isNightNow(now: LocalTime = LocalTime.now()): Boolean = now.hour < 6 || now.hour >= 18
 
+/** Settings > Theme. System follows the phone's clock (the dome's sky does too); Day and Night pin it. */
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"), DAY("Day"), NIGHT("Night");
+
+    fun night(now: LocalTime = LocalTime.now()): Boolean = when (this) {
+        SYSTEM -> isNightNow(now)
+        DAY -> false
+        NIGHT -> true
+    }
+}
+
 /**
  * The app theme follows the time of day (not the system dark mode), because the sky in the
  * dome does. Demo controls can flip it.

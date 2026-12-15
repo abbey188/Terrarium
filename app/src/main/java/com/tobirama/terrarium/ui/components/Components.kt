@@ -214,7 +214,7 @@ fun ChunkyButton(
 
 enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Home), TOKENS("Tokens", Icons.Leaf), DISCOVER("Discover", Icons.Compass),
-    STREAK("Streak", Icons.Flame), WIDGETS("Widgets", Icons.Widgets),
+    STREAK("Streak", Icons.Flame), SETTINGS("Settings", Icons.Sliders),
 }
 
 /** Floating glass pill: active item shows a capsule with its label, others icon only. */

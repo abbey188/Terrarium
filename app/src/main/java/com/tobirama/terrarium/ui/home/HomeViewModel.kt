@@ -21,6 +21,7 @@ import com.tobirama.terrarium.domain.Moment
 import com.tobirama.terrarium.domain.Mood
 import com.tobirama.terrarium.domain.Weather
 import com.tobirama.terrarium.domain.creatureOf
+import com.tobirama.terrarium.ui.theme.ThemeMode
 import com.tobirama.terrarium.ui.theme.isNightNow
 import com.tobirama.terrarium.widget.TerrariumWidgets
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,8 @@ data class HomeState(
     val weather: Weather = Weather.PARTLY_CLOUDY,
     val creature: CreatureState = CreatureState(Mood.CONTENT, Health.HEALTHY, Energy.CALM),
     val night: Boolean = isNightNow(),
+    /** Settings > Theme; [night] follows it (Demo controls can still flip [night] for a take). */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val overrides: DemoOverrides = DemoOverrides(),
     val creatureName: String = DEFAULT_NAME,
     val streakDays: Int = 5,
@@ -112,8 +115,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      *  so a cold start never flashes the sample garden before the saved wallet restores. */
     private var walletKnown = false
 
+    private val prefs = application.getSharedPreferences("terrarium_settings", android.content.Context.MODE_PRIVATE)
+
     init {
-        _state.update { it.copy(creatureName = names.get(null) ?: HomeState.DEFAULT_NAME) }
+        val mode = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "") }.getOrDefault(ThemeMode.SYSTEM)
+        _state.update { it.copy(creatureName = names.get(null) ?: HomeState.DEFAULT_NAME, themeMode = mode, night = mode.night()) }
+    }
+
+    /** Settings > Theme: stored on device. */
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString("theme", mode.name).apply()
+        _state.update { it.copy(themeMode = mode, night = mode.night()) }
+        recompute()
     }
 
     /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */

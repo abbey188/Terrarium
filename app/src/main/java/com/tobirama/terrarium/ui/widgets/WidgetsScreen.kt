@@ -80,6 +80,7 @@ fun WidgetsScreen(
     seedVersion: Int = 0,
     onToggleNight: () -> Unit,
     onWeather: (Weather) -> Unit,
+    onBack: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val context = LocalContext.current
@@ -101,7 +102,11 @@ fun WidgetsScreen(
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(bottom = 96.dp),
         ) {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 24.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircleIconButton(Icons.Back, "Back to settings", onBack)
+                Text("Widgets", Modifier.padding(start = 12.dp), fontFamily = com.tobirama.terrarium.ui.theme.Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = t.text)
+            }
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         now.format(DateTimeFormatter.ofPattern("HH:mm")), fontFamily = Doto, fontWeight = FontWeight.Bold,

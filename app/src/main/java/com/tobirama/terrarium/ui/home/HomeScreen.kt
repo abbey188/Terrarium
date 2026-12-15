@@ -141,7 +141,6 @@ fun HomeScreen(
     onOpenToken: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRefresh: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
     onConnect: () -> Unit = {},
     onOpenMoved: () -> Unit = {},
     viewing: String? = null,
@@ -205,7 +204,6 @@ fun HomeScreen(
             // In sample mode the chip opens Connect; otherwise it retries the live fetch.
             onChip = if (state.wallet == null) onConnect else onRefresh,
             chipAction = if (state.wallet == null) "Connect wallet" else "Refresh",
-            onOpenSettings = onOpenSettings,
             viewing = viewing?.takeIf { state.viewOnly },
             onViewingChip = onViewingChip,
         )
@@ -222,7 +220,6 @@ private fun Header(
     loading: Boolean,
     onChip: () -> Unit,
     chipAction: String,
-    onOpenSettings: () -> Unit,
     viewing: String? = null,
     onViewingChip: () -> Unit = {},
 ) {
@@ -252,7 +249,6 @@ private fun Header(
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
                 )
             }
-            CircleIconButton(Icons.Sliders, "Open settings", onOpenSettings)
             CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night", onToggleNight)
         }
     }

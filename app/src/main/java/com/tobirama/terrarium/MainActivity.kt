@@ -46,7 +46,7 @@ import com.tobirama.terrarium.data.CreatureNames
 import com.tobirama.terrarium.ui.creature.lookOf
 import com.tobirama.terrarium.ui.onboarding.OnboardingScreen
 import com.tobirama.terrarium.ui.onboarding.OnboardingStep
-import com.tobirama.terrarium.ui.settings.SettingsSheet
+import com.tobirama.terrarium.ui.settings.SettingsScreen
 import com.tobirama.terrarium.ui.settings.LookSheet
 import com.tobirama.terrarium.data.ViewedWallet
 import com.tobirama.terrarium.ui.streak.StreakScreen
@@ -70,7 +70,9 @@ class MainActivity : ComponentActivity() {
             val walletState by wallet.uiState.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
             var demoOpen by rememberSaveable { mutableStateOf(false) }
-            var settingsOpen by rememberSaveable { mutableStateOf(false) }
+            /** Settings > Widgets page open. */
+            var widgetsOpen by rememberSaveable { mutableStateOf(false) }
+            BackHandler(enabled = widgetsOpen && tab == Tab.SETTINGS) { widgetsOpen = false }
             var movedOpen by rememberSaveable { mutableStateOf(false) }
             BackHandler(enabled = movedOpen && tab == Tab.HOME) { movedOpen = false }
             val names = remember { CreatureNames(applicationContext) }
@@ -168,7 +170,6 @@ class MainActivity : ComponentActivity() {
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { openMint = it; tab = Tab.TOKENS },
                             onRefresh = { home.refresh(force = true) },
-                            onOpenSettings = { settingsOpen = true },
                             onConnect = { onboarding = OnboardingStep.CONNECT; onboardingCloseable = true },
                             onOpenMoved = { movedOpen = true },
                             viewing = viewing,
@@ -190,7 +191,22 @@ class MainActivity : ComponentActivity() {
                                 issue = state.issue, onRetry = { home.refresh(force = true) },
                             )
                         }
-                        Tab.WIDGETS -> WidgetsScreen(state, discoverState.planted.hashCode(), home::toggleNight, home::setWeather)
+                        Tab.SETTINGS -> if (widgetsOpen) WidgetsScreen(
+                            state, discoverState.planted.hashCode(), home::toggleNight, home::setWeather,
+                            onBack = { widgetsOpen = false },
+                        ) else SettingsScreen(
+                            creatureName = state.creatureName,
+                            wallet = walletState,
+                            themeMode = state.themeMode,
+                            onTheme = home::setThemeMode,
+                            onOpenWidgets = { widgetsOpen = true },
+                            onRename = home::setName,
+                            onConnect = { wallet.connect(this@MainActivity) },
+                            onDisconnect = { wallet.disconnect() },
+                            onReplayOnboarding = { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
+                            viewing = viewing,
+                            onLookAtWallet = { lookOpen = true },
+                        )
                         Tab.DISCOVER -> DiscoverScreen(
                             discoverState, state.night, home::toggleNight,
                             onPlant = discover::togglePlant, onRefresh = { discover.load(force = true) },
@@ -214,6 +230,7 @@ class MainActivity : ComponentActivity() {
                     FloatingNav(tab, {
                         if (it == Tab.TOKENS && tab == Tab.TOKENS) openMint = null
                         if (it == Tab.HOME) movedOpen = false
+                        if (it == Tab.SETTINGS && tab == Tab.SETTINGS) widgetsOpen = false
                         tab = it
                     }, Modifier.align(Alignment.BottomCenter))
                 }
@@ -226,19 +243,6 @@ class MainActivity : ComponentActivity() {
                             reset = home::resetOverrides,
                         ),
                         onDismiss = { demoOpen = false },
-                    )
-                }
-                if (settingsOpen) {
-                    SettingsSheet(
-                        creatureName = state.creatureName,
-                        wallet = walletState,
-                        onRename = home::setName,
-                        onConnect = { wallet.connect(this@MainActivity) },
-                        onDisconnect = { wallet.disconnect() },
-                        onReplayOnboarding = { settingsOpen = false; onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
-                        viewing = viewing,
-                        onLookAtWallet = { settingsOpen = false; lookOpen = true },
-                        onDismiss = { settingsOpen = false },
                     )
                 }
                 if (lookOpen) {
