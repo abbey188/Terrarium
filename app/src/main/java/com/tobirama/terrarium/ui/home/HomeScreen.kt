@@ -167,7 +167,7 @@ fun HomeScreen(
     Box(modifier.fillMaxSize().background(t.bg)) {
         // soft radial glow behind the dome
         Box(
-            Modifier.statusBarsPadding().padding(top = 20.dp).align(Alignment.TopCenter).size(320.dp, 340.dp)
+            Modifier.statusBarsPadding().padding(top = 20.dp).align(Alignment.TopCenter).fillMaxWidth().height(420.dp)
                 .drawBehind {
                     drawRect(Brush.radialGradient(0f to t.glow, .66f to Color.Transparent, center = center, radius = size.minDimension / 2 * 1.06f))
                 },
@@ -352,6 +352,7 @@ private fun Dome(
     }
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
         GardenDome(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             spec = spec,
             changeText = pct(snap.change24hPct),
             sceneLabel = label,
@@ -404,7 +405,7 @@ private fun BoxScope.TokenPopup(slice: Slice, currency: Currency, onClose: () ->
     val t = Terrarium.colors
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.align(Alignment.TopStart).offset(y = 220.dp).padding(horizontal = 10.dp).fillMaxWidth().height(64.dp)
+        Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp, bottom = 64.dp).fillMaxWidth().height(64.dp)
             .drawBehind { drawRoundRect(Color(0x2E000000), Offset(0f, 4.dp.toPx()), size, androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }
             .clip(shape).background(t.card).border(2.dp, t.accent, shape).padding(start = 6.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,9 @@
 package com.tobirama.terrarium.ui.components
 
+import androidx.compose.foundation.layout.fillMaxHeight
+
+import androidx.compose.foundation.layout.aspectRatio
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,10 +82,11 @@ fun SkeletonDome(modifier: Modifier = Modifier) {
     val t = Terrarium.colors
     val c = skeletonColor()
     Box(
-        modifier.size(310.dp, 324.dp).semantics { contentDescription = "Loading your garden"; liveRegion = LiveRegionMode.Polite },
+        // Same footprint as the edge-to-edge dome on Home (art 153x146 plus sky and stand).
+        modifier.fillMaxWidth().padding(horizontal = 12.dp).aspectRatio(0.9f).semantics { contentDescription = "Loading your garden"; liveRegion = LiveRegionMode.Polite },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Canvas(Modifier.size(310.dp, 296.dp)) {
+        Canvas(Modifier.fillMaxWidth().fillMaxHeight(0.935f)) {
             val r = size.width / 2
             val path = androidx.compose.ui.graphics.Path().apply {
                 addRoundRect(

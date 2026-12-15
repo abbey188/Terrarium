@@ -1,5 +1,8 @@
 package com.tobirama.terrarium.ui.garden
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.times
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +52,9 @@ import com.tobirama.terrarium.ui.pixel.px
 import com.tobirama.terrarium.ui.theme.Inter
 import com.tobirama.terrarium.ui.theme.Terrarium
 
+/** Open sky above the art, so the weather pill never covers the scene. */
+val SKY_EXTRA = 28.dp
+
 sealed interface DomeTap {
     data class Plant(val mint: String) : DomeTap
     data object Pond : DomeTap
@@ -73,7 +79,8 @@ private fun pillStyle(w: Weather): PillStyle {
 }
 
 /**
- * The glass dome on its wooden stand: 310x296 dp, scene drawn at 2 dp per art pixel. [overlay]
+ * The glass dome on its wooden stand, as wide as its modifier allows (the art scales with the
+ * width; Home draws it edge to edge, about 2.5 dp per art pixel on a phone). [overlay]
  * draws inside the dome (speech bubble, token card).
  */
 @Composable
@@ -96,9 +103,16 @@ fun GardenDome(
 ) {
     val t = Terrarium.colors
     val night = spec.night
-    Box(modifier.width(310.dp).height(324.dp)) {
+    // Fills the width it is given (edge to edge on Home). The art scales with the width, so the
+    // creature and plants grow with it; [SKY_EXTRA] of open sky on top leaves room for the pill.
+    BoxWithConstraints(modifier) {
+    val domeW = maxWidth
+    val art = (domeW - 4.dp) / SCENE_W  // dp per art pixel
+    val domeH = art * SCENE_H + 4.dp + SKY_EXTRA
+    val standW = domeW + 28.dp
+    Box(Modifier.width(domeW).height(domeH + 28.dp)) {
         // wooden stand
-        Canvas(Modifier.align(Alignment.TopCenter).offset(y = 288.dp).requiredWidth(342.dp).height(40.dp)) {
+        Canvas(Modifier.align(Alignment.TopCenter).offset(y = domeH - 8.dp).requiredWidth(standW).height(40.dp)) {
             val woodA = Color(if (night) 0xFF6B4A33 else 0xFFB07A4F)
             val woodB = Color(if (night) 0xFF4F3524 else 0xFF8A5A3B)
             val woodC = Color(if (night) 0xFF33221A else 0xFF5E3B26)
@@ -117,10 +131,10 @@ fun GardenDome(
             s.rect(4, 5, 1, 1, px(0xFFFFF3A0)); s.rect(162, 5, 1, 1, px(0xFFFFF3A0))
         }
 
-        val shape = RoundedCornerShape(topStart = 153.dp, topEnd = 153.dp, bottomStart = 22.dp, bottomEnd = 22.dp)
+        val shape = RoundedCornerShape(topStart = domeW / 2, topEnd = domeW / 2, bottomStart = 22.dp, bottomEnd = 22.dp)
         Box(
             Modifier
-                .width(310.dp).height(296.dp)
+                .width(domeW).height(domeH)
                 .clip(shape)
                 .border(2.dp, t.accent, shape)
                 .padding(2.dp),
@@ -133,7 +147,7 @@ fun GardenDome(
                         detectTapGestures { p ->
                             val sc = size.width / SCENE_W.toFloat()
                             val x = p.x / sc
-                            val y = p.y / sc
+                            val y = (p.y - (size.height - SCENE_H * sc)) / sc  // art is bottom-aligned
                             fun hit(b: FloatArray) = x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]
                             val plant = spec.plants.firstOrNull { hit(GardenLayout.plantBounds(it, spec.weather)) }
                             when {
@@ -158,7 +172,8 @@ fun GardenDome(
             @Composable
             fun Target(b: FloatArray, label: String, action: String, tap: DomeTap) {
                 Box(
-                    Modifier.offset((b[0] * 2).dp, (b[1] * 2).dp).size(((b[2] - b[0]) * 2).dp, ((b[3] - b[1]) * 2).dp)
+                    // art coordinates -> dp: scale, then shift down by the extra sky
+                    Modifier.offset(art * b[0], art * b[1] + SKY_EXTRA).size(art * (b[2] - b[0]), art * (b[3] - b[1]))
                         .semantics {
                             contentDescription = label
                             role = Role.Button
@@ -218,5 +233,6 @@ fun GardenDome(
             }
             overlay()
         }
+    }
     }
 }
