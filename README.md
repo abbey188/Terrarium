@@ -1,115 +1,120 @@
 # Terrarium
 
-**Your portfolio, alive on your home screen.**
+Your Solana portfolio as a pixel-art garden, alive on your home screen.
 
-Terrarium is a native Android app for Solana Seeker that draws your wallet as a pixel-art garden in a glass dome. Each token is a plant whose bloom is the token's logo and whose stem height is its share of the wallet. A small creature and the weather react to how your portfolio moved, and a home-screen widget shows the same garden.
+![Terrarium banner](docs/assets/Terrarium-banner-1200x600.png)
 
-It is a **portfolio, not a wallet**: Terrarium never holds keys. Your Seeker wallet signs; Terrarium only reads.
+[![CI](https://github.com/abbey188/Terrarium/actions/workflows/ci.yml/badge.svg)](https://github.com/abbey188/Terrarium/actions/workflows/ci.yml)
 
-Built for the Superteam Earn **Long Tail** hackathon, Seeker Mobile Apps track (CoinGecko API + Solana Mobile).
+Terrarium is a portfolio, not a wallet: it reads public balances and never holds keys. Each token is a plant, its share of the wallet sets the stem height, the weather follows the 24h change, and a small creature's mood, health and energy follow the numbers. Two home-screen widgets show the same garden.
 
-| Home | Token detail | Seeds | Widgets |
-|---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Token](docs/screenshots/token.png) | ![Seeds](docs/screenshots/seeds.png) | ![Widgets](docs/screenshots/widgets.png) |
+## For judges: 60-second path
 
-*Screenshots use the bundled sample data.*
+1. Install the APK from the latest release: https://github.com/abbey188/Terrarium/releases/latest
+2. Open Terrarium. On the Connect screen, tap **Look at any wallet** and paste
+   `86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY` for live data. (If you connect an empty wallet first, Home offers **See a live example wallet**, which opens the same address.)
+3. Look around: Home (garden, value, performance, top movers, allocation, GT Score check), Tokens, Discover (plant a seed to watch a token), and the widgets in Settings.
+4. Connect the Fake Wallet (or a Seeker wallet) with **Connect with Seeker**, then sign a check-in on the Streak tab. It is a free signed message, not a transaction.
 
-**APK:** see the latest GitHub release of this repo (link added at submission).
+## What is real and what is sample
 
-## What it does
+| Data | Source |
+|---|---|
+| Balances of a connected or viewed wallet | Helius Wallet API, through our proxy |
+| Prices, 24h change, charts, GT Score and risk signals, FX | CoinGecko API, through our proxy |
+| Discover (trending and new pools) | CoinGecko API, through our proxy. Never sample data: if a fetch fails, the last real list fetched on the device is shown with its time, or "Couldn't load Discover. Retry". |
+| Sample data | Only when the user picks **Try sample data**, or on first launch with nothing connected. It is always labelled "Sample data" and is never used silently in place of a real wallet. |
+| Seeds, streak, creature name | Stored on the device, per wallet |
 
-- **Home**: the dome garden, the creature, the hero value in USD or NGN, an allocation bar, "what moved" (each token's contribution = valueNow x c / (1 + c) for its move c, so the rows add up exactly to the 24h change) and a risky-token ("weed") card.
-- **Widgets**: a 4x2 garden with a strip you tap to cycle through Value, Streak, 24h chart and New seed, plus a 2x2 garden. Widgets never fetch; they draw the last cached snapshot.
-- **Tokens**: a list with filters and sparklines; token detail with a 1H/1D/1W/1M chart, market stats, a GT Score verdict and expandable risk signals.
-- **Discover**: trending and new Solana pools as seeds, each with liquidity and its GT Score. Plant a seed to track it from the price you planted at.
-- **Streak**: an optional daily check-in that is a **free signed message** (Mobile Wallet Adapter `signMessages`), never a transaction. You get streak freezes and a collection of rewards.
-- **First run**: Welcome, Connect (or try sample data), Hatch, then name your creature. Names are stored on device per wallet.
-- **Demo-safe**: bundled sample data, plus Demo controls (long-press the wordmark) to force weather, day or night, and each creature layer.
+## How CoinGecko API is used
 
-## How CoinGecko data drives the garden
+Every call goes through the proxy (`proxy/lib/*.ts`); the app never calls CoinGecko directly and holds no key.
 
-All market data comes from the CoinGecko API through our proxy.
-
-| What you see | Data | CoinGecko source |
+| Feature | Endpoint | File |
 |---|---|---|
-| **Weather** | 24h portfolio change: Rainbow >= +8% or new 7-day high, Sunny +1..+8%, Partly cloudy -1..+1%, Drizzle -1..-5%, Storm <= -5% | `simple/token_price` (`include_24hr_change`) weighted by holdings |
-| **Creature mood** | 24h and 7-day change: Ecstatic, Thriving, Relieved, Content, Shrug, Worried, Sad | 24h change as above; 7-day change from `coins/{id}/market_chart` (hourly) or onchain token OHLCV |
-| **Creature health** | Share of the wallet in tokens with GT Score < 50, a honeypot flag or an active freeze authority: Glowing, Healthy, Queasy, Sick | `onchain/networks/solana/tokens/{address}/info` (`gt_score`, `is_honeypot`, `freeze_authority`, `mint_authority`, holders) |
-| **Creature energy** | 14-day volatility of daily returns: Wired above 7%, Sleepy below 2.5% at night, otherwise Calm | the same hourly series, sampled daily |
-| **Weeds** | GT Score < 50 or honeypot: a grey weed in the dome and a "risk signal, not advice" card | token info |
-| **Plants and blooms** | Share of wallet, price, market cap, volume, liquidity | `onchain/.../tokens/multi/{addresses}` |
-| **Seeds** | Trending and new pools, each seed's GT Score and price path | `onchain/networks/solana/trending_pools`, `.../new_pools`, token info |
-| **Fed moment** | A balance rise that price movement does not explain (a deposit) | holdings from Helius, valued with CoinGecko prices |
-| **Performance card** | Portfolio value over 1D / 1W / 1M at today's holdings ("Based on current holdings"); hidden when history covers under 95% of the wallet's value | `coins/{id}/market_chart` (1 day at 5-minute points, 30 days hourly) or onchain OHLCV, via `api/history` |
-| **NGN** | USD to NGN | `exchange_rates` |
+| Prices and 24h change for held tokens | `GET /simple/token_price/solana?contract_addresses=…&vs_currencies=usd&include_24hr_change=true` | `proxy/lib/portfolio.ts` |
+| Token names and CoinGecko coin ids | `GET /onchain/networks/solana/tokens/multi/{addresses}` | `proxy/lib/portfolio.ts`, `proxy/lib/history.ts`, `proxy/lib/token.ts` |
+| USD to NGN exchange rate | `GET /exchange_rates` | `proxy/lib/portfolio.ts` |
+| GT Score, honeypot, freeze and mint authority, holders (risk signals, creature health) | `GET /onchain/networks/solana/tokens/{address}/info` | `proxy/lib/portfolio.ts`, `proxy/lib/token.ts`, `proxy/lib/discover.ts` |
+| Price history for charts, performance and 14-day volatility (tokens with a coin id) | `GET /coins/{id}/market_chart?vs_currency=usd&days=…` | `proxy/lib/portfolio.ts`, `proxy/lib/history.ts`, `proxy/lib/token.ts` |
+| Price history for tokens without a coin id | `GET /onchain/networks/solana/tokens/{address}/ohlcv/{hour\|minute}` | `proxy/lib/portfolio.ts`, `proxy/lib/history.ts`, `proxy/lib/token.ts` |
+| Discover: trending pools | `GET /onchain/networks/solana/trending_pools?duration=24h` | `proxy/lib/discover.ts` |
+| Discover: new pools | `GET /onchain/networks/solana/new_pools` | `proxy/lib/discover.ts` |
 
-Holdings come from the Helius Wallet API (`/v1/wallet/{address}/balances`). Deposits never count as gains: the 24h change is computed on the same holdings.
-
-Data provided by [CoinGecko](https://www.coingecko.com). GT Score verdicts are a **risk signal, not financial advice**.
+Wallet balances come from Helius (`GET https://api.helius.xyz/v1/wallet/{wallet}/balances`, `proxy/lib/portfolio.ts`). Real responses are saved in [`docs/evidence/`](docs/evidence/).
 
 ## How Solana Mobile is used
 
-- **Seeker Connect / Mobile Wallet Adapter** (from the official `kotlin-compose-minimal` template): connect, restore, disconnect, and `signMessages` for the daily check-in. The chain is `solana:mainnet`.
-- The app reads only public balances for the connected address. It never sees or stores a private key, and no transaction is ever created.
+- **Connect** uses Seeker Connect (`com.solanamobile:seeker-connect`) with Mobile Wallet Adapter, on `solana:mainnet` (`app/src/main/java/com/tobirama/terrarium/wallet/WalletViewModel.kt`).
+- **Daily check-in** is a signed message through `signMessages`: free, and not a transaction. Nothing is sent or spent.
+- **No keys in the app.** The wallet signs; Terrarium only reads the public address. View-only mode ("Look at any wallet") reads any public address and signs nothing.
 
 ## Architecture
 
 ```
-Seeker wallet (MWA)            Android app (Kotlin, Compose, Glance)              Proxy (Vercel functions, TypeScript)
-  sign messages  <-----------  wallet/   Seeker Connect                            api/portfolio?wallet=
-                               data/     PortfolioSnapshot, proxy client,  ---->    api/token/[mint]        ---> Helius Wallet API
-                                         cache (live -> cached -> sample)           api/discover            ---> CoinGecko API
-                                                                                    api/history?h=mint:qty
-                               domain/   weather, creature, what moved,             keys only in env vars
-                                         streak, risk signals, deposits (pure)      rate limits + edge cache
-                               ui/       screens, theme, pixel garden canvas
-                               widget/   Glance widgets drawn from the cache,
-                                         WorkManager refresh every 15 min
+Android app (Kotlin, Compose, Glance)                   Proxy (Vercel functions, TypeScript)
+  wallet/   Seeker Connect + MWA (connect, sign)          api/portfolio?wallet=   -> Helius + CoinGecko
+  data/     proxy client, on-device caches        --->    api/token/[mint]        -> CoinGecko
+  domain/   weather, creature, what moved, streak         api/discover            -> CoinGecko
+  ui/       screens, pixel garden canvas                  api/history?h=mint:qty  -> CoinGecko
+  widget/   Glance widgets draw the cached snapshot       api/health
+            WorkManager refresh every 15 minutes          keys only in env vars, rate limits, edge cache
 ```
 
-- **One contract**: everything renders from a `PortfolioSnapshot` (wallet, total, 24h and 7d change, volatility, FX, per-token holdings with GT Score and risk flags, sparkline, events, `asOf`, `source`). The proxy returns it, the app caches it, and the widget draws the cached copy.
-- **Fallbacks**: live from the proxy, then the last cached snapshot for that wallet ("Cached HH:mm"), then bundled sample data. The source is always shown as a chip.
-- **Pixel art**: the creature and garden are layer tables of rectangles drawn through one `PixelSink`. The same tables draw the Compose canvas, the widget bitmaps and the launcher icon. Animation runs at 12 fps on one frame clock, pauses when the app is not resumed, and shows a static pose when the system's reduce-motion setting is on.
-- **Accessibility**: TalkBack reads the creature's name, mood and health with the reason for each. Each plant, the pond and the weed can be focused and activated.
+Everything renders from one `PortfolioSnapshot`. The widget never fetches: a WorkManager job refreshes the cache every 15 minutes and redraws the widgets from it.
 
-## Run it
+## Setup
 
-### Requirements
-Android Studio (JDK 21 bundled), Android SDK 37, an emulator or a Seeker / Android 8+ device. For the proxy: Node 20+ and the Vercel CLI.
+Requirements: Android Studio (JDK 21), Android SDK 37, an emulator or an Android 8+ device; Node 20+ for the proxy.
 
-### App
+**App**
+
 ```bash
 # Windows: gradlew.bat; macOS/Linux: ./gradlew
-./gradlew assembleDebug            # debug build, talks to the deployed proxy
-./gradlew testDebugUnitTest        # unit tests (domain rules, contracts)
-```
-Without a wallet the app runs on sample data, so you need no keys to try it.
-
-All builds use the deployed proxy (`https://proxy-two-delta-99.vercel.app`) by default. To use your own, put either override in `local.properties` (gitignored):
-```properties
-terrarium.proxyBaseUrl=https://your-proxy.vercel.app      # optional, release builds
-terrarium.proxyBaseUrl.debug=http://10.0.2.2:3000          # optional, debug builds against `vercel dev`
+./gradlew assembleDebug        # debug build, uses the deployed proxy
+./gradlew testDebugUnitTest    # app unit tests
+./gradlew assembleRelease      # release build
 ```
 
-**Release signing**: create `keystore.properties` at the repo root (gitignored, never commit it) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease`. The APK is at `app/build/outputs/apk/release/app-release.apk`. Without that file the release build is signed with the debug key and Gradle prints a warning.
+Release signing reads `keystore.properties` at the repo root (gitignored) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it, the release build is signed with the debug key. To point the app at your own proxy, set `terrarium.proxyBaseUrl` (release) or `terrarium.proxyBaseUrl.debug` (debug) in `local.properties`.
 
-### Proxy
+**Proxy**
+
 ```bash
 cd proxy
-cp .env.example .env              # fill in your own keys; .env is gitignored
+cp .env.example .env    # fill in your own keys; .env is gitignored
 npm install
-npm test                          # fixture-based tests
-vercel dev --listen 3000          # local proxy
+npm test                # fixture-based tests, no keys needed
+npm run typecheck
+npx vercel dev --listen 3000
 ```
-`.env` takes `COINGECKO_API_KEY`, `HELIUS_API_KEY`, `COINGECKO_BASE_URL` and `COINGECKO_KEY_HEADER`. A Pro key uses `https://pro-api.coingecko.com/api/v3` with `x-cg-pro-api-key`; a Demo key uses `https://api.coingecko.com/api/v3` with `x-cg-demo-api-key`. In production, set the same four as Vercel environment variables.
+
+`proxy/.env.example` lists the four settings: `COINGECKO_API_KEY`, `HELIUS_API_KEY`, `COINGECKO_BASE_URL` and `COINGECKO_KEY_HEADER`. In production, set them as Vercel environment variables. CI (`.github/workflows/ci.yml`) runs the proxy tests and the app unit tests with no secrets.
+
+## Screenshots
+
+From the release build, viewing the public example wallet.
+
+| Home, night | Home, day | Tokens and seeds |
+|---|---|---|
+| ![Home at night](docs/screenshots/home_night.png) | ![Home by day](docs/screenshots/home_day.png) | ![Tokens with seeds](docs/screenshots/tokens_seeds.png) |
+
+| Discover | Streak | Widgets |
+|---|---|---|
+| ![Discover](docs/screenshots/discover.png) | ![Streak](docs/screenshots/streak.png) | ![Widgets on the home screen](docs/screenshots/widgets.png) |
+
+## Built during the hackathon
+
+Started on 14 Dec 2026 from the official Solana Mobile `kotlin-compose-minimal` template (`npx solana-mobile@latest create`), and built with Claude Code. Every claim in this README is mapped to code in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 ## Security
 
-- **No API key is in the app, the repo, screenshots or the video.** The app talks only to our proxy. The proxy reads keys from environment variables, sends them only as request headers, and returns errors that name the failing service but never a URL or a key.
-- The proxy rate-limits per IP, caps how many different wallets one IP can look up, and caches responses at the edge, which makes it hard to burn through API credits. These limits apply per running instance; a Vercel Firewall rule adds a platform-wide backstop.
+- No API key is in the app, the repo, screenshots or the video. Keys live only in the proxy's environment.
 - The app holds no private keys. The check-in is a free signed message, never a transaction.
 - `.env`, `keystore.properties`, `*.jks`, `*.keystore` and `local.properties` are gitignored.
 
 ---
 
-Data provided by [CoinGecko](https://www.coingecko.com).
+Data provided by [CoinGecko](https://www.coingecko.com). GT Score and risk signals are not financial advice.
+
+MIT licensed. See [LICENSE](LICENSE).
