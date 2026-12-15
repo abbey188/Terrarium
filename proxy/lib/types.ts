@@ -60,6 +60,10 @@ export interface Seed {
   volume24hUsd: number | null;
   poolCreatedAt: string | null;
   kind: 'trending' | 'new';
+  gtScore: number | null;
+  isHoneypot: boolean;
+  /** Prices at -24h, -6h, -1h, -30m, -15m, -5m and now, from the pool's own price changes. */
+  spark: number[];
 }
 
 // ---- upstream shapes (only the fields we read) ----
@@ -99,7 +103,7 @@ export interface CgPool {
   id: string;
   attributes: {
     name: string; address: string; base_token_price_usd?: string | null; reserve_in_usd?: string | null; pool_created_at?: string | null;
-    price_change_percentage?: { h24?: string | null } | null; volume_usd?: { h24?: string | null } | null;
+    price_change_percentage?: { m5?: string | null; m15?: string | null; m30?: string | null; h1?: string | null; h6?: string | null; h24?: string | null } | null; volume_usd?: { h24?: string | null } | null;
   };
   relationships?: { base_token?: { data?: { id?: string } } };
 }

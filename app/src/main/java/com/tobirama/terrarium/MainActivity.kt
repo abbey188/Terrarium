@@ -31,6 +31,8 @@ import com.tobirama.terrarium.ui.home.DemoSheet
 import com.tobirama.terrarium.ui.home.HomeScreen
 import com.tobirama.terrarium.ui.home.HomeViewModel
 import com.tobirama.terrarium.ui.theme.Pixelify
+import com.tobirama.terrarium.ui.discover.DiscoverScreen
+import com.tobirama.terrarium.ui.discover.DiscoverViewModel
 import com.tobirama.terrarium.ui.tokens.TokenScreen
 import com.tobirama.terrarium.ui.tokens.TokensScreen
 import com.tobirama.terrarium.ui.widgets.WidgetsScreen
@@ -49,6 +51,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val home: HomeViewModel = viewModel()
             val wallet: WalletViewModel = viewModel()
+            val discover: DiscoverViewModel = viewModel()
+            val discoverState by discover.state.collectAsStateWithLifecycle()
             val state by home.state.collectAsStateWithLifecycle()
             val walletState by wallet.uiState.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
@@ -71,6 +75,9 @@ class MainActivity : ComponentActivity() {
             }
             LaunchedEffect(openMint, state.snapshot?.source) { openMint?.takeIf { it != "small" }?.let(home::loadDetail) }
 
+            // Discover follows the wallet: live seeds when one is connected, sample seeds otherwise.
+            LaunchedEffect(state.wallet) { discover.bind(state.wallet, liveData = state.wallet != null) }
+
             LaunchedEffect(state.night) {
                 val bars = if (state.night) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -81,7 +88,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize()) {
                     when (tab) {
                         Tab.HOME -> HomeScreen(
-                            state = state,
+                            state = state.copy(seeds = discoverState.planted.size),
                             onToggleNight = home::toggleNight,
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { openMint = it; tab = Tab.TOKENS },
@@ -100,7 +107,11 @@ class MainActivity : ComponentActivity() {
                                 onToggleNight = home::toggleNight, onOpen = { openMint = it },
                             )
                         }
-                        Tab.WIDGETS -> WidgetsScreen(state, home::toggleNight, home::setWeather)
+                        Tab.WIDGETS -> WidgetsScreen(state, discoverState.planted.hashCode(), home::toggleNight, home::setWeather)
+                        Tab.DISCOVER -> DiscoverScreen(
+                            discoverState, state.night, home::toggleNight,
+                            onPlant = discover::togglePlant, onRefresh = { discover.load(force = true) },
+                        )
                         else -> ComingSoon(tab)
                     }
                     FloatingNav(tab, { if (it == Tab.TOKENS && tab == Tab.TOKENS) openMint = null; tab = it }, Modifier.align(Alignment.BottomCenter))

@@ -10,7 +10,9 @@ import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
 import com.tobirama.terrarium.R
-import com.tobirama.terrarium.data.SampleExtras
+import com.tobirama.terrarium.data.PlantedSeed
+import com.tobirama.terrarium.data.SeedStore
+import com.tobirama.terrarium.data.SampleDiscover
 import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.data.WidgetFeed
 import com.tobirama.terrarium.domain.CreatureRules
@@ -46,7 +48,12 @@ private val POSES = arrayOf<Moment?>(null, Moment.CHEER, Moment.FED, Moment.CURI
 private val POSE_T = floatArrayOf(.2f, .4f, .2f, .2f)
 
 /** Everything the widget shows, derived from the cached feed. */
-class WidgetModel(val feed: WidgetFeed, now: Instant = Instant.now()) {
+class WidgetModel(
+    val feed: WidgetFeed,
+    /** Newest planted seed for the New seed panel (from the device's seed store; never fetched here). */
+    val seed: PlantedSeed? = null,
+    now: Instant = Instant.now(),
+) {
     val snap = feed.snapshot
     val night: Boolean = feed.night ?: isNightNow()
     val weather: Weather = Weather.of(snap)
@@ -86,11 +93,19 @@ class WidgetModel(val feed: WidgetFeed, now: Instant = Instant.now()) {
         val panel = when (step.mod(WIDGET_STEPS)) {
             1 -> "${feed.streakDays} day streak"
             2 -> "last 24 hours $pctText"
-            3 -> "new seed ${SampleExtras.SEED_SYMBOL} up ${SampleExtras.SEED_GAIN_PCT}% since planted"
+            3 -> seed?.let { "newest seed ${it.symbol} ${pct(it.gainPct, 0)} since planted" } ?: "no seeds planted yet"
             else -> "wallet $valueText, $pctText today"
         }
         return "Terrarium: ${feed.creatureName} is ${creature.mood.name.lowercase()}, ${weather.caption.lowercase()}. $panel. Tap to switch."
     }
+}
+
+/** Newest planted seed for this feed's wallet (sample mode uses the spec's sample seeds). */
+fun newestSeed(context: Context, feed: WidgetFeed): PlantedSeed? {
+    val key = feed.wallet ?: SeedStore.SAMPLE_KEY
+    val stored = SeedStore.load(context, key)
+        ?: if (key == SeedStore.SAMPLE_KEY) runCatching { SampleDiscover.planted(SampleDiscover.load(context)) }.getOrNull() else null
+    return stored?.maxByOrNull { it.plantedAt }
 }
 
 /** Draws widget bitmaps: the pixel scene through BitmapSink, text with the app's own fonts. */
@@ -214,18 +229,26 @@ class WidgetRenderer(private val context: Context) {
                 drawChart(c, m.snap.sparkline, r - cw, top + (boxH - ch) / 2, cw, ch, chg)
             }
             else -> {
+                val sd = m.seed
                 val tile = dp(36f); val ty = top + (boxH - tile) / 2
-                c.drawRoundRect(RectF(l, ty, l + tile, ty + tile), dp(10f), dp(10f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2E7CCBF5 })
+                val mark = TokenMarks.forSymbol(sd?.symbol ?: "NIMBUS")
+                c.drawRoundRect(RectF(l, ty, l + tile, ty + tile), dp(10f), dp(10f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = (mark.tint and 0xFFFFFF) or 0x2E000000 })
                 val ms = dp(28f) / 8f
-                BitmapSink(c, ms, l + (tile - dp(28f)) / 2, ty + (tile - dp(28f)) / 2).drawMark(TokenMarks.NIMBUS, 0f, 0f)
-                c.text(SampleExtras.SEED_SYMBOL, l + tile + dp(10f), top + boxH / 2 - dp(19f), 20f, paint(interSemi, 15f, t.text))
-                c.text("+${SampleExtras.SEED_GAIN_PCT}% since planted", l + tile + dp(10f), top + boxH / 2 + dp(1f), 16f, paint(interSemi, 12f, t.gain))
-                val gp = paint(interSemi, 12f, t.text2)
-                val label = "GT ${SampleExtras.SEED_GT}"
-                val gw = gp.measureText(label) + dp(20f)
-                val gr = RectF(r - gw, top + boxH / 2 - dp(14f), r, top + boxH / 2 + dp(14f))
-                c.drawRoundRect(gr, dp(14f), dp(14f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.border; style = Paint.Style.STROKE; strokeWidth = dp(1f) })
-                c.text(label, gr.left + dp(10f), gr.top, 28f, gp)
+                BitmapSink(c, ms, l + (tile - dp(28f)) / 2, ty + (tile - dp(28f)) / 2).drawMark(mark, 0f, 0f, alpha = if (sd == null) .4f else 1f)
+                if (sd == null) {
+                    c.text("No seeds yet", l + tile + dp(10f), top + boxH / 2 - dp(19f), 20f, paint(interSemi, 15f, t.text))
+                    c.text("Plant one in Discover", l + tile + dp(10f), top + boxH / 2 + dp(1f), 16f, paint(inter, 12f, t.muted))
+                } else {
+                    val gc = if (sd.gainPct >= 0) t.gain else t.loss
+                    c.text(sd.symbol, l + tile + dp(10f), top + boxH / 2 - dp(19f), 20f, paint(interSemi, 15f, t.text))
+                    c.text("${pct(sd.gainPct, 0)} since planted", l + tile + dp(10f), top + boxH / 2 + dp(1f), 16f, paint(interSemi, 12f, gc))
+                    val gp = paint(interSemi, 12f, t.text2)
+                    val label = "GT ${sd.gtScore ?: "?"}"
+                    val gw = gp.measureText(label) + dp(20f)
+                    val gr = RectF(r - gw, top + boxH / 2 - dp(14f), r, top + boxH / 2 + dp(14f))
+                    c.drawRoundRect(gr, dp(14f), dp(14f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.border; style = Paint.Style.STROKE; strokeWidth = dp(1f) })
+                    c.text(label, gr.left + dp(10f), gr.top, 28f, gp)
+                }
             }
         }
         // panel dots

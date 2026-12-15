@@ -50,7 +50,7 @@ private fun Content(hero: Boolean) {
     val step = prefs[StepKey] ?: 0
     val version = prefs[VersionKey] ?: 0
     val size = LocalSize.current
-    val model = remember(version) { WidgetModel(SnapshotCache.load(context)) }
+    val model = remember(version) { SnapshotCache.load(context).let { WidgetModel(it, newestSeed(context, it)) } }
     val bitmap = remember(model, step, size) {
         val r = WidgetRenderer(context)
         if (hero) r.hero(model, step, size.width.value, size.height.value)

@@ -1,0 +1,96 @@
+{
+ "seeds": [
+  {
+   "mint": "NimbusSeed1111111111111111111111111111111111",
+   "symbol": "NIMBUS",
+   "name": "NIMBUS",
+   "pool": "",
+   "priceUsd": 0.042,
+   "change24h": 22.4,
+   "liquidityUsd": 212000,
+   "volume24hUsd": 212000,
+   "poolCreatedAt": "2026-12-11T07:00:00Z",
+   "kind": "trending",
+   "gtScore": 91,
+   "isHoneypot": false,
+   "spark": [
+    0.0343137,
+    0.0388178,
+    0.0397009,
+    0.0418877,
+    0.0425326,
+    0.0407419,
+    0.042
+   ]
+  },
+  {
+   "mint": "ToadstSeed1111111111111111111111111111111111",
+   "symbol": "TOADSTL",
+   "name": "TOADSTL",
+   "pool": "",
+   "priceUsd": 0.0187,
+   "change24h": 9.8,
+   "liquidityUsd": 96000,
+   "volume24hUsd": 96000,
+   "poolCreatedAt": "2026-12-13T07:00:00Z",
+   "kind": "trending",
+   "gtScore": 78,
+   "isHoneypot": false,
+   "spark": [
+    0.017031,
+    0.0175786,
+    0.018209,
+    0.0191169,
+    0.0185192,
+    0.0181764,
+    0.0187
+   ]
+  },
+  {
+   "mint": "WobbSeed11111111111111111111111111111111111",
+   "symbol": "WOBBLE",
+   "name": "WOBBLE",
+   "pool": "",
+   "priceUsd": 0.00061,
+   "change24h": 61.3,
+   "liquidityUsd": 148000,
+   "volume24hUsd": 148000,
+   "poolCreatedAt": "2026-12-14T07:00:00Z",
+   "kind": "new",
+   "gtScore": 84,
+   "isHoneypot": false,
+   "spark": [
+    0.000378177,
+    0.000490776,
+    0.000586106,
+    0.000603218,
+    0.000581843,
+    0.000604159,
+    0.00061
+   ]
+  },
+  {
+   "mint": "FernSeed111111111111111111111111111111111111",
+   "symbol": "FERN",
+   "name": "FERN",
+   "pool": "",
+   "priceUsd": 0.0009,
+   "change24h": -31.0,
+   "liquidityUsd": 12000,
+   "volume24hUsd": 12000,
+   "poolCreatedAt": "2026-12-14T03:00:00Z",
+   "kind": "new",
+   "gtScore": 46,
+   "isHoneypot": false,
+   "spark": [
+    0.00130435,
+    0.00106982,
+    0.000985265,
+    0.000924747,
+    0.000897502,
+    0.000929984,
+    0.0009
+   ]
+  }
+ ]
+}

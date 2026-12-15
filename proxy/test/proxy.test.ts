@@ -218,9 +218,23 @@ describe('discover', () => {
     expect(new Set(seeds.map((s) => s.mint)).size).toBe(seeds.length);
     for (const s of seeds) {
       expect(isAddress(s.mint)).toBe(true);
-      expect(s.liquidityUsd!).toBeGreaterThanOrEqual(MIN_LIQUIDITY_USD);
+      expect(s.liquidityUsd!).toBeGreaterThanOrEqual(MIN_LIQUIDITY_USD[s.kind]);
       expect(['trending', 'new']).toContain(s.kind);
+      // Spark ends at the current price and starts 24h back.
+      if (s.spark.length) {
+        expect(s.spark).toHaveLength(7);
+        expect(s.spark.at(-1)).toBeCloseTo(s.priceUsd!, 6);
+      }
     }
+    expect(seeds.some((s) => s.spark.length === 7)).toBe(true);
+  });
+
+  it('adds GT Score from token info; missing info stays null', async () => {
+    const { withInfo } = await import('../lib/discover.js');
+    const seed = { mint: FAKE, symbol: 'X', name: 'X', pool: 'p', priceUsd: 1, change24h: 0, liquidityUsd: 1e5, volume24hUsd: 1, poolCreatedAt: null, kind: 'new' as const, gtScore: null, isHoneypot: false, spark: [] };
+    const [a, b] = withInfo([seed, { ...seed, mint: WALLET }], { [FAKE]: fx('cg_info_fake') });
+    expect(a.gtScore).toBe(22);
+    expect(b.gtScore).toBeNull();
   });
 });
 
@@ -241,6 +255,7 @@ describe('contract', () => {
     const out = path.join(__dirname, '..', '..', 'app', 'src', 'test', 'resources');
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'proxy_portfolio.json'), JSON.stringify(await fetchPortfolio(c, WALLET, NOW), null, 1));
+    fs.writeFileSync(path.join(out, 'proxy_discover.json'), JSON.stringify({ seeds: await fetchSeeds(c) }, null, 1));
     fs.writeFileSync(path.join(out, 'proxy_token.json'), JSON.stringify(await fetchTokenDetail(c, 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', NOW), null, 1));
   });
 });

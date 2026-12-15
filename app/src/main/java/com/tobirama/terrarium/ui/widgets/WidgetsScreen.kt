@@ -61,6 +61,7 @@ import com.tobirama.terrarium.widget.SquareWidgetReceiver
 import com.tobirama.terrarium.widget.WIDGET_STEPS
 import com.tobirama.terrarium.widget.WidgetModel
 import com.tobirama.terrarium.widget.WidgetRenderer
+import com.tobirama.terrarium.widget.newestSeed
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -76,13 +77,14 @@ private val CHIPS = listOf(
 @Composable
 fun WidgetsScreen(
     state: HomeState,
+    seedVersion: Int = 0,
     onToggleNight: () -> Unit,
     onWeather: (Weather) -> Unit,
 ) {
     val t = Terrarium.colors
     val context = LocalContext.current
     val feed = state.toWidgetFeed() ?: return
-    val model = remember(feed) { WidgetModel(feed) }
+    val model = remember(feed, seedVersion) { WidgetModel(feed, newestSeed(context, feed)) }
     val renderer = remember(context) { WidgetRenderer(context) }
     var step by remember { mutableIntStateOf(0) }
     var squareStep by remember { mutableIntStateOf(0) }

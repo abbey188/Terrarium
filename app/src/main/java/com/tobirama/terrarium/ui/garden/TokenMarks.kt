@@ -42,7 +42,22 @@ object TokenMarks {
         px(0xFF7CCBF5),
     )
 
-    private val known = mapOf("NIMBUS" to NIMBUS, "SOL" to SOL, "WSOL" to SOL, "JUP" to JUP, "BONK" to BONK, "USDC" to USDC)
+    // Fictional seeds from the Discover board.
+    private val TOADSTL = TokenMark(
+        rs(0xFFE5484D, 2, 0, 4, 1, 1, 1, 6, 3) + rs(0xFFFFFFFF, 2, 1, 1, 1, 5, 2, 1, 1, 3, 3, 1, 1) + rs(0xFFF4E9D8, 3, 4, 2, 4),
+        px(0xFFE5484D),
+    )
+    private val WOBBLE = TokenMark(
+        rs(0xFFFF8FB1, 2, 1, 4, 1, 1, 2, 6, 5, 2, 7, 4, 1) + rs(0xFFFFD0E0, 2, 2, 2, 1) + rs(0xFF2A1A10, 2, 4, 1, 1, 5, 4, 1, 1),
+        px(0xFFFF8FB1),
+    )
+    private val FERN = TokenMark(
+        rs(0xFF5FCB71, 5, 1, 2, 1, 4, 2, 3, 1, 2, 3, 5, 1, 2, 4, 4, 1, 1, 5, 4, 1, 1, 6, 2, 1) +
+            rs(0xFF2F7D4A, 5, 2, 1, 1, 4, 3, 1, 1, 3, 4, 1, 1, 2, 5, 1, 1, 1, 6, 1, 1, 0, 7, 1, 1),
+        px(0xFF5FCB71),
+    )
+
+    private val known = mapOf("NIMBUS" to NIMBUS, "TOADSTL" to TOADSTL, "WOBBLE" to WOBBLE, "FERN" to FERN, "SOL" to SOL, "WSOL" to SOL, "JUP" to JUP, "BONK" to BONK, "USDC" to USDC)
 
     private val palette = longArrayOf(0xFF4CC2FF, 0xFFFF8FB1, 0xFF5FCB71, 0xFFF5C84B, 0xFFB197FC, 0xFFFF9F5A, 0xFF7CCBF5, 0xFFE5484D)
 

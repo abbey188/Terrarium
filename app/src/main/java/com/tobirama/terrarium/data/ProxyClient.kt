@@ -19,6 +19,9 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
     suspend fun token(mint: String): TokenDetail =
         SnapshotJson.decodeFromString(TokenDetail.serializer(), get("/api/token/" + enc(mint)))
 
+    suspend fun discover(): List<Seed> =
+        SnapshotJson.decodeFromString(DiscoverResponse.serializer(), get("/api/discover")).seeds
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     private suspend fun get(path: String): String = withContext(Dispatchers.IO) {

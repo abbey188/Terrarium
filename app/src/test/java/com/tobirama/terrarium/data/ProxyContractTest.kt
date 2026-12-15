@@ -35,4 +35,15 @@ class ProxyContractTest {
         assertEquals(true, d.mintRenounced)
         assertTrue((d.holders ?: 0) > 1_000_000)
     }
+
+    @Test fun discoverDecodes() {
+        val r = SnapshotJson.decodeFromString(DiscoverResponse.serializer(), res("proxy_discover.json"))
+        assertTrue(r.seeds.isNotEmpty())
+        assertTrue(r.seeds.all { it.kind == "trending" || it.kind == "new" })
+        assertTrue(r.seeds.any { it.spark.size == 7 })
+        val s = r.seeds.first()
+        val planted = PlantedSeed.of(s, Instant.parse("2026-12-15T00:00:00Z"))
+        assertEquals(0.0, planted.gainPct, 1e-9)
+        assertEquals(40.0, planted.copy(lastPrice = planted.priceAtPlant * 1.4).gainPct, 1e-9)
+    }
 }
