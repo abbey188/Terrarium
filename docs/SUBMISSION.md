@@ -5,7 +5,7 @@ Deadline: Dec 15 2026, 23:59 UTC (Dec 16 00:59 Lagos).
 Final release APK (signed with the release key, not the debug key):
 
 - Path: `app/build/outputs/apk/release/app-release.apk` (2,680,198 bytes)
-- SHA-256: `309BF4B4845883B14A876E215920ABD8901107ABCF1CFC69E64CC535182400F5`
+- SHA-256: `DBA788B69CBE4C074824E80EA877C79655C516BCC2995937998F084D393971BA`
 
 Check the hash before uploading: `certutil -hashfile app\build\outputs\apk\release\app-release.apk SHA256` (Windows) or `shasum -a 256 app/build/outputs/apk/release/app-release.apk`.
 

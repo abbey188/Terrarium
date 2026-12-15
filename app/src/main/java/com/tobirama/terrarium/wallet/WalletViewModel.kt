@@ -30,8 +30,8 @@ data class WalletUiState(
 )
 
 /** Trailing slash so both RFC 3986 resolution and simple path appending land on the icon. */
-const val IDENTITY_URI = "https://github.com/abbey188/Terrarium/"
-const val ICON_RELATIVE_URI = "raw/main/docs/assets/Terrarium-icon-512.png"
+const val IDENTITY_URI = "https://raw.githubusercontent.com/abbey188/Terrarium/main/"
+const val ICON_RELATIVE_URI = "docs/assets/Terrarium-icon-512.png"
 
 class WalletViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -39,9 +39,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
 
     // App identity shown by the wallet. Chain id "solana:mainnet" maps to the MWA cluster "mainnet-beta" in seeker-connect 0.2.0.
     // MWA only accepts a *relative* icon (the client library throws on an absolute one), resolved
-    // against the identity URI: ".../Terrarium/" + "raw/main/docs/assets/Terrarium-icon-512.png" is
-    // GitHub's raw link, which redirects to
-    // https://raw.githubusercontent.com/abbey188/Terrarium/main/docs/assets/Terrarium-icon-512.png
+    // against the identity URI: ".../Terrarium/main/" + "docs/assets/Terrarium-icon-512.png" is
+    // https://raw.githubusercontent.com/abbey188/Terrarium/main/docs/assets/Terrarium-icon-512.png,
+    // served directly (no redirect, which some wallets' image loaders don't follow).
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
             identity = DappIdentity("Terrarium", IDENTITY_URI, ICON_RELATIVE_URI),
