@@ -18,6 +18,8 @@ object SampleData {
      * from the Main design board; shares stay fixed so the dome layout does not jump.
      */
     fun forWeather(base: PortfolioSnapshot, weather: Weather): PortfolioSnapshot {
+        // The bundled snapshot is the sunny day; keep its exact spec numbers.
+        if (weather == Weather.SUNNY && Weather.of(base) == Weather.SUNNY) return base
         val i = weather.ordinal
         val table = mapOf(
             "SOL" to doubleArrayOf(14.2, 7.5, 1.2, -3.9, -9.8),

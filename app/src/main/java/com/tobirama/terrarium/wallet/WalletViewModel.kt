@@ -1,4 +1,4 @@
-package com.tobirama.terrarium
+package com.tobirama.terrarium.wallet
 
 import android.app.Application
 import androidx.activity.ComponentActivity
@@ -27,7 +27,7 @@ data class WalletUiState(
     val message: String? = null,
 )
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class WalletViewModel(application: Application) : AndroidViewModel(application) {
 
     val dialogs = SeekerConnectDialogState()
 
