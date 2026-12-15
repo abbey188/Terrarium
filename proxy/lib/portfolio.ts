@@ -12,7 +12,7 @@ const GT_WEED = 50;
 const DEFAULT_USD_NGN = 1540;
 
 export const STABLE_MINTS = new Set([
-  'EPjFWdd5AufLZhwuJDxSYb8bp9GvDzaY1HYvHk9cC1Rs', // USDC
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
   'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
   '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
   'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA', // USDS

@@ -131,7 +131,7 @@ describe('portfolio', () => {
       }
     }
     // Stablecoins spend no chart credits.
-    expect(calls.some((c) => c.url.includes('EPjFWdd5AufLZhwuJDxSYb8bp9GvDzaY1HYvHk9cC1Rs/ohlcv'))).toBe(false);
+    expect(calls.some((c) => c.url.includes('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/ohlcv'))).toBe(false);
   });
 
   it('calls Helius at most once a minute per wallet', async () => {

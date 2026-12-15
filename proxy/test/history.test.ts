@@ -6,7 +6,7 @@ import type { Clients } from '../lib/http.js';
 const NOW = Date.parse('2026-12-15T12:00:00Z');
 const H = 3_600_000;
 const SOL = 'So11111111111111111111111111111111111111112';
-const USDC = 'EPjFWdd5AufLZhwuJDxSYb8bp9GvDzaY1HYvHk9cC1Rs';
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 
 /** Hourly series from `hoursBack` ago to now, price = f(hours ago). */
