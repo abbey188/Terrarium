@@ -61,7 +61,6 @@ fun DemoSheet(
     state: HomeState,
     actions: DemoActions,
     onDismiss: () -> Unit,
-    walletSection: @Composable () -> Unit,
 ) {
     val t = Terrarium.colors
     ModalBottomSheet(
@@ -109,8 +108,6 @@ fun DemoSheet(
             Pills(Energy.entries.map { it.label }, state.overrides.energy?.ordinal) { actions.setEnergy(Energy.entries[it].takeIf { e -> e != state.overrides.energy }) }
             Label("Moment (3s)")
             Pills(Moment.entries.map { it.label }, state.overrides.moment?.ordinal) { actions.playMoment(Moment.entries[it]) }
-            Label("Wallet")
-            walletSection()
         }
     }
 }

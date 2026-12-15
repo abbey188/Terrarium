@@ -39,7 +39,11 @@ import com.tobirama.terrarium.ui.widgets.WidgetsScreen
 import com.tobirama.terrarium.widget.RefreshWorker
 import com.tobirama.terrarium.ui.theme.Terrarium
 import com.tobirama.terrarium.ui.theme.TerrariumTheme
-import com.tobirama.terrarium.wallet.WalletSection
+import com.tobirama.terrarium.data.CreatureNames
+import com.tobirama.terrarium.ui.creature.lookOf
+import com.tobirama.terrarium.ui.onboarding.OnboardingScreen
+import com.tobirama.terrarium.ui.onboarding.OnboardingStep
+import com.tobirama.terrarium.ui.settings.SettingsSheet
 import com.tobirama.terrarium.wallet.WalletViewModel
 
 class MainActivity : ComponentActivity() {
@@ -57,6 +61,11 @@ class MainActivity : ComponentActivity() {
             val walletState by wallet.uiState.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
             var demoOpen by rememberSaveable { mutableStateOf(false) }
+            var settingsOpen by rememberSaveable { mutableStateOf(false) }
+            val names = remember { CreatureNames(applicationContext) }
+            /** Onboarding step on screen, or null for the app. [closeable] = opened from Home (chip), not first run. */
+            var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
+            var onboardingCloseable by rememberSaveable { mutableStateOf(false) }
             /** Token open on the Tokens tab; "small" opens the list with smaller tokens expanded. */
             var openMint by rememberSaveable { mutableStateOf<String?>(null) }
             BackHandler(enabled = tab == Tab.TOKENS && openMint != null && openMint != "small") { openMint = null }
@@ -69,6 +78,20 @@ class MainActivity : ComponentActivity() {
             // reads any public address through the proxy (QA without a funded wallet). Ignored in release.
             val debugWallet = remember { if (BuildConfig.DEBUG) intent?.getStringExtra("wallet") else null }
             LaunchedEffect(walletState.address, debugWallet) { home.setWallet(walletState.address ?: debugWallet) }
+
+            // First run and new wallets: once the saved wallet (if any) is restored, decide whether
+            // to show onboarding. A wallet with a stored name skips it; a new wallet hatches anew.
+            LaunchedEffect(walletState.restored, walletState.address) {
+                if (!walletState.restored) return@LaunchedEffect
+                val address = walletState.address ?: debugWallet
+                val named = names.get(address) != null
+                when {
+                    named && onboarding == OnboardingStep.CONNECT && onboardingCloseable -> onboarding = null
+                    named -> Unit
+                    walletState.address != null && onboarding == null -> { onboarding = OnboardingStep.HATCH; onboardingCloseable = false }
+                    address == null && !names.onboardedOnce && onboarding == null -> { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false }
+                }
+            }
             LifecycleResumeEffect(Unit) {
                 home.refresh()
                 onPauseOrDispose { }
@@ -85,7 +108,28 @@ class MainActivity : ComponentActivity() {
             }
 
             TerrariumTheme(night = state.night) {
-                Box(Modifier.fillMaxSize()) {
+                val step = onboarding
+                if (!walletState.restored) {
+                    // Brief: wait for the saved wallet before choosing onboarding or Home (no flash).
+                    Box(Modifier.fillMaxSize().background(Terrarium.colors.bg))
+                } else if (step != null) {
+                    BackHandler(enabled = onboardingCloseable) { onboarding = null }
+                    OnboardingScreen(
+                        start = step,
+                        look = lookOf(state.creature),
+                        night = state.night,
+                        connecting = walletState.isLoading,
+                        connectError = walletState.message?.takeIf { it.startsWith("Failed") }?.let { "Connect did not finish. Try again or use sample data." },
+                        connectedAddress = walletState.address,
+                        onToggleNight = home::toggleNight,
+                        onConnect = { wallet.connect(this@MainActivity) },
+                        onSample = { home.setWallet(null) },
+                        onName = home::setName,
+                        onFinish = { onboarding = null; tab = Tab.HOME },
+                        closeable = onboardingCloseable,
+                        onClose = { onboarding = null },
+                    )
+                } else Box(Modifier.fillMaxSize()) {
                     when (tab) {
                         Tab.HOME -> HomeScreen(
                             state = state.copy(seeds = discoverState.planted.size),
@@ -93,6 +137,8 @@ class MainActivity : ComponentActivity() {
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { openMint = it; tab = Tab.TOKENS },
                             onRefresh = { home.refresh(force = true) },
+                            onOpenSettings = { settingsOpen = true },
+                            onConnect = { onboarding = OnboardingStep.CONNECT; onboardingCloseable = true },
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
@@ -125,14 +171,19 @@ class MainActivity : ComponentActivity() {
                             reset = home::resetOverrides,
                         ),
                         onDismiss = { demoOpen = false },
-                    ) {
-                        WalletSection(
-                            state = walletState,
-                            onConnect = { wallet.connect(this@MainActivity) },
-                            onSignMessage = { wallet.signMessage(this@MainActivity, "Hello from Terrarium!") },
-                            onDisconnect = { wallet.disconnect() },
-                        )
-                    }
+                    )
+                }
+                if (settingsOpen) {
+                    SettingsSheet(
+                        creatureName = state.creatureName,
+                        wallet = walletState,
+                        onRename = home::setName,
+                        onConnect = { wallet.connect(this@MainActivity) },
+                        onSignMessage = { wallet.signMessage(this@MainActivity, "Hello from Terrarium!") },
+                        onDisconnect = { wallet.disconnect() },
+                        onReplayOnboarding = { settingsOpen = false; onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
+                        onDismiss = { settingsOpen = false },
+                    )
                 }
                 SeekerConnectDialogs(wallet.dialogs)
             }

@@ -25,6 +25,8 @@ data class WalletUiState(
     val address: String? = null,
     val isLoading: Boolean = false,
     val message: String? = null,
+    /** True once the saved authorization (if any) has been restored; gates onboarding. */
+    val restored: Boolean = false,
 )
 
 class WalletViewModel(application: Application) : AndroidViewModel(application) {
@@ -49,7 +51,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         seekerConnect.authorization
             .onEach { authorization -> _uiState.update { it.copy(address = authorization?.accounts?.first()?.address) } }
             .launchIn(viewModelScope)
-        viewModelScope.launch { seekerConnect.restore() }
+        viewModelScope.launch {
+            runCatching { seekerConnect.restore() }
+            _uiState.update { it.copy(restored = true) }
+        }
     }
 
     fun connect(host: ComponentActivity) = host.lifecycleScope.launch {

@@ -74,6 +74,7 @@ object Icons {
     val Widgets = strokeIcon(rr(4f, 4f, 7f, 7f, 1.5f), rr(13f, 4f, 7f, 7f, 1.5f), rr(4f, 13f, 16f, 7f, 1.5f))
     val Chevron = strokeIcon("M9 5l7 7-7 7", width = 2f)
     val Close = strokeIcon("M6 6l12 12M18 6L6 18", width = 2f)
+    val Dice = strokeIcon(rr(4f, 4f, 16f, 16f, 3f), circle(9f, 9f, 1f), circle(15f, 9f, 1f), circle(9f, 15f, 1f), circle(15f, 15f, 1f))
     val Back = strokeIcon("M15 5l-7 7 7 7", width = 2f)
     val Shield = strokeIcon("M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z", width = 2f)
     val ChevronDown = strokeIcon("M6 9l6 6 6-6", width = 2f)

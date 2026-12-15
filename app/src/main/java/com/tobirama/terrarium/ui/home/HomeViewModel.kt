@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobirama.terrarium.data.PortfolioSnapshot
+import com.tobirama.terrarium.data.CreatureNames
 import com.tobirama.terrarium.data.PortfolioRepository
 import com.tobirama.terrarium.data.SampleData
 import com.tobirama.terrarium.data.Source
@@ -83,18 +84,20 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     private val repo = PortfolioRepository(application)
+    private val names = CreatureNames(application)
     private var refreshJob: Job? = null
     private var lastRefresh = 0L
     private val sampleDetails by lazy { runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap()) }
 
     init {
+        _state.update { it.copy(creatureName = names.get(null) ?: HomeState.DEFAULT_NAME) }
         refresh()
     }
 
     /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */
     fun setWallet(address: String?) {
         if (address == _state.value.wallet && base != null) return
-        _state.update { it.copy(wallet = address) }
+        _state.update { it.copy(wallet = address, creatureName = names.get(address) ?: HomeState.DEFAULT_NAME) }
         refresh(force = true)
     }
 
@@ -121,6 +124,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(loading = false) }
             recompute()
         }
+    }
+
+    /** Names the creature for the current wallet (on device only) and updates the widgets. */
+    fun setName(name: String) {
+        val clean = CreatureNames.clean(name) ?: return
+        names.set(_state.value.wallet, clean)
+        _state.update { it.copy(creatureName = clean) }
+        pushToWidgets()
     }
 
     /** Token detail for the Token screen; sample mode already has every token's detail. */

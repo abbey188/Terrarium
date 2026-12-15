@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -127,6 +128,8 @@ fun HomeScreen(
     onOpenToken: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRefresh: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -166,7 +169,13 @@ fun HomeScreen(
             Spacer(Modifier.height(104.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
-        Header(snap, onOpenDemo, onToggleNight, state.night, state.offline, state.loading, onRefresh)
+        Header(
+            snap, onOpenDemo, onToggleNight, state.night, state.offline, state.loading,
+            // In sample mode the chip opens Connect; otherwise it retries the live fetch.
+            onChip = if (state.wallet == null) onConnect else onRefresh,
+            chipAction = if (state.wallet == null) "Connect wallet" else "Refresh",
+            onOpenSettings = onOpenSettings,
+        )
     }
 }
 
@@ -178,7 +187,9 @@ private fun Header(
     night: Boolean,
     offline: Boolean,
     loading: Boolean,
-    onRefresh: () -> Unit,
+    onChip: () -> Unit,
+    chipAction: String,
+    onOpenSettings: () -> Unit,
 ) {
     val t = Terrarium.colors
     Row(
@@ -187,16 +198,20 @@ private fun Header(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("terrarium", fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text)
+        // Demo controls stay hidden: long-press the wordmark.
+        Text(
+            "terrarium",
+            Modifier.combinedClickable(onClick = {}, onLongClick = onOpenDemo, onLongClickLabel = "Open demo controls"),
+            fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text,
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             snap?.let {
-                // Tap the chip to retry the live fetch.
                 InfoChip(
                     if (loading) "Updating…" else sourceLabel(it, offline),
-                    Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Refresh", onClick = onRefresh),
+                    Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
                 )
             }
-            CircleIconButton(Icons.Sliders, "Open demo controls", onOpenDemo)
+            CircleIconButton(Icons.Sliders, "Open settings", onOpenSettings)
             CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night", onToggleNight)
         }
     }
