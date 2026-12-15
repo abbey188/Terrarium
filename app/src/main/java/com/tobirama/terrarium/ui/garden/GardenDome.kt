@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +87,11 @@ fun GardenDome(
     onPill: () -> Unit,
     onTap: (DomeTap) -> Unit,
     modifier: Modifier = Modifier,
+    /** TalkBack: the creature's spoken description, and labels for plants (by mint), pond and weed. */
+    creatureLabel: String = "",
+    plantLabels: Map<String, String> = emptyMap(),
+    pondLabel: String? = null,
+    weedLabel: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val t = Terrarium.colors
@@ -147,6 +153,26 @@ fun GardenDome(
                 val sink: PixelSink = ComposeSink(this, sc, 0f, oy)
                 drawGarden(sink, spec, time(), still)
             }
+            // TalkBack targets over the art: invisible, they take no touches (taps still reach
+            // the canvas) but each can be focused and activated like the tap it mirrors.
+            @Composable
+            fun Target(b: FloatArray, label: String, action: String, tap: DomeTap) {
+                Box(
+                    Modifier.offset((b[0] * 2).dp, (b[1] * 2).dp).size(((b[2] - b[0]) * 2).dp, ((b[3] - b[1]) * 2).dp)
+                        .semantics {
+                            contentDescription = label
+                            role = Role.Button
+                            onClick(action) { onTap(tap); true }
+                        },
+                )
+            }
+            if (creatureLabel.isNotEmpty()) Target(GardenLayout.creatureBounds, creatureLabel, "hear what moved", DomeTap.Creature)
+            spec.plants.forEach { p ->
+                Target(GardenLayout.plantBounds(p, spec.weather), plantLabels[p.mint] ?: p.symbol, "open ${p.symbol}", DomeTap.Plant(p.mint))
+            }
+            if (spec.stableMint != null && pondLabel != null) Target(GardenLayout.pondBounds, pondLabel, "open", DomeTap.Pond)
+            if (spec.weedMint != null && weedLabel != null) Target(GardenLayout.weedBounds, weedLabel, "check it", DomeTap.Weed)
+
             // glass highlights
             Box(
                 Modifier.offset(20.dp, 42.dp).width(12.dp).height(84.dp).rotate(16f)

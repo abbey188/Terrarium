@@ -48,6 +48,9 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -84,6 +87,7 @@ import com.tobirama.terrarium.ui.garden.TokenMark
 import com.tobirama.terrarium.ui.garden.TokenMarks
 import com.tobirama.terrarium.ui.garden.rememberFrameClock
 import com.tobirama.terrarium.ui.garden.rememberReduceMotion
+import com.tobirama.terrarium.domain.CreatureSpeech
 import com.tobirama.terrarium.ui.pixel.px
 import com.tobirama.terrarium.ui.theme.Brand
 import com.tobirama.terrarium.ui.theme.Doto
@@ -269,13 +273,22 @@ private fun Dome(
         if (plants.isNotEmpty()) append(" bloom with their logos. ")
         if (stable != null) append("${stable.symbol} floats on the pond. ")
         if (weed != null) append("A grey weed marks ${weed.symbol}. ")
-        append("$name is ${c.mood.label.lowercase()}, ${c.health.label.lowercase()} and ${c.energy.label.lowercase()}.")
+    }
+    // The creature is its own TalkBack target: name, mood and health, with the reasons.
+    val creatureLabel = CreatureSpeech.describe(name, c, snap)
+    val plantLabels = plants.associate { p ->
+        val h = snap.tokens.first { it.mint == p.mint }
+        p.mint to "${h.symbol} plant, ${sharePct(h.share)} of wallet, ${pct(h.change24h)} today"
     }
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
         GardenDome(
             spec = spec,
             changeText = pct(snap.change24hPct),
             sceneLabel = label,
+            creatureLabel = creatureLabel,
+            plantLabels = plantLabels,
+            pondLabel = stable?.let { "${it.symbol} on the pond, ${sharePct(it.share)} of wallet" },
+            weedLabel = weed?.let { "Weed: ${it.symbol}, GT Score ${it.gtScore ?: "unknown"}. Risk signal, not advice" },
             time = { clock.floatValue },
             still = still,
             showTip = showTip,
@@ -289,7 +302,7 @@ private fun Dome(
                 }
             },
         ) {
-            if (showSay) SpeechBubble("${WhatMoved.creatureLine(snap)}")
+            if (showSay) SpeechBubble(WhatMoved.creatureLine(snap), name)
             val slice = selected?.let { key -> slicesOf(snap).firstOrNull { it.key == key } ?: snap.tokens.firstOrNull { it.mint == key }?.toSlice() }
             if (slice != null) TokenPopup(slice, currency, onClose = { onSelect(slice.key) }, onDetails = { onOpenToken(slice.key) })
         }
@@ -299,10 +312,14 @@ private fun Dome(
 private fun TokenHolding.toSlice() = Slice(mint, symbol, name, share, change24h, TokenMarks.forSymbol(symbol, risky))
 
 @Composable
-private fun BoxScope.SpeechBubble(text: String) {
+private fun BoxScope.SpeechBubble(text: String, name: String) {
     val t = Terrarium.colors
     val bg = if (t.isNight) Color(0xBD0E0B1A) else Color(0xE0FFFFFF)
-    Box(Modifier.offset(20.dp, 88.dp).width(156.dp)) {
+    // Announced when it appears, with who is speaking.
+    Box(
+        Modifier.offset(20.dp, 88.dp).width(156.dp)
+            .clearAndSetSemantics { contentDescription = "$name says: $text"; liveRegion = LiveRegionMode.Polite },
+    ) {
         Box(
             Modifier.clip(RoundedCornerShape(6.dp)).background(bg).border(2.dp, t.accent, RoundedCornerShape(6.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp),

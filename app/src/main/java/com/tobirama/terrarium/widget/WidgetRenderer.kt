@@ -16,6 +16,7 @@ import com.tobirama.terrarium.data.SampleDiscover
 import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.data.WidgetFeed
 import com.tobirama.terrarium.domain.CreatureRules
+import com.tobirama.terrarium.domain.CreatureSpeech
 import com.tobirama.terrarium.domain.CreatureState
 import com.tobirama.terrarium.domain.Energy
 import com.tobirama.terrarium.domain.Health
@@ -96,7 +97,7 @@ class WidgetModel(
             3 -> seed?.let { "newest seed ${it.symbol} ${pct(it.gainPct, 0)} since planted" } ?: "no seeds planted yet"
             else -> "wallet $valueText, $pctText today"
         }
-        return "Terrarium: ${feed.creatureName} is ${creature.mood.name.lowercase()}, ${weather.caption.lowercase()}. $panel. Tap to switch."
+        return "Terrarium, ${weather.caption.lowercase()}. ${CreatureSpeech.describe(feed.creatureName, creature, snap)} $panel. Tap to switch."
     }
 }
 

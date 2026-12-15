@@ -43,12 +43,21 @@ object CreatureRules {
         else -> Mood.SAD
     }
 
+    private fun flagged(t: com.tobirama.terrarium.data.TokenHolding) =
+        (t.gtScore != null && t.gtScore < GT_WEED) || t.risky || t.isHoneypot || t.hasFreezeAuthority
+
+    /** Share of wallet value (0..1) in flagged tokens: GT Score under 50, honeypot or freeze authority. */
+    fun riskShare(snapshot: PortfolioSnapshot): Double {
+        val holdings = snapshot.tokens.filter { it.valueUsd > 0 }
+        val total = holdings.sumOf { it.valueUsd }
+        return if (total > 0) holdings.filter(::flagged).sumOf { it.valueUsd } / total else 0.0
+    }
+
     fun health(snapshot: PortfolioSnapshot): Health {
         val holdings = snapshot.tokens.filter { it.valueUsd > 0 }
         if (holdings.isEmpty()) return Health.HEALTHY
-        val total = holdings.sumOf { it.valueUsd }
-        val flagged = holdings.filter { (it.gtScore != null && it.gtScore < GT_WEED) || it.risky || it.isHoneypot || it.hasFreezeAuthority }
-        val riskShare = if (total > 0) flagged.sumOf { it.valueUsd } / total else 0.0
+        val flagged = holdings.filter(::flagged)
+        val riskShare = riskShare(snapshot)
         return when {
             riskShare >= RISK_SICK || flagged.any { it.isHoneypot } -> Health.SICK
             riskShare > 0.0 -> Health.QUEASY
