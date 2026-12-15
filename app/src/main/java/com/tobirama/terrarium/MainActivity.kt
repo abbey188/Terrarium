@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
 
             TerrariumTheme(night = state.night) {
                 val step = onboarding
-                if (!walletState.restored) {
+                if (!walletState.restored && state.snapshot == null) {
                     // Brief: wait for the saved wallet before choosing onboarding or Home (no flash).
                     Box(Modifier.fillMaxSize().background(Terrarium.colors.bg))
                 } else if (step != null) {

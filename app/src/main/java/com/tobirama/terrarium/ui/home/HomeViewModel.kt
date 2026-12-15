@@ -8,6 +8,7 @@ import com.tobirama.terrarium.data.CreatureNames
 import com.tobirama.terrarium.data.PortfolioRepository
 import com.tobirama.terrarium.data.SampleData
 import com.tobirama.terrarium.data.Source
+import com.tobirama.terrarium.data.StartupPolicy
 import com.tobirama.terrarium.ui.components.DataIssue
 import com.tobirama.terrarium.data.SampleTokens
 import com.tobirama.terrarium.data.TokenDetail
@@ -70,6 +71,8 @@ data class HomeState(
     val viewOnly: Boolean = false,
     /** A friendly line for the banner (e.g. the proxy's wallet limit), else the default text. */
     val notice: String? = null,
+    /** Cold start without a cache: the labelled sample stands in while the live fetch continues. */
+    val interimSample: Boolean = false,
 ) {
     /** Banner state for data screens. */
     val issue: DataIssue
@@ -87,6 +90,8 @@ data class HomeState(
 
 /** What the widgets render for this Home state: Demo layers included, moments excluded. */
 fun HomeState.toWidgetFeed(): WidgetFeed? {
+    // The stand-in sample never reaches the home screen as if it were this wallet.
+    if (interimSample) return null
     val snap = snapshot ?: return null
     return WidgetFeed(
         snapshot = snap,
@@ -96,6 +101,8 @@ fun HomeState.toWidgetFeed(): WidgetFeed? {
         creatureName = creatureName, streakDays = streakDays,
     )
 }
+
+private const val LAST_WALLET = "last_wallet"
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private var base: PortfolioSnapshot? = null
@@ -108,6 +115,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = PortfolioRepository(application)
     private val names = CreatureNames(application)
     private var refreshJob: Job? = null
+    private var fallbackJob: Job? = null
     private var lastRefresh = 0L
     private val sampleDetails by lazy { runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap()) }
 
@@ -120,6 +128,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val mode = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "") }.getOrDefault(ThemeMode.SYSTEM)
         _state.update { it.copy(creatureName = names.get(null) ?: HomeState.DEFAULT_NAME, themeMode = mode, night = mode.night()) }
+        // Cold start: the last wallet's cached garden shows at once, before the wallet restores.
+        prefs.getString(LAST_WALLET, null)?.let { last ->
+            repo.cached(last)?.let { snap ->
+                base = snap
+                _state.update { it.copy(wallet = last, creatureName = names.get(last) ?: HomeState.DEFAULT_NAME) }
+                recompute()
+            }
+        }
     }
 
     /** Settings > Theme: stored on device. */
@@ -132,14 +148,21 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */
     fun setWallet(address: String?) {
         if (walletKnown && address == _state.value.wallet && base != null) return
+        val preloaded = !walletKnown && address != null && address == _state.value.wallet && base != null
         walletKnown = true
-        // A different wallet: show the skeleton dome until its own data arrives.
-        base = null
-        _state.update {
-            it.copy(
-                wallet = address, creatureName = names.get(address) ?: HomeState.DEFAULT_NAME, snapshot = null,
-                offline = false, details = emptyMap(), detailFailed = emptySet(), detailLoading = emptySet(),
-            )
+        prefs.edit().putString(LAST_WALLET, address).apply()
+        if (!preloaded) {
+            // A different wallet: its cached garden at once if there is one, else the skeleton.
+            val cached = address?.let(repo::cached)
+            base = cached
+            _state.update {
+                it.copy(
+                    wallet = address, creatureName = names.get(address) ?: HomeState.DEFAULT_NAME, snapshot = null,
+                    offline = false, details = emptyMap(), detailFailed = emptySet(), detailLoading = emptySet(),
+                    interimSample = false, notice = null,
+                )
+            }
+            if (cached != null) recompute()
         }
         refresh(force = true)
     }
@@ -151,17 +174,54 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (!force && now - lastRefresh < 60_000 && base != null) return
         lastRefresh = now
         refreshJob?.cancel()
+        fallbackJob?.cancel()
+        val wallet = _state.value.wallet
+        // Nothing on screen yet for a real wallet: skeleton for at most SKELETON_MAX_MS, then the
+        // labelled sample while the live fetch keeps going (see StartupPolicy).
+        if (wallet != null && base == null) {
+            fallbackJob = viewModelScope.launch {
+                delay(StartupPolicy.SKELETON_MAX_MS)
+                if (base == null && StartupPolicy.whileLoading(false, StartupPolicy.SKELETON_MAX_MS) == StartupPolicy.Show.SAMPLE) {
+                    base = SampleData.load(getApplication())
+                    _state.update { it.copy(interimSample = true, details = sampleDetails) }
+                    recompute()
+                }
+            }
+        }
         refreshJob = viewModelScope.launch {
             _state.update { it.copy(loading = true) }
-            val wallet = _state.value.wallet
-            val outcome = runCatching { repo.load(wallet) }.getOrNull()
+            var outcome = runCatching { repo.load(wallet) }.getOrNull()
+            // A cold proxy can miss the deadline once; it is warm for the retry.
+            var retries = StartupPolicy.TIMEOUT_RETRIES
+            while (retries-- > 0 && outcome != null && outcome !is PortfolioRepository.Outcome.Live && outcome.timedOut()) {
+                if (outcome !is PortfolioRepository.Outcome.Live) showFallback(outcome, wallet)
+                outcome = runCatching { repo.load(wallet) }.getOrNull()
+            }
+            fallbackJob?.cancel()
             if (outcome != null) {
+                showFallback(outcome, wallet)
+            }
+            _state.update { it.copy(loading = false) }
+            recompute()
+        }
+    }
+
+    private fun PortfolioRepository.Outcome.timedOut(): Boolean = when (this) {
+        is PortfolioRepository.Outcome.Cached -> error is java.net.SocketTimeoutException
+        is PortfolioRepository.Outcome.Sample -> error is java.net.SocketTimeoutException
+        else -> false
+    }
+
+    /** Applies a load outcome (live, cached or sample) to the screen. */
+    private fun showFallback(outcome: PortfolioRepository.Outcome, wallet: String?) {
+            run {
                 base = outcome.snapshot
                 val sample = outcome is PortfolioRepository.Outcome.Sample && wallet == null
                 _state.update {
                     it.copy(
                         details = if (outcome.snapshot.source == Source.SAMPLE) sampleDetails else it.details.filterKeys { k -> outcome.snapshot.tokens.any { t -> t.mint == k } },
                         offline = !sample && outcome !is PortfolioRepository.Outcome.Live,
+                        interimSample = false,
                         notice = when (outcome) {
                             is PortfolioRepository.Outcome.Cached -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
                             is PortfolioRepository.Outcome.Sample -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
@@ -170,9 +230,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
-            _state.update { it.copy(loading = false) }
-            recompute()
-        }
+        recompute()
     }
 
     fun setViewOnly(on: Boolean) = _state.update { it.copy(viewOnly = on) }

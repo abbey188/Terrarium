@@ -39,6 +39,10 @@ class PortfolioRepository(
         }
     }
 
+    /** The last live snapshot for [wallet] on this device, marked cached; null if none. */
+    fun cached(wallet: String): PortfolioSnapshot? =
+        runCatching { readLast(wallet) }.getOrNull()?.copy(source = Source.CACHED)
+
     suspend fun token(mint: String): TokenDetail? = runCatching { proxy.token(mint) }.getOrNull()
 
     // One file per wallet; the address is a public key, not a secret, but stays on device.

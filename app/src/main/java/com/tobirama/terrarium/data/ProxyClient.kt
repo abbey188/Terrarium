@@ -2,8 +2,12 @@ package com.tobirama.terrarium.data
 
 import com.tobirama.terrarium.BuildConfig
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -35,21 +39,41 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
-    private suspend fun get(path: String): String = withContext(Dispatchers.IO) {
+    /**
+     * One GET with a whole-request deadline of [StartupPolicy.NETWORK_TIMEOUT_MS]. On timeout the
+     * connection is closed and a [SocketTimeoutException] is thrown (an IOException, so callers
+     * fall back to cached or sample data). No retries here.
+     */
+    private suspend fun get(path: String): String {
         val c = URL(baseUrl + path).openConnection() as HttpURLConnection
-        try {
-            c.connectTimeout = 8_000
-            c.readTimeout = 20_000
-            c.setRequestProperty("Accept", "application/json")
-            val code = c.responseCode
-            if (code !in 200..299) {
-                val err = runCatching { c.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull()
-                    ?.let { Regex("\"error\"\\s*:\\s*\"([a-z_]+)\"").find(it)?.groupValues?.get(1) }
-                throw ProxyException(code, err)
+        val ms = StartupPolicy.NETWORK_TIMEOUT_MS.toInt()
+        c.connectTimeout = ms
+        c.readTimeout = ms
+        c.setRequestProperty("Accept", "application/json")
+        return try {
+            withTimeout(StartupPolicy.NETWORK_TIMEOUT_MS) {
+                suspendCancellableCoroutine { cont ->
+                    cont.invokeOnCancellation { runCatching { c.disconnect() } }
+                    Dispatchers.IO.asExecutor().execute {
+                        val r = runCatching { read(c) }
+                        if (cont.isActive) cont.resumeWith(r)
+                    }
+                }
             }
-            c.inputStream.bufferedReader().use { it.readText() }
+        } catch (e: TimeoutCancellationException) {
+            throw SocketTimeoutException("proxy did not answer in ${StartupPolicy.NETWORK_TIMEOUT_MS} ms")
         } finally {
             c.disconnect()
         }
+    }
+
+    private fun read(c: HttpURLConnection): String {
+        val code = c.responseCode
+        if (code !in 200..299) {
+            val err = runCatching { c.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull()
+                ?.let { Regex("\"error\"\\s*:\\s*\"([a-z_]+)\"").find(it)?.groupValues?.get(1) }
+            throw ProxyException(code, err)
+        }
+        return c.inputStream.bufferedReader().use { it.readText() }
     }
 }
