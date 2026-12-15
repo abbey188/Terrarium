@@ -34,6 +34,10 @@ class ProxyClient(private val baseUrl: String = BuildConfig.PROXY_BASE_URL) {
     suspend fun token(mint: String): TokenDetail =
         SnapshotJson.decodeFromString(TokenDetail.serializer(), get("/api/token/" + enc(mint)))
 
+    /** [holdings] is Performance.holdingsQuery (public mints and amounts; no wallet is sent). */
+    suspend fun history(holdings: String): PortfolioHistory =
+        SnapshotJson.decodeFromString(PortfolioHistory.serializer(), get("/api/history?h=" + enc(holdings)))
+
     suspend fun discover(): List<Seed> =
         SnapshotJson.decodeFromString(DiscoverResponse.serializer(), get("/api/discover")).seeds
 

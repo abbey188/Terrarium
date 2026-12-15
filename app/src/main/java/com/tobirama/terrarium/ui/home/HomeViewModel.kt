@@ -9,6 +9,8 @@ import com.tobirama.terrarium.data.PortfolioRepository
 import com.tobirama.terrarium.data.SampleData
 import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.data.StartupPolicy
+import com.tobirama.terrarium.data.PerfPeriod
+import com.tobirama.terrarium.data.Performance
 import com.tobirama.terrarium.ui.components.DataIssue
 import com.tobirama.terrarium.data.SampleTokens
 import com.tobirama.terrarium.data.TokenDetail
@@ -73,6 +75,8 @@ data class HomeState(
     val notice: String? = null,
     /** Cold start without a cache: the labelled sample stands in while the live fetch continues. */
     val interimSample: Boolean = false,
+    /** Performance card series by period (value at today's holdings); empty = hide the card. */
+    val performance: Map<PerfPeriod, List<Double>> = emptyMap(),
 ) {
     /** Banner state for data screens. */
     val issue: DataIssue
@@ -184,6 +188,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (base == null && StartupPolicy.whileLoading(false, StartupPolicy.SKELETON_MAX_MS) == StartupPolicy.Show.SAMPLE) {
                     base = SampleData.load(getApplication())
                     _state.update { it.copy(interimSample = true, details = sampleDetails) }
+                    loadPerformance(base!!)
                     recompute()
                 }
             }
@@ -212,6 +217,37 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         else -> false
     }
 
+    private var historyJob: Job? = null
+    private var historyKey: String? = null
+
+    /**
+     * Performance series for the snapshot on screen. Live: /api/history at today's holdings (kept
+     * while the holdings match). Sample: the bundled token charts. Cached or offline: none, so the
+     * card hides rather than showing anything made up.
+     */
+    private fun loadPerformance(snap: com.tobirama.terrarium.data.PortfolioSnapshot) {
+        historyJob?.cancel()
+        when (snap.source) {
+            Source.SAMPLE -> {
+                historyKey = null
+                val m = PerfPeriod.entries.mapNotNull { p -> Performance.fromCharts(snap, sampleDetails, p)?.let { p to it } }.toMap()
+                _state.update { it.copy(performance = m) }
+            }
+            Source.CACHED -> { historyKey = null; _state.update { it.copy(performance = emptyMap()) } }
+            Source.LIVE -> {
+                val key = Performance.holdingsQuery(snap)
+                if (key == null) { historyKey = null; _state.update { it.copy(performance = emptyMap()) }; return }
+                if (key == historyKey && _state.value.performance.isNotEmpty()) return
+                historyJob = viewModelScope.launch {
+                    val h = repo.history(key)
+                    val m = PerfPeriod.entries.mapNotNull { p -> h?.periods?.get(p.key)?.points?.takeIf { it.size >= 2 }?.let { p to it } }.toMap()
+                    historyKey = key.takeIf { m.isNotEmpty() }
+                    _state.update { it.copy(performance = m) }
+                }
+            }
+        }
+    }
+
     /** Applies a load outcome (live, cached or sample) to the screen. */
     private fun showFallback(outcome: PortfolioRepository.Outcome, wallet: String?) {
             run {
@@ -222,6 +258,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         details = if (outcome.snapshot.source == Source.SAMPLE) sampleDetails else it.details.filterKeys { k -> outcome.snapshot.tokens.any { t -> t.mint == k } },
                         offline = !sample && outcome !is PortfolioRepository.Outcome.Live,
                         interimSample = false,
+                        performance = if (outcome.snapshot.source == Source.LIVE && historyKey == Performance.holdingsQuery(outcome.snapshot)) it.performance else emptyMap(),
                         notice = when (outcome) {
                             is PortfolioRepository.Outcome.Cached -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
                             is PortfolioRepository.Outcome.Sample -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
@@ -230,6 +267,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
+        loadPerformance(outcome.snapshot)
         recompute()
     }
 

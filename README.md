@@ -40,6 +40,7 @@ All market data comes from the CoinGecko API through our proxy.
 | **Plants and blooms** | Share of wallet, price, market cap, volume, liquidity | `onchain/.../tokens/multi/{addresses}` |
 | **Seeds** | Trending and new pools, each seed's GT Score and price path | `onchain/networks/solana/trending_pools`, `.../new_pools`, token info |
 | **Fed moment** | A balance rise that price movement does not explain (a deposit) | holdings from Helius, valued with CoinGecko prices |
+| **Performance card** | Portfolio value over 1D / 1W / 1M at today's holdings ("Based on current holdings"); hidden when history covers under 95% of the wallet's value | `coins/{id}/market_chart` (1 day at 5-minute points, 30 days hourly) or onchain OHLCV, via `api/history` |
 | **NGN** | USD to NGN | `exchange_rates` |
 
 Holdings come from the Helius Wallet API (`/v1/wallet/{address}/balances`). Deposits never count as gains: the 24h change is computed on the same holdings.
@@ -58,6 +59,7 @@ Seeker wallet (MWA)            Android app (Kotlin, Compose, Glance)            
   sign messages  <-----------  wallet/   Seeker Connect                            api/portfolio?wallet=
                                data/     PortfolioSnapshot, proxy client,  ---->    api/token/[mint]        ---> Helius Wallet API
                                          cache (live -> cached -> sample)           api/discover            ---> CoinGecko API
+                                                                                    api/history?h=mint:qty
                                domain/   weather, creature, what moved,             keys only in env vars
                                          streak, risk signals, deposits (pure)      rate limits + edge cache
                                ui/       screens, theme, pixel garden canvas
