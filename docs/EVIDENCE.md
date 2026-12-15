@@ -23,7 +23,7 @@ commit with a script (each pattern must be found in the file inside the range).
 | App talks only to the proxy (base URL) | [`app/build.gradle.kts`](../app/build.gradle.kts#L13-L63) | 13-63 |
 | App proxy client: portfolio, token, discover, history | [`app/src/main/java/com/tobirama/terrarium/data/ProxyClient.kt`](../app/src/main/java/com/tobirama/terrarium/data/ProxyClient.kt#L36-L46) | 36-46 |
 | Live, then cached; sample only in sample mode | [`app/src/main/java/com/tobirama/terrarium/data/PortfolioRepository.kt`](../app/src/main/java/com/tobirama/terrarium/data/PortfolioRepository.kt#L25-L37) | 25-37 |
-| A real wallet never gets sample data in its place | [`app/src/main/java/com/tobirama/terrarium/ui/home/HomeViewModel.kt`](../app/src/main/java/com/tobirama/terrarium/ui/home/HomeViewModel.kt#L258-L262) | 258-262 |
+| A real wallet never gets sample data in its place | [`app/src/main/java/com/tobirama/terrarium/ui/home/HomeViewModel.kt`](../app/src/main/java/com/tobirama/terrarium/ui/home/HomeViewModel.kt#L262-L266) | 262-266 |
 | Discover never uses sample data (live, else last real list, else error) | [`app/src/main/java/com/tobirama/terrarium/data/Discover.kt`](../app/src/main/java/com/tobirama/terrarium/data/Discover.kt#L43-L52) | 43-52 |
 | Seeds: a free per-wallet watch list (plant, remove, quotes, key) | [`app/src/main/java/com/tobirama/terrarium/data/Discover.kt`](../app/src/main/java/com/tobirama/terrarium/data/Discover.kt#L125-L139) | 125-139 |
 | Seeds stored on device per wallet | [`app/src/main/java/com/tobirama/terrarium/data/Discover.kt`](../app/src/main/java/com/tobirama/terrarium/data/Discover.kt#L143-L156) | 143-156 |
@@ -36,7 +36,7 @@ commit with a script (each pattern must be found in the file inside the range).
 | Creature mood, health, energy from the snapshot | [`app/src/main/java/com/tobirama/terrarium/domain/CreatureState.kt`](../app/src/main/java/com/tobirama/terrarium/domain/CreatureState.kt#L95-L95) | 95-95 |
 | Creature colour from the wallet address | [`app/src/main/java/com/tobirama/terrarium/ui/creature/CreaturePalette.kt`](../app/src/main/java/com/tobirama/terrarium/ui/creature/CreaturePalette.kt#L10-L27) | 10-27 |
 | Streak value never shown before it loads | [`app/src/main/java/com/tobirama/terrarium/domain/Streak.kt`](../app/src/main/java/com/tobirama/terrarium/domain/Streak.kt#L70-L70) | 70-70 |
-| CoinGecko attribution component | [`app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt`](../app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt#L146-L146) | 146-146 |
+| CoinGecko attribution component | [`app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt`](../app/src/main/java/com/tobirama/terrarium/ui/components/Components.kt#L151-L151) | 151-151 |
 | Secrets stay out of git | [`.gitignore`](../.gitignore#L3-L20) | 3-20 |
 | CI runs proxy and app tests with no secrets | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml#L24-L36) | 24-36 |
 
