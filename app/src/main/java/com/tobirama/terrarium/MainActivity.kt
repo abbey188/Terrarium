@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,7 +59,10 @@ class MainActivity : ComponentActivity() {
             }
 
             // Connected wallet drives live data; disconnecting returns to sample mode.
-            LaunchedEffect(walletState.address) { home.setWallet(walletState.address) }
+            // Debug builds only: `adb shell am start -n com.tobirama.terrarium/.MainActivity --es wallet <address>`
+            // reads any public address through the proxy (QA without a funded wallet). Ignored in release.
+            val debugWallet = remember { if (BuildConfig.DEBUG) intent?.getStringExtra("wallet") else null }
+            LaunchedEffect(walletState.address, debugWallet) { home.setWallet(walletState.address ?: debugWallet) }
             LifecycleResumeEffect(Unit) {
                 home.refresh()
                 onPauseOrDispose { }

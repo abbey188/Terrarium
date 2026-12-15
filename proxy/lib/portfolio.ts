@@ -118,7 +118,7 @@ export function buildSnapshot(i: PortfolioInputs): PortfolioSnapshot {
       honeypot,
       freeze: active(info?.freeze_authority),
       symbol: (m?.symbol || h.symbol || h.mint.slice(0, 4)).toUpperCase(),
-      name: m?.name || h.name || h.symbol || 'Unknown',
+      name: h.mint === WSOL ? 'Solana' : m?.name || h.name || h.symbol || 'Unknown',
       logo: m?.image_url || h.logo || null,
     };
   }).filter((r) => r.value >= DUST_USD);
