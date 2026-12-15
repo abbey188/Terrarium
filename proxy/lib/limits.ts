@@ -59,6 +59,7 @@ export const LIMITS = {
   portfolioPerMin: 20,
   tokenPerMin: 60,
   discoverPerMin: 30,
+  historyPerMin: 20,
   /** Distinct wallets one IP may look up per hour (each new wallet costs 100 Helius credits). */
   walletsPerIpPerHour: 5,
   /** Distinct wallets per instance per hour, across all IPs: a credit circuit breaker. */

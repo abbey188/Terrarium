@@ -5,13 +5,14 @@ import { DistinctCap, LIMITS, RateLimiter } from './limits.js';
 import { fetchPortfolio } from './portfolio.js';
 import { fetchTokenDetail } from './token.js';
 import { fetchSeeds } from './discover.js';
+import { fetchHistory, parseHoldings } from './history.js';
 
 export interface Deps {
   clients?: () => Clients;
   now?: () => number;
 }
 
-/** Builds the three handlers. api/*.ts export these with default deps; tests inject fakes. */
+/** Builds the route handlers. api/*.ts export these with default deps; tests inject fakes. */
 export function makeRoutes(deps: Deps = {}) {
   const now = deps.now ?? Date.now;
   const walletsPerIp = new DistinctCap(LIMITS.walletsPerIpPerHour, HOUR, now);
@@ -46,7 +47,20 @@ export function makeRoutes(deps: Deps = {}) {
     async (_req, { clients }) => ({ status: 200, body: { seeds: await fetchSeeds(clients) } }),
   );
 
-  return { portfolio, token, discover };
+  /**
+   * GET /api/history?h=<mint>:<qty>,... -> PortfolioHistory. The app sends today's holdings (public
+   * mints and amounts, no wallet), so no Helius call is made; at most 20 holdings.
+   */
+  const history = route(
+    { sMaxAge: 300, limiter: new RateLimiter(LIMITS.historyPerMin, MIN, now), clients: deps.clients },
+    async (req, { clients }) => {
+      const holdings = parseHoldings(param(req.query.h));
+      if (!holdings) return { status: 400, body: { error: 'bad_holdings' } };
+      return { status: 200, body: await fetchHistory(clients, holdings, now()) };
+    },
+  );
+
+  return { portfolio, token, discover, history };
 }
 
 /** One set per instance, shared by the api/ entry points. */
