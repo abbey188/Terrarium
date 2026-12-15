@@ -175,7 +175,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            LaunchedEffect(tab) { navShown = true }
+            // Any screen change starts with the nav showing (a new screen opens at its top).
+            LaunchedEffect(tab, movedOpen, openMint, widgetsOpen) { navShown = true }
 
             TerrariumTheme(night = state.night) {
                 val step = onboarding
