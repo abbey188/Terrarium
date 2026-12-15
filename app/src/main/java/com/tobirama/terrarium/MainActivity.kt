@@ -122,9 +122,12 @@ class MainActivity : ComponentActivity() {
                 val named = names.get(address) != null
                 when {
                     named && onboarding == OnboardingStep.CONNECT && onboardingCloseable -> onboarding = null
-                    named -> Unit
+                    // Onboarding finished once: it never shows again by itself. A wallet picked from
+                    // the Connect screen (after a disconnect) goes straight to Home.
+                    names.onboardedOnce && onboarding == OnboardingStep.CONNECT && (viewing ?: walletState.address) != null -> onboarding = null
+                    named || names.onboardedOnce -> Unit
                     (viewing ?: walletState.address) != null && onboarding == null -> { onboarding = OnboardingStep.HATCH; onboardingCloseable = false }
-                    address == null && !names.onboardedOnce && onboarding == null -> { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false }
+                    address == null && onboarding == null -> { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false }
                 }
             }
             LifecycleResumeEffect(Unit) {
@@ -204,6 +207,7 @@ class MainActivity : ComponentActivity() {
                         onName = home::setName,
                         onFinish = { onboarding = null; tab = Tab.HOME },
                         closeable = onboardingCloseable,
+                        returning = names.onboardedOnce,
                         onClose = { onboarding = null },
                     )
                 } else Box(Modifier.fillMaxSize().nestedScroll(navScroll)) {
@@ -264,8 +268,11 @@ class MainActivity : ComponentActivity() {
                             onOpenWidgets = { widgetsOpen = true },
                             onRename = home::setName,
                             onConnect = { wallet.connect(this@MainActivity) },
-                            onDisconnect = { wallet.disconnect() },
-                            onReplayOnboarding = { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
+                            // Disconnect returns to the Connect screen: Connect, Look at any wallet, Try sample data.
+                            onDisconnect = {
+                                wallet.disconnect(); viewedStore.clear(); viewing = null
+                                onboarding = OnboardingStep.CONNECT; onboardingCloseable = false
+                            },
                         )
                         Tab.DISCOVER -> DiscoverScreen(
                             discoverState, state.night, home::toggleNight,
@@ -301,6 +308,7 @@ class MainActivity : ComponentActivity() {
                             setWeather = home::setWeather, setMood = home::setMood, setHealth = home::setHealth,
                             setEnergy = home::setEnergy, playMoment = home::playMoment, toggleNight = home::toggleNight,
                             reset = home::resetOverrides,
+                            replayOnboarding = { demoOpen = false; onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
                         ),
                         onDismiss = { demoOpen = false },
                     )

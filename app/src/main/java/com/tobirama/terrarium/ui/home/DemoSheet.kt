@@ -51,6 +51,8 @@ class DemoActions(
     val playMoment: (Moment) -> Unit,
     val toggleNight: () -> Unit,
     val reset: () -> Unit,
+    /** Demo only: show the first-run flow again (not in Settings). */
+    val replayOnboarding: () -> Unit = {},
 )
 
 private val WEATHER_ORDER = listOf(Weather.SUNNY, Weather.PARTLY_CLOUDY, Weather.DRIZZLE, Weather.STORM, Weather.RAINBOW)
@@ -87,6 +89,11 @@ fun DemoSheet(
                     CircleIconButton(Icons.Close, "Close demo controls", onDismiss)
                 }
             }
+            Text(
+                "Replay onboarding", color = t.accent, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = actions.replayOnboarding)
+                    .padding(vertical = 12.dp),
+            )
             Label("Weather")
             Segmented(
                 WEATHER_ORDER.map { it.demoLabel },

@@ -71,7 +71,6 @@ fun SettingsScreen(
     onRename: (String) -> Unit,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
-    onReplayOnboarding: () -> Unit,
 ) {
     val t = Terrarium.colors
     val uri = LocalUriHandler.current
@@ -165,10 +164,6 @@ fun SettingsScreen(
                 )
                 Text(
                     "Source code on GitHub", Modifier.padding(top = 2.dp).clickable(role = Role.Button) { uri.openUri("https://github.com/abbey188/Terrarium") },
-                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.accent, textDecoration = TextDecoration.Underline,
-                )
-                Text(
-                    "Replay onboarding", Modifier.clickable(role = Role.Button, onClick = onReplayOnboarding),
                     fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.accent, textDecoration = TextDecoration.Underline,
                 )
             }

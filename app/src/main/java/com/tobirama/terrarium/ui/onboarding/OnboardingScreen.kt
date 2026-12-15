@@ -96,6 +96,8 @@ fun OnboardingScreen(
     onClose: () -> Unit = {},
     /** Read-only "look at any wallet" from the Connect step. */
     onLookAtWallet: () -> Unit = {},
+    /** Onboarding already finished once on this device: Connect goes straight to Home, no hatch again. */
+    returning: Boolean = false,
     /** A connected wallet (not sample, not view-only) gets the optional first check-in step. */
     canSign: Boolean = false,
     /** Asks the wallet to sign today's check-in; reports true if signed. Never required. */
@@ -114,7 +116,9 @@ fun OnboardingScreen(
 
     // A successful connect moves on to the hatch.
     LaunchedEffect(connectedAddress, step) {
-        if (step == OnboardingStep.CONNECT && connectedAddress != null) { step = OnboardingStep.HATCH; taps = 0 }
+        if (step == OnboardingStep.CONNECT && connectedAddress != null) {
+            if (returning) onFinish() else { step = OnboardingStep.HATCH; taps = 0 }
+        }
     }
     val hatched = step == OnboardingStep.NAME || step == OnboardingStep.SIGN || step == OnboardingStep.DONE || (step == OnboardingStep.HATCH && taps >= 3)
     val index = when (step) {
@@ -200,7 +204,7 @@ fun OnboardingScreen(
                     OnboardingStep.CONNECT -> {
                         Primary(if (connecting) "Connecting…" else "Connect with Seeker", enabled = !connecting, onClick = onConnect)
                         Secondary(if (closeable) "Keep sample data" else "Try sample data") {
-                            if (closeable) onClose() else { onSample(); next(OnboardingStep.HATCH) }
+                            if (closeable) onClose() else { onSample(); if (returning) onFinish() else next(OnboardingStep.HATCH) }
                         }
                         Secondary("Look at any wallet", onLookAtWallet)
                     }
