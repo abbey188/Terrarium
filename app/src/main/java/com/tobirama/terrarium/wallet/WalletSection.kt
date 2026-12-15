@@ -17,7 +17,8 @@ import com.tobirama.terrarium.ui.theme.Terrarium
 fun WalletSection(
     state: WalletUiState,
     onConnect: () -> Unit,
-    onSignMessage: () -> Unit,
+    /** Optional; Settings leaves it out (the daily check-in signs from the Streak tab). */
+    onSignMessage: (() -> Unit)? = null,
     onDisconnect: () -> Unit,
 ) {
     val t = Terrarium.colors
@@ -27,8 +28,8 @@ fun WalletSection(
         } else {
             Text("Connected: ${state.address.take(4)}…${state.address.takeLast(4)}", color = t.text, fontFamily = Inter, fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChunkyButton("Sign message", { if (!state.isLoading) onSignMessage() })
-                ChunkyButton("Disconnect", { if (!state.isLoading) onDisconnect() }, fill = t.card, edge = t.border, textColor = t.text)
+                if (onSignMessage != null) ChunkyButton("Sign message", { if (!state.isLoading) onSignMessage() })
+                ChunkyButton("Disconnect", { if (!state.isLoading) onDisconnect() }, fill = t.bg, edge = t.border, textColor = t.text)
             }
         }
         state.message?.let { Text(it, color = t.muted, fontFamily = Inter, fontSize = 12.sp) }

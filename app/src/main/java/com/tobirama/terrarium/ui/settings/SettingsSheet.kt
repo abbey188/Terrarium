@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +54,6 @@ fun SettingsSheet(
     wallet: WalletUiState,
     onRename: (String) -> Unit,
     onConnect: () -> Unit,
-    onSignMessage: () -> Unit,
     onDisconnect: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onDismiss: () -> Unit,
@@ -91,13 +91,14 @@ fun SettingsSheet(
                 ChunkyButton(
                     "Save", { clean?.let(onRename) }, Modifier.padding(top = 4.dp),
                     fill = if (clean != null && clean != creatureName) t.accent else t.border,
-                    edge = if (clean != null && clean != creatureName) t.accentDark else t.border, height = 48.dp,
+                    edge = if (clean != null && clean != creatureName) t.accentDark else t.border,
+                    textColor = if (clean != null && clean != creatureName) Color.White else t.muted, height = 48.dp,
                 )
             }
             Text("Stored on this device only, per wallet.", fontFamily = Inter, fontSize = 12.sp, color = t.muted)
 
             Label("Wallet")
-            WalletSection(state = wallet, onConnect = onConnect, onSignMessage = onSignMessage, onDisconnect = onDisconnect)
+            WalletSection(state = wallet, onConnect = onConnect, onDisconnect = onDisconnect)
             Text("Read only: Terrarium never holds your keys.", fontFamily = Inter, fontSize = 12.sp, color = t.muted)
 
             Box(

@@ -382,7 +382,7 @@ private fun Vitals(state: HomeState) {
                 else -> rect(3, 6, 2, 1, px(0xFF1A1440))
             }
         }
-        VitalChip("${state.streakDays} days") {
+        VitalChip("${state.streakDays} ${if (state.streakDays == 1) "day" else "days"}") {
             rect(3, 0, 2, 1, px(0xFFFF6B3D)); rect(2, 1, 4, 2, px(0xFFFF6B3D)); rect(1, 3, 6, 4, px(0xFFFF6B3D))
             rect(2, 4, 4, 3, px(0xFFFFB43C)); rect(3, 5, 2, 2, px(0xFFFFE08A)); rect(2, 7, 4, 1, px(0xFFFF6B3D))
         }

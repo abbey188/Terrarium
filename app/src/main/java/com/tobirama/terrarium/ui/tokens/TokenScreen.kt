@@ -350,7 +350,12 @@ private fun PriceChart(prices: List<Double>, color: Color, tf: String, label: St
         fun label(s: String, x: Float, baseline: Float, right: Boolean = false) {
             val r = measurer.measure(s, style)
             val lx = if (right) x - r.size.width else x
-            drawText(r, topLeft = Offset(lx, baseline - r.firstBaseline))
+            val top = baseline - r.firstBaseline
+            drawRoundRect(
+                t.bg.copy(alpha = .85f), Offset(lx - 4.dp.toPx(), top - 1.dp.toPx()),
+                Size(r.size.width + 8.dp.toPx(), r.size.height + 2.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()),
+            )
+            drawText(r, topLeft = Offset(lx, top))
         }
         label(priceText(mx, detail = true), 10 * sx, 18 * sy)
         label(priceText(mn, detail = true), 10 * sx, 156 * sy)

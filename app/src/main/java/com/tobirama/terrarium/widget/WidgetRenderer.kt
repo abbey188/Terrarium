@@ -215,7 +215,7 @@ class WidgetRenderer(private val context: Context) {
                 val fire = 0xFFFF6B3D.toInt()
                 for (k in 0 until 6) {
                     val rect = RectF(x, sy, x + sq, sy + sq)
-                    if (k < 5) c.drawRoundRect(rect, dp(4f), dp(4f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fire })
+                    if (k < m.feed.streakDays.coerceAtMost(6)) c.drawRoundRect(rect, dp(4f), dp(4f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fire })
                     else {
                         rect.inset(dp(1f), dp(1f))
                         c.drawRoundRect(rect, dp(3f), dp(3f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fire; style = Paint.Style.STROKE; strokeWidth = dp(2f) })

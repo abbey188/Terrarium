@@ -204,7 +204,6 @@ class MainActivity : ComponentActivity() {
                         wallet = walletState,
                         onRename = home::setName,
                         onConnect = { wallet.connect(this@MainActivity) },
-                        onSignMessage = { wallet.signMessage(this@MainActivity, "Hello from Terrarium!") },
                         onDisconnect = { wallet.disconnect() },
                         onReplayOnboarding = { settingsOpen = false; onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
                         onDismiss = { settingsOpen = false },

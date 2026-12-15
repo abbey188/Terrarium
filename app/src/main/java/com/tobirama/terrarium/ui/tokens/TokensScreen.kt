@@ -172,8 +172,7 @@ fun TokensScreen(
                         Spacer(Modifier.width(6.dp))
                         Text(sym + whole + cents, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.text)
                     }
-                    val up = snap.change24hPct >= 0
-                    val c = if (up) t.gain else t.loss
+                    val c = changeColorOf(snap.change24hPct, t.gain, t.loss, t.muted)
                     Pill(c.copy(alpha = if (t.isNight) .10f else .08f), c.copy(alpha = .3f)) {
                         Text("${pct(snap.change24hPct)} today", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = c)
                     }
