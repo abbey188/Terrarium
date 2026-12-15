@@ -143,18 +143,15 @@ fun DiscoverScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Discover", Modifier.weight(1f), fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, color = t.text)
-                val label = when {
-                    state.loading -> "Updating…"
-                    state.offline -> "Offline · sample"
-                    state.source == Source.LIVE -> "Live"
-                    else -> "Sample data"
+                // A chip only when something is off: offline (tap to retry). Live shows nothing.
+                if (state.offline && !state.loading) {
+                    Box(
+                        Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))
+                            .clickable(onClickLabel = "Retry", onClick = onRefresh).padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("Offline · sample", fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
+                    Spacer(Modifier.width(8.dp))
                 }
-                Box(
-                    Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))
-                        .clickable(onClickLabel = "Refresh", onClick = onRefresh).padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
-                Spacer(Modifier.width(8.dp))
                 CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
             }
 

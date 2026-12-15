@@ -111,7 +111,6 @@ fun WidgetsScreen(
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CircleIconButton(if (t.isNight) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
-                    InfoChip(if (feed.snapshot.source.name == "SAMPLE") "Sample data" else "Live")
                 }
             }
 

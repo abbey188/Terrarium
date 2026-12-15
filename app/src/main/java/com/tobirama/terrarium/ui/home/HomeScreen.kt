@@ -120,10 +120,14 @@ fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
     return head + Slice(SMALL_KEY, "Small", "Smaller tokens", share, move, TokenMarks.SMALL)
 }
 
-/** Source chip text. [offline]: a live fetch failed and we fell back to sample data. */
-internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String = when (s.source) {
-    Source.SAMPLE -> if (offline) "Offline · sample" else "Sample data"
-    Source.LIVE -> "Live"
+/**
+ * Source chip text, or null when there is nothing to flag (live data, or sample mode by choice).
+ * A chip appears only for Cached, Offline or Viewing. [offline]: a live fetch failed and we fell
+ * back to sample data.
+ */
+internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String? = when (s.source) {
+    Source.SAMPLE -> if (offline) "Offline · sample" else null
+    Source.LIVE -> null
     Source.CACHED -> "Cached " + runCatching {
         DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(s.updatedAt).atZone(ZoneId.systemDefault()))
     }.getOrDefault("")
@@ -242,9 +246,9 @@ private fun Header(
                     "Viewing ${com.tobirama.terrarium.data.ViewedWallet.short(viewing)}",
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Change or stop viewing", onClick = onViewingChip),
                 )
-            } else snap?.let {
+            } else snap?.let { sourceLabel(it, offline) }?.let { label ->
                 InfoChip(
-                    if (loading) "Updating…" else sourceLabel(it, offline),
+                    label,
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
                 )
             }

@@ -118,12 +118,14 @@ internal fun TokensTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) { start() }
-        Box(
-            Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))
-                .padding(horizontal = 10.dp),
-            contentAlignment = Alignment.Center,
-        ) { Text(sourceLabel(snap, offline), fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
-        Spacer(Modifier.width(8.dp))
+        sourceLabel(snap, offline)?.let { label ->
+            Box(
+                Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, t.border, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
+            Spacer(Modifier.width(8.dp))
+        }
         CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
     }
 }
