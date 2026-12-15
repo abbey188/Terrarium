@@ -139,6 +139,7 @@ fun HomeScreen(
     onRefresh: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onConnect: () -> Unit = {},
+    onOpenMoved: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -185,7 +186,7 @@ fun HomeScreen(
                 } else {
                     ChangeRow(snap, currency) { currency = it }
                     Allocation(snap, selected) { selected = if (selected == it) null else it; showSay = false }
-                    MovedCard(snap, currency)
+                    MovedCard(snap, currency, onOpenMoved)
                     snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
                 }
                 CoinGeckoLine()
@@ -370,7 +371,8 @@ private fun moveColor(v: Double): Color {
 
 @Composable
 private fun Vitals(state: HomeState) {
-    val mood = state.weather.moodChip
+    // The chip names the weather's mood, unless the creature is sick (then it says so).
+    val mood = if (state.creature.health == com.tobirama.terrarium.domain.Health.SICK) "Sick" else state.weather.moodChip
     val up = state.weather == Weather.SUNNY || state.weather == Weather.RAINBOW
     val flat = state.weather == Weather.PARTLY_CLOUDY
     Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -467,7 +469,13 @@ private fun Allocation(snap: PortfolioSnapshot, selected: String?, onSelect: (St
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
                     MarkTile(s.mark)
-                    Text("${s.symbol} ${sharePct(s.share)}", color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
+                    if (s.symbol.length <= 4) {
+                        Text("${s.symbol} ${sharePct(s.share)}", color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
+                    } else {
+                        // Long symbols: name on one line (ellipsized), share below, so neither is cut off.
+                        Text(s.symbol, Modifier.padding(horizontal = 4.dp), color = t.text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(sharePct(s.share), color = t.text2, fontFamily = Inter, fontSize = 11.sp, maxLines = 1)
+                    }
                 }
             }
         }
@@ -475,12 +483,13 @@ private fun Allocation(snap: PortfolioSnapshot, selected: String?, onSelect: (St
 }
 
 @Composable
-private fun MovedCard(snap: PortfolioSnapshot, currency: Currency) {
+private fun MovedCard(snap: PortfolioSnapshot, currency: Currency, onOpen: () -> Unit) {
     val t = Terrarium.colors
     val top = WhatMoved.topInDirection(snap) ?: return
     Row(
         Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp).fillMaxWidth().defaultMinSize(minHeight = 64.dp)
-            .card(t.border, t.card).padding(horizontal = 16.dp, vertical = 12.dp),
+            .card(t.border, t.card).clickable(role = Role.Button, onClickLabel = "See what moved", onClick = onOpen)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

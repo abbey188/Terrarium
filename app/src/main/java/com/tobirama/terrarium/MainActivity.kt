@@ -31,6 +31,7 @@ import com.tobirama.terrarium.ui.home.DemoActions
 import com.tobirama.terrarium.ui.home.DemoSheet
 import com.tobirama.terrarium.ui.home.HomeScreen
 import com.tobirama.terrarium.ui.home.HomeViewModel
+import com.tobirama.terrarium.ui.home.MovedScreen
 import com.tobirama.terrarium.ui.theme.Pixelify
 import com.tobirama.terrarium.ui.discover.DiscoverScreen
 import com.tobirama.terrarium.ui.discover.DiscoverViewModel
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity() {
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
             var demoOpen by rememberSaveable { mutableStateOf(false) }
             var settingsOpen by rememberSaveable { mutableStateOf(false) }
+            var movedOpen by rememberSaveable { mutableStateOf(false) }
+            BackHandler(enabled = movedOpen && tab == Tab.HOME) { movedOpen = false }
             val names = remember { CreatureNames(applicationContext) }
             /** Onboarding step on screen, or null for the app. [closeable] = opened from Home (chip), not first run. */
             var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
@@ -83,7 +86,8 @@ class MainActivity : ComponentActivity() {
             // Debug builds only: `adb shell am start -n com.tobirama.terrarium/.MainActivity --es wallet <address>`
             // reads any public address through the proxy (QA without a funded wallet). Ignored in release.
             val debugWallet = remember { if (BuildConfig.DEBUG) intent?.getStringExtra("wallet") else null }
-            LaunchedEffect(walletState.address, debugWallet) { home.setWallet(walletState.address ?: debugWallet) }
+            // An explicit debug extra wins over a connected wallet (QA with real holdings).
+            LaunchedEffect(walletState.address, debugWallet) { home.setWallet(debugWallet ?: walletState.address) }
 
             // First run and new wallets: once the saved wallet (if any) is restored, decide whether
             // to show onboarding. A wallet with a stored name skips it; a new wallet hatches anew.
@@ -140,7 +144,11 @@ class MainActivity : ComponentActivity() {
                     )
                 } else Box(Modifier.fillMaxSize()) {
                     when (tab) {
-                        Tab.HOME -> HomeScreen(
+                        Tab.HOME -> if (movedOpen && state.snapshot != null) MovedScreen(
+                            snap = state.snapshot!!, details = state.details, look = lookOf(state.creature), night = state.night,
+                            onToggleNight = home::toggleNight, onBack = { movedOpen = false },
+                            onNeedDetails = { mints -> mints.forEach(home::loadDetail) },
+                        ) else HomeScreen(
                             state = state.copy(seeds = discoverState.planted.size),
                             onToggleNight = home::toggleNight,
                             onOpenDemo = { demoOpen = true },
@@ -148,6 +156,7 @@ class MainActivity : ComponentActivity() {
                             onRefresh = { home.refresh(force = true) },
                             onOpenSettings = { settingsOpen = true },
                             onConnect = { onboarding = OnboardingStep.CONNECT; onboardingCloseable = true },
+                            onOpenMoved = { movedOpen = true },
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
@@ -185,7 +194,11 @@ class MainActivity : ComponentActivity() {
                         )
                         else -> ComingSoon(tab)
                     }
-                    FloatingNav(tab, { if (it == Tab.TOKENS && tab == Tab.TOKENS) openMint = null; tab = it }, Modifier.align(Alignment.BottomCenter))
+                    FloatingNav(tab, {
+                        if (it == Tab.TOKENS && tab == Tab.TOKENS) openMint = null
+                        if (it == Tab.HOME) movedOpen = false
+                        tab = it
+                    }, Modifier.align(Alignment.BottomCenter))
                 }
                 if (demoOpen) {
                     DemoSheet(
