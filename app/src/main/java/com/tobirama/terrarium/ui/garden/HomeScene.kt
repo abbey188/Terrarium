@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -116,6 +117,9 @@ fun HomeScene(
             val soil = Color(soilColor(spec.weather, spec.night))
             Canvas(
                 Modifier.fillMaxSize()
+                    // Own offscreen layer: scrolling reuses the rasterised scene instead of replaying
+                    // hundreds of pixel rects every frame; only the 12 fps clock re-renders it.
+                    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                     .semantics { contentDescription = sceneLabel }
                     .pointerInput(spec) {
                         detectTapGestures { p ->

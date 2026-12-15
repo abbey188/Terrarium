@@ -152,7 +152,7 @@ fun OnboardingScreen(
                 )
                 val (eyebrow, title, body) = when (step) {
                     OnboardingStep.WELCOME -> Triple(
-                        "TERRARIUM", "Your portfolio, alive on your home screen",
+                        "Terrarium", "Your portfolio, alive on your home screen",
                         "A tiny garden that grows with your wallet. Read only: Terrarium never holds your keys.",
                     )
                     OnboardingStep.CONNECT -> Triple(
@@ -178,7 +178,7 @@ fun OnboardingScreen(
                         },
                     )
                     OnboardingStep.DONE -> Triple(
-                        "ALL SET", "Welcome home, $savedName",
+                        "All set", "Welcome home, $savedName",
                         "Add the widget to your home screen to keep an eye on each other.",
                     )
                 }
