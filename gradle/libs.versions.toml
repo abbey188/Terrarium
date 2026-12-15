@@ -11,6 +11,7 @@ lifecycle = "2.11.0"
 multimult = "0.2.6"
 seekerConnect = "0.2.0"
 kotlinxSerialization = "1.13.0"
+glance = "1.2.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -33,6 +34,7 @@ multimult = { group = "io.github.funkatronics", name = "multimult", version.ref 
 seeker-connect = { group = "com.solanamobile", name = "seeker-connect", version.ref = "seekerConnect" }
 seeker-connect-compose = { group = "com.solanamobile", name = "seeker-connect-compose", version.ref = "seekerConnect" }
 
+glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 [plugins]

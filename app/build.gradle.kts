@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.seeker.connect)
     implementation(libs.seeker.connect.compose)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.glance.appwidget)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

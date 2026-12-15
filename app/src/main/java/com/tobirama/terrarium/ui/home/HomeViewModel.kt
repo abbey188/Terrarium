@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobirama.terrarium.data.PortfolioSnapshot
 import com.tobirama.terrarium.data.SampleData
+import com.tobirama.terrarium.data.SnapshotCache
+import com.tobirama.terrarium.data.WidgetFeed
 import com.tobirama.terrarium.domain.CreatureRules
 import com.tobirama.terrarium.domain.CreatureState
 import com.tobirama.terrarium.domain.Energy
@@ -14,6 +16,8 @@ import com.tobirama.terrarium.domain.Mood
 import com.tobirama.terrarium.domain.Weather
 import com.tobirama.terrarium.domain.creatureOf
 import com.tobirama.terrarium.ui.theme.isNightNow
+import com.tobirama.terrarium.widget.TerrariumWidgets
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,9 +51,21 @@ data class HomeState(
     companion object { const val DEFAULT_NAME = "Mochi" }
 }
 
+/** What the widgets render for this Home state: Demo layers included, moments excluded. */
+fun HomeState.toWidgetFeed(): WidgetFeed? {
+    val snap = snapshot ?: return null
+    return WidgetFeed(
+        snapshot = snap,
+        mood = overrides.mood?.name, health = overrides.health?.name, energy = overrides.energy?.name,
+        night = night.takeIf { it != isNightNow() },
+        creatureName = creatureName, streakDays = streakDays,
+    )
+}
+
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private var base: PortfolioSnapshot? = null
     private var momentJob: Job? = null
+    private var widgetJob: Job? = null
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -103,5 +119,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             moment = o.moment ?: auto.moment,
         )
         _state.update { it.copy(snapshot = snap, weather = weather, creature = creature) }
+        pushToWidgets()
+    }
+
+    /** The widget renders what Home shows (Demo layers included, moments excluded). Debounced. */
+    private fun pushToWidgets() {
+        val feed = _state.value.toWidgetFeed() ?: return
+        widgetJob?.cancel()
+        widgetJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(400)
+            runCatching {
+                SnapshotCache.save(getApplication(), feed)
+                TerrariumWidgets.refreshAll(getApplication())
+            }
+        }
     }
 }

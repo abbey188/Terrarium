@@ -36,7 +36,13 @@ object TokenMarks {
         px(0xFFF2A93B),
     )
 
-    private val known = mapOf("SOL" to SOL, "WSOL" to SOL, "JUP" to JUP, "BONK" to BONK, "USDC" to USDC)
+    /** Fictional seed from the design spec (Discover / widget "New seed" panel). */
+    val NIMBUS = TokenMark(
+        rs(0xFF7CCBF5, 3, 1, 3, 1, 1, 2, 6, 2, 0, 4, 8, 2) + rs(0xFFFFFFFF, 1, 3, 2, 1),
+        px(0xFF7CCBF5),
+    )
+
+    private val known = mapOf("NIMBUS" to NIMBUS, "SOL" to SOL, "WSOL" to SOL, "JUP" to JUP, "BONK" to BONK, "USDC" to USDC)
 
     private val palette = longArrayOf(0xFF4CC2FF, 0xFFFF8FB1, 0xFF5FCB71, 0xFFF5C84B, 0xFFB197FC, 0xFFFF9F5A, 0xFF7CCBF5, 0xFFE5484D)
 

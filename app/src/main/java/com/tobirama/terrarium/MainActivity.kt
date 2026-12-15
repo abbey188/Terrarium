@@ -28,6 +28,7 @@ import com.tobirama.terrarium.ui.home.DemoSheet
 import com.tobirama.terrarium.ui.home.HomeScreen
 import com.tobirama.terrarium.ui.home.HomeViewModel
 import com.tobirama.terrarium.ui.theme.Pixelify
+import com.tobirama.terrarium.ui.widgets.WidgetsScreen
 import com.tobirama.terrarium.ui.theme.Terrarium
 import com.tobirama.terrarium.ui.theme.TerrariumTheme
 import com.tobirama.terrarium.wallet.WalletSection
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { tab = Tab.TOKENS },
                         )
+                        Tab.WIDGETS -> WidgetsScreen(state, home::toggleNight, home::setWeather)
                         else -> ComingSoon(tab)
                     }
                     FloatingNav(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))

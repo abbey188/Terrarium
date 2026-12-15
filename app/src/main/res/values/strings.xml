@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Terrarium</string>
+    <string name="widget_hero_label">Terrarium garden</string>
+    <string name="widget_hero_description">Your garden, value, streak, 24h chart and new seeds. Tap to switch.</string>
+    <string name="widget_square_label">Terrarium mini</string>
+    <string name="widget_square_description">Your garden with today\'s value and weather.</string>
 </resources>

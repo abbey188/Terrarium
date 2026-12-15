@@ -33,6 +33,17 @@ class OffsetSink(private val base: PixelSink, private val dx: Float, private val
 
 fun PixelSink.offset(dx: Float, dy: Float): PixelSink = if (dx == 0f && dy == 0f) this else OffsetSink(this, dx, dy)
 
+/** Scales everything drawn through it by [s] (e.g. the creature at 2/3 size in the widget scenes). */
+class ScaledSink(private val base: PixelSink, private val s: Float) : PixelSink {
+    override fun rect(x: Float, y: Float, w: Float, h: Float, argb: Int, alpha: Float) =
+        base.rect(x * s, y * s, w * s, h * s, argb, alpha)
+
+    override fun rotated(degrees: Float, pivotX: Float, pivotY: Float, block: PixelSink.() -> Unit) =
+        base.rotated(degrees, pivotX * s, pivotY * s) { ScaledSink(this, s).block() }
+}
+
+fun PixelSink.scaled(s: Float): PixelSink = if (s == 1f) this else ScaledSink(this, s)
+
 private fun withAlpha(argb: Int, alpha: Float): Int {
     if (alpha >= 1f) return argb
     val a = ((argb ushr 24) * alpha.coerceIn(0f, 1f)).roundToInt()
