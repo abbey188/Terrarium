@@ -68,7 +68,11 @@ class WidgetModel(val feed: WidgetFeed, now: Instant = Instant.now()) {
     val asOf: String = runCatching {
         DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(snap.asOf).atZone(ZoneId.systemDefault()))
     }.getOrDefault("--:--")
-    val sourceText: String = if (snap.source == Source.SAMPLE) "Sample" else "CoinGecko"
+    val sourceText: String = when (snap.source) {
+        Source.SAMPLE -> "Sample"
+        Source.CACHED -> "Cached"
+        Source.LIVE -> "CoinGecko"
+    }
 
     fun scene(step: Int): WidgetSceneSpec {
         val k = step.mod(WIDGET_STEPS)

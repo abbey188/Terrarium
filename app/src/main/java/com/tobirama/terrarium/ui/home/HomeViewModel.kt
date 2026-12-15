@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobirama.terrarium.data.PortfolioSnapshot
+import com.tobirama.terrarium.data.PortfolioRepository
 import com.tobirama.terrarium.data.SampleData
+import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.data.SampleTokens
 import com.tobirama.terrarium.data.TokenDetail
 import com.tobirama.terrarium.data.SnapshotCache
@@ -49,8 +51,13 @@ data class HomeState(
     val creatureName: String = DEFAULT_NAME,
     val streakDays: Int = 5,
     val seeds: Int = 2,
-    /** Token screen details by mint (sample file now; the proxy's /token/{mint} later). */
+    /** Token screen details by mint: the sample file in sample mode, the proxy's /token/{mint} when live. */
     val details: Map<String, TokenDetail> = emptyMap(),
+    /** Connected wallet; null = sample mode. */
+    val wallet: String? = null,
+    val loading: Boolean = false,
+    /** True when a live fetch failed and we fell back (to cached or sample). */
+    val offline: Boolean = false,
 ) {
     companion object { const val DEFAULT_NAME = "Mochi" }
 }
@@ -74,12 +81,54 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
+    private val repo = PortfolioRepository(application)
+    private var refreshJob: Job? = null
+    private var lastRefresh = 0L
+    private val sampleDetails by lazy { runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap()) }
+
     init {
-        viewModelScope.launch {
-            base = runCatching { SampleData.load(getApplication()) }.getOrNull()
-            val details = runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap())
-            _state.update { it.copy(details = details) }
+        refresh()
+    }
+
+    /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */
+    fun setWallet(address: String?) {
+        if (address == _state.value.wallet && base != null) return
+        _state.update { it.copy(wallet = address) }
+        refresh(force = true)
+    }
+
+    /** Fetch from the proxy (live), falling back to cached then sample. Throttled to once a minute unless forced. */
+    fun refresh(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastRefresh < 60_000 && base != null) return
+        lastRefresh = now
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            _state.update { it.copy(loading = true) }
+            val wallet = _state.value.wallet
+            val outcome = runCatching { repo.load(wallet) }.getOrNull()
+            if (outcome != null) {
+                base = outcome.snapshot
+                val sample = outcome is PortfolioRepository.Outcome.Sample && wallet == null
+                _state.update {
+                    it.copy(
+                        details = if (outcome.snapshot.source == Source.SAMPLE) sampleDetails else it.details.filterKeys { k -> outcome.snapshot.tokens.any { t -> t.mint == k } },
+                        offline = !sample && outcome !is PortfolioRepository.Outcome.Live,
+                    )
+                }
+            }
+            _state.update { it.copy(loading = false) }
             recompute()
+        }
+    }
+
+    /** Token detail for the Token screen; sample mode already has every token's detail. */
+    fun loadDetail(mint: String) {
+        val s = _state.value
+        if (s.snapshot?.source == Source.SAMPLE || s.details.containsKey(mint)) return
+        viewModelScope.launch {
+            val d = repo.token(mint) ?: return@launch
+            _state.update { it.copy(details = it.details + (mint to d)) }
         }
     }
 

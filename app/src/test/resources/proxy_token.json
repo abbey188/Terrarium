@@ -1,0 +1,21 @@
+{
+ "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+ "symbol": "BONK",
+ "name": "Bonk",
+ "priceUsd": 0.000001763057221,
+ "gtScore": 50,
+ "isHoneypot": false,
+ "marketCapUsd": 155138903.323029,
+ "volume24hUsd": 254606.110740881,
+ "holders": 1015180,
+ "liquidityUsd": 1252131.9754955294,
+ "top10Pct": 40.3372,
+ "mintRenounced": true,
+ "freezeRenounced": true,
+ "charts": {
+  "1H": [],
+  "1D": [],
+  "1W": [],
+  "1M": []
+ }
+}

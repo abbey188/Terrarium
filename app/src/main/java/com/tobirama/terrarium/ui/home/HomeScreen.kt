@@ -110,8 +110,9 @@ fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
     return head + Slice(SMALL_KEY, "Small", "Smaller tokens", share, move, TokenMarks.SMALL)
 }
 
-internal fun sourceLabel(s: PortfolioSnapshot): String = when (s.source) {
-    Source.SAMPLE -> "Sample data"
+/** Source chip text. [offline]: a live fetch failed and we fell back to sample data. */
+internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String = when (s.source) {
+    Source.SAMPLE -> if (offline) "Offline · sample" else "Sample data"
     Source.LIVE -> "Live"
     Source.CACHED -> "Cached " + runCatching {
         DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(s.asOf).atZone(ZoneId.systemDefault()))
@@ -125,6 +126,7 @@ fun HomeScreen(
     onOpenDemo: () -> Unit,
     onOpenToken: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -164,12 +166,20 @@ fun HomeScreen(
             Spacer(Modifier.height(104.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
-        Header(snap, onOpenDemo, onToggleNight, state.night)
+        Header(snap, onOpenDemo, onToggleNight, state.night, state.offline, state.loading, onRefresh)
     }
 }
 
 @Composable
-private fun Header(snap: PortfolioSnapshot?, onOpenDemo: () -> Unit, onToggleNight: () -> Unit, night: Boolean) {
+private fun Header(
+    snap: PortfolioSnapshot?,
+    onOpenDemo: () -> Unit,
+    onToggleNight: () -> Unit,
+    night: Boolean,
+    offline: Boolean,
+    loading: Boolean,
+    onRefresh: () -> Unit,
+) {
     val t = Terrarium.colors
     Row(
         Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(t.bg, t.bg, t.bg.copy(alpha = 0f))))
@@ -179,7 +189,13 @@ private fun Header(snap: PortfolioSnapshot?, onOpenDemo: () -> Unit, onToggleNig
     ) {
         Text("terrarium", fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            snap?.let { InfoChip(sourceLabel(it)) }
+            snap?.let {
+                // Tap the chip to retry the live fetch.
+                InfoChip(
+                    if (loading) "Updating…" else sourceLabel(it, offline),
+                    Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Refresh", onClick = onRefresh),
+                )
+            }
             CircleIconButton(Icons.Sliders, "Open demo controls", onOpenDemo)
             CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night", onToggleNight)
         }

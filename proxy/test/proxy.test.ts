@@ -232,3 +232,15 @@ describe('validation', () => {
 });
 
 vi.setConfig({ testTimeout: 10_000 });
+
+describe('contract', () => {
+  // Writes the proxy's fixture output where the app's unit tests read it (PortfolioSnapshot / TokenDetail decode).
+  it('emits app contract fixtures', async () => {
+    const { fetcher } = fakeFetch();
+    const c = clients(fetcher);
+    const out = path.join(__dirname, '..', '..', 'app', 'src', 'test', 'resources');
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, 'proxy_portfolio.json'), JSON.stringify(await fetchPortfolio(c, WALLET, NOW), null, 1));
+    fs.writeFileSync(path.join(out, 'proxy_token.json'), JSON.stringify(await fetchTokenDetail(c, 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', NOW), null, 1));
+  });
+});

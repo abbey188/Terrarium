@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
@@ -56,6 +57,14 @@ class MainActivity : ComponentActivity() {
                 tab = Tab.HOME; openMint = null
             }
 
+            // Connected wallet drives live data; disconnecting returns to sample mode.
+            LaunchedEffect(walletState.address) { home.setWallet(walletState.address) }
+            LifecycleResumeEffect(Unit) {
+                home.refresh()
+                onPauseOrDispose { }
+            }
+            LaunchedEffect(openMint, state.snapshot?.source) { openMint?.takeIf { it != "small" }?.let(home::loadDetail) }
+
             LaunchedEffect(state.night) {
                 val bars = if (state.night) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -70,6 +79,7 @@ class MainActivity : ComponentActivity() {
                             onToggleNight = home::toggleNight,
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { openMint = it; tab = Tab.TOKENS },
+                            onRefresh = { home.refresh(force = true) },
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
