@@ -7,19 +7,18 @@ plugins {
 }
 
 /**
- * Proxy base URLs (public, not secrets; API keys live only in the proxy's environment).
- * Release: local.properties `terrarium.proxyBaseUrl`, else env/Gradle property PROXY_BASE_URL.
- * Debug: local.properties `terrarium.proxyBaseUrl.debug`, else the emulator's view of the dev
- * machine running `vercel dev` on port 3000.
+ * Proxy base URL (public, not a secret; API keys live only in the proxy's environment).
+ * Every build talks to the deployed proxy by default. Optional overrides in local.properties:
+ * `terrarium.proxyBaseUrl` (release) and `terrarium.proxyBaseUrl.debug` (debug, e.g.
+ * http://10.0.2.2:3000 for `vercel dev` on the dev machine), or env/Gradle property PROXY_BASE_URL.
  */
+val defaultProxyUrl = "https://proxy-two-delta-99.vercel.app"
 val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
-val releaseProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl")
-    ?: System.getenv("PROXY_BASE_URL")
-    ?: providers.gradleProperty("PROXY_BASE_URL").orNull
-    ?: "").trimEnd('/')
-val debugProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl.debug") ?: "http://10.0.2.2:3000").trimEnd('/')
+val envProxyUrl: String? = System.getenv("PROXY_BASE_URL") ?: providers.gradleProperty("PROXY_BASE_URL").orNull
+val releaseProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl") ?: envProxyUrl ?: defaultProxyUrl).trimEnd('/')
+val debugProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl.debug") ?: envProxyUrl ?: defaultProxyUrl).trimEnd('/')
 
 /**
  * Release signing from keystore.properties at the repo root (gitignored, never committed):

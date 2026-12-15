@@ -164,7 +164,7 @@ fun TokensScreen(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 100.dp),
             ) {
-                StatusBanner(issue, lastUpdatedText(snap.asOf), onRetry, Modifier.padding(bottom = 12.dp), what = "tokens")
+                StatusBanner(issue, lastUpdatedText(snap.updatedAt), onRetry, Modifier.padding(bottom = 12.dp), what = "tokens")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val (sym, whole, cents) = heroParts(snap.totalUsd, Currency.USD, snap.fx.usdNgn)
                     Pill(t.card, t.border) {

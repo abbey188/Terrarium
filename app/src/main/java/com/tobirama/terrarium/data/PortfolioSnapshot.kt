@@ -30,8 +30,12 @@ data class PortfolioSnapshot(
     /** ISO-8601 instant. */
     val asOf: String,
     val source: Source = Source.SAMPLE,
+    /** ISO-8601 instant this device last fetched it from the proxy; null for sample data. */
+    val fetchedAt: String? = null,
 ) {
     val isEmpty: Boolean get() = tokens.isEmpty() || totalUsd <= 0.0
+    /** When this data was last good on this device: the fetch time, else the data's own time. */
+    val updatedAt: String get() = fetchedAt ?: asOf
 }
 
 @Serializable

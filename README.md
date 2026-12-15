@@ -78,15 +78,15 @@ Android Studio (JDK 21 bundled), Android SDK 37, an emulator or a Seeker / Andro
 ### App
 ```bash
 # Windows: gradlew.bat; macOS/Linux: ./gradlew
-./gradlew assembleDebug            # debug build, talks to a local proxy at http://10.0.2.2:3000
+./gradlew assembleDebug            # debug build, talks to the deployed proxy
 ./gradlew testDebugUnitTest        # unit tests (domain rules, contracts)
 ```
 Without a wallet the app runs on sample data, so you need no keys to try it.
 
-To point builds at a proxy, put these in `local.properties` (gitignored):
+All builds use the deployed proxy (`https://proxy-two-delta-99.vercel.app`) by default. To use your own, put either override in `local.properties` (gitignored):
 ```properties
-terrarium.proxyBaseUrl=https://your-proxy.vercel.app      # release builds
-terrarium.proxyBaseUrl.debug=http://10.0.2.2:3000          # optional, debug builds
+terrarium.proxyBaseUrl=https://your-proxy.vercel.app      # optional, release builds
+terrarium.proxyBaseUrl.debug=http://10.0.2.2:3000          # optional, debug builds against `vercel dev`
 ```
 
 **Release signing**: create `keystore.properties` at the repo root (gitignored, never commit it) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease`. The APK is at `app/build/outputs/apk/release/app-release.apk`. Without that file the release build is signed with the debug key and Gradle prints a warning.

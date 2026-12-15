@@ -25,7 +25,7 @@ class PortfolioRepository(
     suspend fun load(wallet: String?): Outcome {
         if (wallet == null) return Outcome.Sample(SampleData.load(context), null)
         return try {
-            val fetched = proxy.portfolio(wallet).copy(source = Source.LIVE)
+            val fetched = proxy.portfolio(wallet).copy(source = Source.LIVE, fetchedAt = Instant.now().toString())
             // Fed moment: a balance rise that price does not explain, against the last snapshot.
             val prev = runCatching { readLast(wallet) }.getOrNull()
             val deposit = Deposits.detect(prev, fetched, Instant.now())

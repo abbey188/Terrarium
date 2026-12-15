@@ -74,7 +74,7 @@ class WidgetModel(
     /** Board captions: Steady, Mixed, Dip, Drop, High. */
     val caption: String = weather.pick("Steady", "Mixed", "Dip", "Drop", "High")
     val asOf: String = runCatching {
-        DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(snap.asOf).atZone(ZoneId.systemDefault()))
+        DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(snap.updatedAt).atZone(ZoneId.systemDefault()))
     }.getOrDefault("--:--")
     val sourceText: String = when (snap.source) {
         Source.SAMPLE -> "Sample"

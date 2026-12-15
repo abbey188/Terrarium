@@ -125,7 +125,7 @@ internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String
     Source.SAMPLE -> if (offline) "Offline · sample" else "Sample data"
     Source.LIVE -> "Live"
     Source.CACHED -> "Cached " + runCatching {
-        DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(s.asOf).atZone(ZoneId.systemDefault()))
+        DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(s.updatedAt).atZone(ZoneId.systemDefault()))
     }.getOrDefault("")
 }
 
@@ -162,7 +162,7 @@ fun HomeScreen(
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             Spacer(Modifier.height(64.dp))
             StatusBanner(
-                state.issue, snap?.let { lastUpdatedText(it.asOf) }, onRefresh,
+                state.issue, snap?.let { lastUpdatedText(it.updatedAt) }, onRefresh,
                 Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden", message = state.notice,
             )
             if (snap == null) {
