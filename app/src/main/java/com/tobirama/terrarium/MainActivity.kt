@@ -181,7 +181,7 @@ class MainActivity : ComponentActivity() {
                 val step = onboarding
                 if (!walletState.restored && state.snapshot == null) {
                     // Brief: wait for the saved wallet before choosing onboarding or Home (no flash).
-                    Box(Modifier.fillMaxSize().background(Terrarium.colors.bg))
+                    Box(Modifier.fillMaxSize().background(com.tobirama.terrarium.ui.components.SPLASH_BG))
                 } else if (step != null) {
                     BackHandler(enabled = onboardingCloseable) { onboarding = null }
                     OnboardingScreen(
@@ -322,6 +322,21 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 SeekerConnectDialogs(wallet.dialogs)
+            }
+            // Launch: a short dark splash (creature and wordmark) that fades into onboarding or Home.
+            var splashMin by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(700); splashMin = false }
+            val splashOn = splashMin || (!walletState.restored && state.snapshot == null)
+            val splashAlpha = androidx.compose.animation.core.animateFloatAsState(
+                if (splashOn) 1f else 0f,
+                if (reduceMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(250),
+                label = "splash",
+            )
+            if (splashAlpha.value > 0f) {
+                com.tobirama.terrarium.ui.components.LaunchSplash(
+                    com.tobirama.terrarium.ui.creature.lookOf(state.creature, state.palette),
+                    Modifier.graphicsLayer { alpha = splashAlpha.value },
+                )
             }
         }
     }
