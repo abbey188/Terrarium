@@ -172,7 +172,9 @@ fun HomeScreen(
                     drawRect(Brush.radialGradient(0f to t.glow, .66f to Color.Transparent, center = center, radius = size.minDimension / 2 * 1.06f))
                 },
         )
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        val scroll = rememberScrollState()
+        val density = androidx.compose.ui.platform.LocalDensity.current.density
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             Spacer(Modifier.height(64.dp))
             StatusBanner(
@@ -230,6 +232,7 @@ fun HomeScreen(
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
         Header(
+            scrim = { HeaderScrim.alpha(scroll.value.toFloat(), density) },
             snap, onOpenDemo, onToggleNight, state.night, state.offline, state.loading,
             // In sample mode the chip opens Connect; otherwise it retries the live fetch.
             onChip = if (state.wallet == null) onConnect else onRefresh,
@@ -241,8 +244,16 @@ fun HomeScreen(
     }
 }
 
+/** Header scrim: fully on after [FULL_DP] of scroll. Pure, so it is unit tested. */
+internal object HeaderScrim {
+    const val FULL_DP = 24f
+    fun alpha(scrollPx: Float, density: Float): Float = (scrollPx / (FULL_DP * density)).coerceIn(0f, 1f)
+}
+
 @Composable
 private fun Header(
+    /** 0 at the top, 1 once scrolled; read in the draw phase so scrolling never recomposes. */
+    scrim: () -> Float,
     snap: PortfolioSnapshot?,
     onOpenDemo: () -> Unit,
     onToggleNight: () -> Unit,
@@ -257,7 +268,20 @@ private fun Header(
 ) {
     val t = Terrarium.colors
     Row(
-        Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(t.bg, t.bg, t.bg.copy(alpha = 0f))))
+        Modifier.fillMaxWidth().drawBehind {
+            // Soft scrim that fades in as content scrolls under the wordmark row, plus a short
+            // fade below it so nothing cuts off hard.
+            val a = scrim()
+            if (a > 0f) {
+                drawRect(t.bg.copy(alpha = a))
+                val fade = 16.dp.toPx()
+                drawRect(
+                    Brush.verticalGradient(listOf(t.bg.copy(alpha = a), t.bg.copy(alpha = 0f)), startY = size.height, endY = size.height + fade),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height),
+                    size = androidx.compose.ui.geometry.Size(size.width, fade),
+                )
+            }
+        }
             .statusBarsPadding().height(64.dp).padding(start = 20.dp, end = 20.dp, top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
