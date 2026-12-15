@@ -1,0 +1,127 @@
+{
+  "wallet": "sample",
+  "totalUsd": 1240.5,
+  "change24hPct": 3.2,
+  "change24hUsd": 38.5,
+  "change7dPct": 5.1,
+  "newHigh7d": false,
+  "volatility14d": 3.1,
+  "fx": {
+    "usdNgn": 1540.0
+  },
+  "tokens": [
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "name": "Solana",
+      "share": 0.38,
+      "price": 152.4,
+      "change24h": 7.5,
+      "valueUsd": 471.39,
+      "gtScore": 95
+    },
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "share": 0.3,
+      "price": 1.0,
+      "change24h": 0.0,
+      "valueUsd": 372.15,
+      "gtScore": 97,
+      "stable": true
+    },
+    {
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "symbol": "JUP",
+      "name": "Jupiter",
+      "share": 0.12,
+      "price": 0.92,
+      "change24h": 8.0,
+      "valueUsd": 148.86,
+      "gtScore": 92
+    },
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "symbol": "BONK",
+      "name": "Bonk",
+      "share": 0.08,
+      "price": 2.1e-05,
+      "change24h": -9.0,
+      "valueUsd": 99.24,
+      "gtScore": 88
+    },
+    {
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "symbol": "PYTH",
+      "name": "Pyth Network",
+      "share": 0.04,
+      "price": 0.38,
+      "change24h": 3.0,
+      "valueUsd": 49.62,
+      "gtScore": 90
+    },
+    {
+      "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "symbol": "RAY",
+      "name": "Raydium",
+      "share": 0.03,
+      "price": 4.1,
+      "change24h": 1.2,
+      "valueUsd": 37.22,
+      "gtScore": 89
+    },
+    {
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "symbol": "WIF",
+      "name": "dogwifhat",
+      "share": 0.03,
+      "price": 1.85,
+      "change24h": 0.9,
+      "valueUsd": 37.21,
+      "gtScore": 84
+    },
+    {
+      "mint": "FreeC1aimSamp1eToken1111111111111111111111",
+      "symbol": "FREE-CLAIM",
+      "name": "FREE-CLAIM",
+      "share": 0.02,
+      "price": 0.0031,
+      "change24h": -3.0,
+      "valueUsd": 24.81,
+      "gtScore": 22,
+      "risky": true,
+      "hasFreezeAuthority": true
+    }
+  ],
+  "sparkline": [
+    1202.0,
+    1209.6,
+    1208.58,
+    1210.21,
+    1206.65,
+    1203.63,
+    1210.03,
+    1212.54,
+    1217.14,
+    1222.0,
+    1217.79,
+    1218.49,
+    1219.56,
+    1218.76,
+    1225.95,
+    1227.99,
+    1228.03,
+    1231.94,
+    1229.11,
+    1230.69,
+    1235.14,
+    1233.88,
+    1238.36,
+    1240.11,
+    1240.5
+  ],
+  "events": [],
+  "asOf": "2026-12-14T09:00:00Z",
+  "source": "sample"
+}
