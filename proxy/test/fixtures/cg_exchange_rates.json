@@ -1,0 +1,22 @@
+{
+ "rates": {
+  "usd": {
+   "name": "US Dollar",
+   "unit": "$",
+   "value": 44197.279,
+   "type": "fiat"
+  },
+  "ngn": {
+   "name": "Nigerian Naira",
+   "unit": "₦",
+   "value": 60506076,
+   "type": "fiat"
+  },
+  "btc": {
+   "name": "Bitcoin",
+   "unit": "BTC",
+   "value": 1,
+   "type": "crypto"
+  }
+ }
+}

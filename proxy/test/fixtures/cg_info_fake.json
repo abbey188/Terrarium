@@ -1,0 +1,16 @@
+{
+ "data": {
+  "attributes": {
+   "gt_score": 22.4,
+   "is_honeypot": "no",
+   "mint_authority": "yes",
+   "freeze_authority": "yes",
+   "holders": {
+    "count": 214,
+    "distribution_percentage": {
+     "top_10": "78.1"
+    }
+   }
+  }
+ }
+}

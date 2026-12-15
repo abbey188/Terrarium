@@ -1,0 +1,89 @@
+{
+ "balances": [
+  {
+   "mint": "So11111111111111111111111111111111111111111",
+   "symbol": "SOL",
+   "name": "Solana",
+   "balance": 2.5,
+   "decimals": 9,
+   "usdValue": 137.6,
+   "pricePerToken": 55.04,
+   "logoUri": null
+  },
+  {
+   "mint": "So11111111111111111111111111111111111111112",
+   "symbol": "WSOL",
+   "name": "Wrapped SOL",
+   "balance": 0.5,
+   "decimals": 9,
+   "usdValue": 27.52,
+   "pricePerToken": 55.04,
+   "logoUri": null
+  },
+  {
+   "mint": "EPjFWdd5AufLZhwuJDxSYb8bp9GvDzaY1HYvHk9cC1Rs",
+   "symbol": "USDC",
+   "name": "USD Coin",
+   "balance": 120,
+   "decimals": 6,
+   "usdValue": 120,
+   "pricePerToken": 1,
+   "logoUri": null
+  },
+  {
+   "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "symbol": "JUP",
+   "name": "Jupiter",
+   "balance": 300,
+   "decimals": 6,
+   "usdValue": 54.3,
+   "pricePerToken": 0.181,
+   "logoUri": null
+  },
+  {
+   "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "symbol": "Bonk",
+   "name": "Bonk",
+   "balance": 20000000,
+   "decimals": 5,
+   "usdValue": 35.2,
+   "pricePerToken": 0.00000176,
+   "logoUri": null
+  },
+  {
+   "mint": "FakeWeed1111111111111111111111111111111111",
+   "symbol": "FREE",
+   "name": "FREE-CLAIM",
+   "balance": 5000,
+   "decimals": 6,
+   "usdValue": 8,
+   "pricePerToken": 0.0016,
+   "logoUri": null
+  },
+  {
+   "mint": "SpamToken111111111111111111111111111111111",
+   "symbol": "$50",
+   "name": "Claim $50",
+   "balance": 1000,
+   "decimals": 6,
+   "usdValue": null,
+   "pricePerToken": null,
+   "logoUri": null
+  },
+  {
+   "mint": "ZeroBa1ance11111111111111111111111111111111",
+   "symbol": "ZERO",
+   "name": "Zero",
+   "balance": 0,
+   "decimals": 6,
+   "usdValue": 0,
+   "pricePerToken": 1,
+   "logoUri": null
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 100,
+  "hasMore": false
+ }
+}
