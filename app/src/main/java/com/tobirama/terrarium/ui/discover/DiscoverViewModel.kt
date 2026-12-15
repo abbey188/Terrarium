@@ -5,10 +5,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobirama.terrarium.data.PlantedSeed
 import com.tobirama.terrarium.data.ProxyClient
-import com.tobirama.terrarium.data.SampleDiscover
+import com.tobirama.terrarium.data.CachedDiscover
+import com.tobirama.terrarium.data.DiscoverCache
+import com.tobirama.terrarium.data.DiscoverFallback
+import com.tobirama.terrarium.data.Seeds
 import com.tobirama.terrarium.data.Seed
 import com.tobirama.terrarium.data.SeedStore
-import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.widget.TerrariumWidgets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,33 +25,38 @@ import java.time.Instant
 data class DiscoverState(
     val seeds: List<Seed> = emptyList(),
     val planted: List<PlantedSeed> = emptyList(),
-    val source: Source = Source.SAMPLE,
     val loading: Boolean = false,
-    /** A live fetch failed and the list fell back to sample seeds. */
-    val offline: Boolean = false,
+    /** Set when the live fetch failed and the last real list from this device is shown. */
+    val cachedAt: String? = null,
+    /** The live fetch failed and no real list was ever fetched: show "Couldn't load Discover. Retry". */
+    val failed: Boolean = false,
 )
 
 /**
- * Discover: trending and new pools from the proxy (sample seeds in sample mode or when offline),
- * and the user's planted seeds, stored on device per wallet.
+ * Discover: trending and new pools, always real CoinGecko data through the proxy, with or without
+ * a wallet; never sample data. The user's planted seeds (a free watch list) are stored on device
+ * per wallet.
  */
 class DiscoverViewModel(application: Application) : AndroidViewModel(application) {
     private val proxy = ProxyClient()
     private val _state = MutableStateFlow(DiscoverState())
     val state: StateFlow<DiscoverState> = _state.asStateFlow()
-    private var key: String = SeedStore.SAMPLE_KEY
-    private var live = false
+    private var key: String? = null
     private var job: Job? = null
     private var lastLoad = 0L
 
-    /** [wallet] null = sample mode. Live mode reads the proxy; sample mode never needs the network. */
-    fun bind(wallet: String?, liveData: Boolean) {
-        val newKey = wallet ?: SeedStore.SAMPLE_KEY
-        if (newKey == key && liveData == live && _state.value.seeds.isNotEmpty()) return
+    /** [wallet] null = sample mode or nothing connected: Discover is still live; only the seed list key differs. */
+    fun bind(wallet: String?) {
+        val newKey = Seeds.key(wallet)
+        if (newKey == key) return
         key = newKey
-        live = liveData
-        _state.value = DiscoverState(loading = true)
-        load(force = true)
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val stored = withContext(Dispatchers.IO) { SeedStore.load(app, newKey) } ?: emptyList()
+            _state.update { it.copy(planted = stored) }
+            load(force = _state.value.seeds.isEmpty())
+            if (_state.value.seeds.isNotEmpty()) refreshQuotes(stored, _state.value.seeds)
+        }
     }
 
     fun load(force: Boolean = false) {
@@ -60,44 +67,50 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         job = viewModelScope.launch {
             _state.update { it.copy(loading = true) }
             val app = getApplication<Application>()
-            val sample = withContext(Dispatchers.IO) { SampleDiscover.load(app) }
-            val (seeds, source, offline) = if (!live) Triple(sample, Source.SAMPLE, false)
-            else runCatching { proxy.discover() }.fold(
-                { Triple(it, Source.LIVE, false) },
-                { Triple(sample, Source.SAMPLE, true) },
-            )
-            val stored = withContext(Dispatchers.IO) { SeedStore.load(app, key) }
-            val planted = (stored ?: if (key == SeedStore.SAMPLE_KEY) SampleDiscover.planted(sample) else emptyList())
-                .map { p -> seeds.firstOrNull { it.mint == p.mint }?.priceUsd?.let { p.copy(lastPrice = it) } ?: p }
-            _state.update { DiscoverState(seeds, planted, source, loading = false, offline = offline) }
-            persist(planted)
-            if (live && !offline) refreshUnlisted(planted, seeds)
+            val live = runCatching { proxy.discover() }
+            live.getOrNull()?.takeIf { it.isNotEmpty() }?.let { seeds ->
+                withContext(Dispatchers.IO) { runCatching { DiscoverCache.save(app, CachedDiscover(seeds, Instant.now().toString())) } }
+            }
+            val cached = if (live.isFailure) withContext(Dispatchers.IO) { DiscoverCache.load(app) } else null
+            when (val o = DiscoverFallback.choose(live, cached)) {
+                is DiscoverFallback.Outcome.Live -> _state.update { it.copy(seeds = o.seeds, loading = false, cachedAt = null, failed = false) }
+                is DiscoverFallback.Outcome.Cached -> _state.update { it.copy(seeds = o.seeds, loading = false, cachedAt = o.fetchedAt, failed = false) }
+                DiscoverFallback.Outcome.Failed -> _state.update { it.copy(loading = false, failed = it.seeds.isEmpty(), cachedAt = it.cachedAt) }
+            }
+            if (live.isSuccess) refreshQuotes(_state.value.planted, _state.value.seeds)
         }
     }
 
-    /** Planted seeds no longer in the trending/new lists get their price from the token route. */
-    private suspend fun refreshUnlisted(planted: List<PlantedSeed>, seeds: List<Seed>) {
-        val missing = planted.filter { p -> seeds.none { it.mint == p.mint } }
-        if (missing.isEmpty()) return
-        val prices = missing.mapNotNull { p -> runCatching { proxy.token(p.mint) }.getOrNull()?.let { d -> d.priceUsd?.let { p.mint to it } } }.toMap()
-        if (prices.isEmpty()) return
-        val updated = _state.value.planted.map { p -> prices[p.mint]?.let { p.copy(lastPrice = it) } ?: p }
+    /** Live price and 24h change for every planted seed: from the Discover list, else the token route. */
+    private suspend fun refreshQuotes(planted: List<PlantedSeed>, seeds: List<Seed>) {
+        if (planted.isEmpty()) return
+        val quotes = planted.associate { p ->
+            val listed = seeds.firstOrNull { it.mint == p.mint }
+            p.mint to (if (listed != null) listed.priceUsd to listed.change24h
+            else runCatching { proxy.token(p.mint) }.getOrNull()?.let { d ->
+                val day = d.charts["1D"].orEmpty()
+                val change = if (day.size >= 2 && day.first() > 0) (day.last() / day.first() - 1) * 100 else null
+                d.priceUsd to change
+            } ?: (null to null))
+        }
+        val updated = Seeds.withQuotes(_state.value.planted, quotes)
         _state.update { it.copy(planted = updated) }
         persist(updated)
     }
 
-    /** Plant, or un-plant if already planted (board behaviour). */
-    fun togglePlant(seed: Seed) {
-        val cur = _state.value.planted
-        val next = if (cur.any { it.mint == seed.mint }) cur.filterNot { it.mint == seed.mint }
-        else cur + PlantedSeed.of(seed, Instant.now())
+    /** Plant (start watching) or remove. Free: nothing is bought, nothing is signed. */
+    fun togglePlant(seed: Seed) = save(Seeds.toggle(_state.value.planted, seed, Instant.now()))
+
+    fun remove(mint: String) = save(Seeds.remove(_state.value.planted, mint))
+
+    private fun save(next: List<PlantedSeed>) {
         _state.update { it.copy(planted = next) }
         persist(next)
     }
 
     private fun persist(planted: List<PlantedSeed>) {
         val app = getApplication<Application>()
-        val k = key
+        val k = key ?: return
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { SeedStore.save(app, k, planted) }
             runCatching { TerrariumWidgets.refreshAll(app) } // the widget's New seed panel

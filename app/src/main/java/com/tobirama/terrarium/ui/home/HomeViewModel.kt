@@ -71,6 +71,8 @@ data class HomeState(
     val detailFailed: Set<String> = emptySet(),
     /** Read-only "look at any wallet" mode: nothing is signed. */
     val viewOnly: Boolean = false,
+    /** Planted seeds (watched tokens), drawn as sprouts in the garden. Set by the host from Discover. */
+    val seedSymbols: List<String> = emptyList(),
     /** A friendly line for the banner (e.g. the proxy's wallet limit), else the default text. */
     val notice: String? = null,
     /** Cold start without a cache: the labelled sample stands in while the live fetch continues. */

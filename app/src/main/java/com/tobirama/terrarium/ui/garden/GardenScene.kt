@@ -45,6 +45,8 @@ data class SceneSpec(
     val stableMint: String?,
     val weedMint: String?,
     val look: CreatureLook,
+    /** Planted seeds (watched tokens): small sprouts with the token's mark. */
+    val sprouts: List<TokenMark> = emptyList(),
 )
 
 /** Pick by weather, arguments in the design board's order: sunny, partly, drizzle, storm, rainbow. */
@@ -57,6 +59,10 @@ fun <T> Weather.pick(sunny: T, partly: T, drizzle: T, storm: T, rainbow: T): T =
 }
 
 object GardenLayout {
+    /** Sprout slots (x on the ground) between the plants, clear of the pond and the weed. */
+    val sproutXs = intArrayOf(119, 98, 139)
+    const val SPROUT_SLOTS = 3
+
     /** Plant slots: the tallest plant stands right of the creature, then far right, then left by the pond. */
     private val slots = listOf(106 to 3, 130 to 2, 49 to 2)
 
@@ -372,6 +378,17 @@ fun drawGarden(
             val sink2 = s.offset(0f, bob + if (wilting) 1f else 0f)
             sink2.drawMark(p.mark, p.x - 5f, top - 12f, 1.5f, bloomOp)
         }
+    }
+
+    // seed sprouts: a short stem, two leaves and the watched token's mark (no sprout over the weed)
+    spec.sprouts.forEachIndexed { i, m ->
+        if (i >= GardenLayout.SPROUT_SLOTS) return@forEachIndexed
+        val x = GardenLayout.sproutXs[i]
+        if (spec.weedMint != null && x >= 136) return@forEachIndexed
+        val bob = if (!still && frac(tt, 2.8f, -.7f * i) >= .5f) -1f else 0f
+        sink.rect(x, GROUND_Y - 5, 1, 5, px(0xFF3E9B4F))
+        sink.rect(x - 2, GROUND_Y - 4, 2, 1, leaf); sink.rect(x + 1, GROUND_Y - 3, 2, 1, leaf)
+        sink.drawMark(m, x - 2.5f, GROUND_Y - 11f + bob, .75f)
     }
 
     // weed (a token with GT Score under 50)

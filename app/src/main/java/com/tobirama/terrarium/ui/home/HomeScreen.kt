@@ -231,17 +231,12 @@ fun HomeScreen(
                     onOpenToken = onOpenToken,
                 )
                 if (state.emptyWallet) {
-                    // Empty wallet: the card rises into the soil so both buttons sit above the
-                    // fold and clear of the floating nav; no $0.00 headline.
+                    // Empty wallet: a shorter scene, then plain text and the two real buttons, all
+                    // above the fold and clear of the floating nav; no $0.00 headline.
                     EmptyWalletCard(
                         state.creatureName,
                         onExample = onSeeExample.takeIf { viewing != com.tobirama.terrarium.data.ExampleWallet.ADDRESS },
                         onSample = onTrySample,
-                        modifier = Modifier.layout { m, c ->
-                            val pull = EMPTY_CARD_PULL.roundToPx()
-                            val p = m.measure(c)
-                            layout(p.width, (p.height - pull).coerceAtLeast(0)) { p.place(0, -pull) }
-                        },
                     )
                     Vitals(state)
                     AddWidgetCard()
@@ -307,9 +302,6 @@ fun HomeScreen(
 }
 
 /** Header scrim: fully on after [FULL_DP] of scroll. Pure, so it is unit tested. */
-/** How far the empty-wallet card rises into the soil, so its buttons stay above the fold. */
-private val EMPTY_CARD_PULL = 150.dp
-
 internal object HeaderScrim {
     const val FULL_DP = 24f
     fun alpha(scrollPx: Float, density: Float): Float = (scrollPx / (FULL_DP * density)).coerceIn(0f, 1f)
@@ -400,12 +392,14 @@ private fun Dome(
         weather = state.weather, night = state.night, plants = plants,
         stableMark = stable?.let { TokenMarks.forSymbol(it.symbol) }, stableMint = stable?.mint,
         weedMint = weed?.mint, look = look,
+        sprouts = state.seedSymbols.take(GardenLayout.SPROUT_SLOTS).map { TokenMarks.forSymbol(it) },
     )
     val name = state.creatureName
     val c = state.creature
     val label = buildString {
         append("Terrarium, ${state.weather.demoLabel.lowercase()}, ${if (state.night) "night" else "daytime"}. ")
         append(plants.joinToString { it.symbol }.ifEmpty { "No plants yet" })
+        if (state.seedSymbols.isNotEmpty()) append(". Seeds sprouting: ${state.seedSymbols.joinToString()}")
         if (plants.isNotEmpty()) append(" bloom with their logos. ")
         if (stable != null) append("${stable.symbol} floats on the pond. ")
         if (weed != null) append("A grey weed marks ${weed.symbol}. ")
@@ -422,6 +416,7 @@ private fun Dome(
             topInset = topInset,
             pageBg = Terrarium.colors.bg,
             showPill = !state.emptyWallet,
+            rows = if (state.emptyWallet) com.tobirama.terrarium.ui.garden.EMPTY_ROWS else com.tobirama.terrarium.ui.garden.SCENE_H,
             spec = spec,
             changeText = pct(snap.change24hPct),
             sceneLabel = label,

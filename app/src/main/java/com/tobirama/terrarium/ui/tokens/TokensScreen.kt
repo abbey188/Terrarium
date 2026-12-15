@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.tokens
 
+import androidx.compose.ui.semantics.heading
+
 import com.tobirama.terrarium.ui.components.navBottomPadding
 
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
@@ -154,6 +156,9 @@ fun TokensScreen(
     issue: DataIssue = DataIssue.NONE,
     onRetry: () -> Unit = {},
     onSearch: () -> Unit = {},
+    /** The wallet's watch list (planted seeds): free, nothing bought. */
+    seeds: List<com.tobirama.terrarium.data.PlantedSeed> = emptyList(),
+    onRemoveSeed: (String) -> Unit = {},
 ) {
     val t = Terrarium.colors
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -220,6 +225,7 @@ fun TokensScreen(
                     }
                 }
                 if (!any) EmptyLine(if (snap.isEmpty) "No tokens in this wallet yet." else "Nothing here today.")
+                if (seeds.isNotEmpty()) SeedsSection(seeds, onRemoveSeed)
                 CoinGeckoAttribution()
             }
         }
@@ -336,5 +342,49 @@ fun TokensLoading(night: Boolean, onToggleNight: () -> Unit) {
         SkeletonBlock(240.dp, 32.dp, Modifier.padding(top = 4.dp), radius = 16.dp)
         SkeletonBlock(null, 48.dp, Modifier.padding(vertical = 12.dp), radius = 16.dp)
         SkeletonRows(5)
+    }
+}
+
+/** Planted seeds: tokens the user watches for free (nothing bought), with live price and 24h change. */
+@Composable
+private fun SeedsSection(seeds: List<com.tobirama.terrarium.data.PlantedSeed>, onRemove: (String) -> Unit) {
+    val t = Terrarium.colors
+    Text(
+        "Seeds", Modifier.padding(top = 20.dp).semantics { heading() },
+        fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = t.text,
+    )
+    Text("Tokens you watch. Free: nothing is bought.", Modifier.padding(top = 2.dp, bottom = 8.dp), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+    seeds.forEach { p ->
+        val change = p.change24h
+        val changeText = change?.let { "${pct(it)} today" } ?: "24h change unknown"
+        Row(
+            Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.card)
+                .border(1.dp, t.border, RoundedCornerShape(16.dp)).padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.weight(1f).semantics(mergeDescendants = true) {
+                    contentDescription = "Seed ${p.symbol}, ${priceText(p.lastPrice)}, $changeText"
+                },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MarkTile(TokenMarks.forSymbol(p.symbol), tile = 36.dp, markSize = 24.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(p.symbol, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = t.text, maxLines = 1)
+                    Text(priceText(p.lastPrice), fontFamily = Inter, fontSize = 12.sp, color = t.text2)
+                }
+                Text(
+                    change?.let { pct(it) } ?: "–", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                    color = change?.let { changeColorOf(it, t.gain, t.loss, t.muted) } ?: t.muted,
+                )
+            }
+            Text(
+                "Remove",
+                Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClickLabel = "Stop watching ${p.symbol}") { onRemove(p.mint) }
+                    .padding(horizontal = 10.dp, vertical = 12.dp),
+                fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.accent,
+            )
+        }
     }
 }

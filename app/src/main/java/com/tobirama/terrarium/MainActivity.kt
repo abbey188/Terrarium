@@ -128,7 +128,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(openMint, state.snapshot?.source) { openMint?.takeIf { it != "small" }?.let(home::loadDetail) }
 
             // Discover follows the wallet: live seeds when one is connected, sample seeds otherwise.
-            LaunchedEffect(state.wallet) { discover.bind(state.wallet, liveData = state.wallet != null) }
+            LaunchedEffect(state.wallet) { discover.bind(state.wallet) }
             // Streak days are per wallet on device; Home's chip and the widget show the same number.
             LaunchedEffect(state.wallet) { streak.bind(state.wallet) }
             LaunchedEffect(streakState.summary.current) { home.setStreakDays(streakState.summary.current) }
@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
                             onToggleNight = home::toggleNight, onBack = { movedOpen = false },
                             onNeedDetails = { mints -> mints.forEach(home::loadDetail) },
                         ) else HomeScreen(
-                            state = state.copy(seeds = discoverState.planted.size),
+                            state = state.copy(seeds = discoverState.planted.size, seedSymbols = discoverState.planted.map { it.symbol }),
                             onToggleNight = home::toggleNight,
                             onOpenDemo = { demoOpen = true },
                             onOpenToken = { openMint = it; tab = Tab.TOKENS },
@@ -215,6 +215,7 @@ class MainActivity : ComponentActivity() {
                                 onToggleNight = home::toggleNight, onOpen = { openMint = it },
                                 issue = state.issue, onRetry = { home.refresh(force = true) },
                                 onSearch = { lookOpen = true },
+                                seeds = discoverState.planted, onRemoveSeed = discover::remove,
                             )
                         }
                         Tab.SETTINGS -> if (widgetsOpen) WidgetsScreen(

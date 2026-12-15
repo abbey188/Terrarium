@@ -150,9 +150,12 @@ fun DiscoverScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Discover", Modifier.weight(1f), fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, color = t.text)
-                // Sample seeds always carry the label; offline and Retry live in the banner below.
-                if (DataLabels.showsSample(state.source)) SampleLabel()
             }
+            Text(
+                "Plant a seed to watch a token. It's free, and nothing is bought.",
+                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+                fontFamily = Inter, fontSize = 13.sp, color = t.muted,
+            )
 
             // Discover | Seeds (count)
             Row(
@@ -185,10 +188,19 @@ fun DiscoverScreen(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBottomPadding()),
             ) {
-                StatusBanner(
-                    if (state.offline) DataIssue.FALLBACK_SAMPLE else DataIssue.NONE, null, onRefresh,
-                    Modifier.padding(bottom = 8.dp), message = "Couldn't reach Discover. Showing sample seeds.",
-                )
+                // Always real data: the last list fetched on this device when offline, else an error with Retry.
+                state.cachedAt?.let { at ->
+                    val time = runCatching {
+                        java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(Instant.parse(at).atZone(java.time.ZoneId.systemDefault()))
+                    }.getOrDefault("earlier")
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Couldn't refresh. Showing Discover from $time.", Modifier.weight(1f), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+                        Text(
+                            "Retry", Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onRefresh).padding(8.dp),
+                            fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.accent,
+                        )
+                    }
+                }
                 if (tab == 0) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Filter.entries.forEachIndexed { i, f ->
@@ -210,7 +222,15 @@ fun DiscoverScreen(
                         Filter.NEW -> state.seeds.filter { it.isNew }.sortedByDescending { it.poolCreatedAt ?: "" }
                         Filter.HEALTHY -> state.seeds.filter { (it.gtScore ?: 0) >= RiskSignals.HEALTHY_GT && !it.isHoneypot }.sortedByDescending { it.gtScore ?: 0 }
                     }
-                    if (state.loading && state.seeds.isEmpty()) Column(Modifier.padding(top = 4.dp)) { SkeletonRows(3, rowHeight = 132.dp) }
+                    if (state.failed && state.seeds.isEmpty() && !state.loading) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Couldn't load Discover.", fontFamily = Inter, fontSize = 14.sp, color = t.muted)
+                            Text(
+                                "Retry", Modifier.padding(top = 4.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onRefresh).padding(10.dp),
+                                fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = t.accent,
+                            )
+                        }
+                    } else if (state.loading && state.seeds.isEmpty()) Column(Modifier.padding(top = 4.dp)) { SkeletonRows(3, rowHeight = 132.dp) }
                     else if (list.isEmpty()) Empty("Nothing to plant here right now.")
                     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         list.forEach { s -> SeedCard(s, planted = state.planted.any { it.mint == s.mint }) { onPlant(s) } }

@@ -12,7 +12,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.tobirama.terrarium.R
 import com.tobirama.terrarium.data.PlantedSeed
 import com.tobirama.terrarium.data.SeedStore
-import com.tobirama.terrarium.data.SampleDiscover
 import com.tobirama.terrarium.data.Source
 import com.tobirama.terrarium.data.WidgetFeed
 import com.tobirama.terrarium.domain.CreatureRules
@@ -104,12 +103,10 @@ class WidgetModel(
     }
 }
 
-/** Newest planted seed for this feed's wallet (sample mode uses the spec's sample seeds). */
+/** Newest planted seed for this feed's wallet (the same per-wallet watch list as the app). */
 fun newestSeed(context: Context, feed: WidgetFeed): PlantedSeed? {
     val key = feed.wallet ?: SeedStore.SAMPLE_KEY
-    val stored = SeedStore.load(context, key)
-        ?: if (key == SeedStore.SAMPLE_KEY) runCatching { SampleDiscover.planted(SampleDiscover.load(context)) }.getOrNull() else null
-    return stored?.maxByOrNull { it.plantedAt }
+    return SeedStore.load(context, key)?.maxByOrNull { it.plantedAt }
 }
 
 /** Draws widget bitmaps: the pixel scene through BitmapSink, text with the app's own fonts. */
