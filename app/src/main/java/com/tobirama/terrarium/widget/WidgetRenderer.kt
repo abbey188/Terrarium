@@ -264,8 +264,14 @@ class WidgetRenderer(private val context: Context) {
             c.drawRoundRect(RectF(dx, dy, dx + dot, dy + dot), dot / 2, dot / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.text; alpha = a })
             dx += dot + dgap
         }
+        c.attribution(wPx - dp(16f), hPx - dp(13f), t.muted)
         c.frame(wPx, hPx, 26f, t.frame)
         return bmp
+    }
+
+    /** Single tiny source line at the bottom of each widget: plain text, no logo. */
+    private fun Canvas.attribution(right: Float, top: Float, color: Int) {
+        text("CoinGecko", right, top, 11f, paint(inter, 9f, color).apply { alpha = 210 }, alignRight = true)
     }
 
     /** 2x2 scene with the short value, 24h change and weather caption. */
@@ -283,6 +289,8 @@ class WidgetRenderer(private val context: Context) {
         c.text(m.pctText, box.left + dp(8f), box.top + dp(31f), 16f, pp)
         c.pill(dp(10f), hPx - dp(34f), 20f, 10f, m.caption, paint(interSemi, 12f, t.text), t.pillBg)
         if (m.sample) c.pill(wPx - dp(10f), hPx - dp(34f), 20f, 8f, com.tobirama.terrarium.data.DataLabels.SAMPLE, paint(interSemi, 11f, t.text2), t.pillBg, right = true)
+        // On the soil: a light tint so the line stays readable.
+        c.attribution(wPx - dp(16f), hPx - dp(13f), 0xFFF3E6D6.toInt())
         c.frame(wPx, hPx, 26f, t.frame)
         return bmp
     }

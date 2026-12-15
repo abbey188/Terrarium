@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.discover
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import com.tobirama.terrarium.data.DataLabels
 import com.tobirama.terrarium.ui.components.SampleLabel
 
@@ -179,7 +181,7 @@ fun DiscoverScreen(
 
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 100.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 120.dp),
             ) {
                 StatusBanner(
                     if (state.offline) DataIssue.FALLBACK_SAMPLE else DataIssue.NONE, null, onRefresh,
@@ -219,11 +221,7 @@ fun DiscoverScreen(
                         ranked.drop(1).forEach { p -> PlantedRow(p, state.seeds.firstOrNull { it.mint == p.mint }) }
                     }
                 }
-                Text(
-                    "Data provided by CoinGecko",
-                    Modifier.padding(top = 16.dp).clickable { uri.openUri("https://www.coingecko.com") },
-                    fontFamily = Inter, fontSize = 12.sp, color = t.muted,
-                )
+                CoinGeckoAttribution()
             }
         }
     }

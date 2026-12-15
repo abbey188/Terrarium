@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -156,7 +158,7 @@ fun MovedScreen(
                 if (selected != null) {
                     ChunkyButton("What if?", { whatIf = true }, Modifier.padding(top = 12.dp).fillMaxWidth(), height = 48.dp)
                 }
-                Text("Data provided by CoinGecko", Modifier.padding(top = 14.dp), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+                CoinGeckoAttribution()
             }
         }
     }

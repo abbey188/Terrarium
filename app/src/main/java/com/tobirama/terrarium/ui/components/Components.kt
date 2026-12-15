@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.components
 
+import androidx.compose.ui.text.withStyle
+
 import androidx.compose.ui.semantics.clearAndSetSemantics
 
 import androidx.compose.foundation.Canvas
@@ -131,6 +133,28 @@ fun InfoChip(text: String, modifier: Modifier = Modifier) {
         Text(text, color = t.text2, fontFamily = Inter, fontSize = 13.sp)
     }
 }
+
+/**
+ * Attribution, placed once at the bottom of each screen's scroll content (not on cards, not
+ * sticky): small, low-contrast but readable, links to coingecko.com. Plain text, no logo, and
+ * worded as a data source only.
+ */
+@Composable
+fun CoinGeckoAttribution(modifier: Modifier = Modifier) {
+    val t = Terrarium.colors
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append("Data provided by ")
+            withStyle(androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)) { append("CoinGecko") }
+        },
+        modifier.padding(top = 16.dp, bottom = 4.dp)
+            .clickable(onClickLabel = "Open coingecko.com", role = Role.Button) { uri.openUri(COINGECKO_URL) },
+        color = t.muted, fontFamily = Inter, fontSize = 11.sp, lineHeight = 14.sp,
+    )
+}
+
+const val COINGECKO_URL = "https://www.coingecko.com"
 
 /**
  * "Sample data": a small, non-tappable label shown wherever the numbers come from the bundled

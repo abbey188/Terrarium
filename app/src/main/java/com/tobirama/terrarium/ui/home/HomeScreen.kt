@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import com.tobirama.terrarium.data.DataLabels
 import com.tobirama.terrarium.ui.components.SampleLabel
 
@@ -201,7 +203,7 @@ fun HomeScreen(
                     AddWidgetCard()
                     snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
                 }
-                CoinGeckoLine()
+                CoinGeckoAttribution(Modifier.padding(horizontal = 20.dp))
             }
             Spacer(Modifier.height(104.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -544,19 +546,3 @@ private fun WeedCard(token: TokenHolding, onCheck: () -> Unit) {
     }
 }
 
-@Composable
-private fun CoinGeckoLine() {
-    val t = Terrarium.colors
-    val context = LocalContext.current
-    Text(
-        buildAnnotatedString {
-            append("Data provided by ")
-            withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append("CoinGecko") }
-        },
-        color = t.muted, fontFamily = Inter, fontSize = 12.sp,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)
-            .clickable(onClickLabel = "Open coingecko.com", role = Role.Button) {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.coingecko.com")))
-            },
-    )
-}

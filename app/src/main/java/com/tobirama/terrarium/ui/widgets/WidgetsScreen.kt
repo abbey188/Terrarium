@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.widgets
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -135,7 +137,7 @@ fun WidgetsScreen(
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
                 Caption("2x2 · tap for a new pose", Modifier.weight(1f))
             }
-            Caption("Data provided by CoinGecko", Modifier.padding(start = 24.dp, top = 8.dp))
+            CoinGeckoAttribution(Modifier.padding(start = 24.dp))
         }
     }
 }

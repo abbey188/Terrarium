@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.settings
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -169,13 +171,7 @@ fun SettingsScreen(
                 )
             }
 
-            Row(Modifier.padding(top = 4.dp)) {
-                Text("Data provided by ", fontFamily = Inter, fontSize = 12.sp, color = t.muted)
-                Text(
-                    "CoinGecko", Modifier.clickable(onClickLabel = "Open coingecko.com", role = Role.Button) { uri.openUri("https://www.coingecko.com") },
-                    fontFamily = Inter, fontSize = 12.sp, color = t.muted, textDecoration = TextDecoration.Underline,
-                )
-            }
+            CoinGeckoAttribution()
         }
     }
 }

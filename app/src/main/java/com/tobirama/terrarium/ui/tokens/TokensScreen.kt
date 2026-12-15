@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.tokens
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import com.tobirama.terrarium.data.DataLabels
 import com.tobirama.terrarium.ui.components.SampleLabel
 
@@ -174,7 +176,7 @@ fun TokensScreen(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 100.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 120.dp),
             ) {
                 StatusBanner(issue, lastUpdatedText(snap.updatedAt), onRetry, Modifier.padding(bottom = 12.dp), what = "tokens")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -216,11 +218,7 @@ fun TokensScreen(
                     }
                 }
                 if (!any) EmptyLine(if (snap.isEmpty) "No tokens in this wallet yet." else "Nothing here today.")
-                Text(
-                    "Data provided by CoinGecko",
-                    Modifier.padding(top = 6.dp).clickable { uri.openUri("https://www.coingecko.com") },
-                    fontFamily = Inter, fontSize = 12.sp, color = t.muted,
-                )
+                CoinGeckoAttribution()
             }
         }
     }

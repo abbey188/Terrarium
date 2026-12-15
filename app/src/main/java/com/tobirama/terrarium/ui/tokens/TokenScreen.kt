@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.tokens
 
+import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -161,7 +163,7 @@ fun TokenScreen(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 100.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 120.dp),
             ) {
                 val tabs = tabTokens(snap)
                 val sel = tabs.indexOfFirst { it.mint == mint }
@@ -261,11 +263,7 @@ fun TokenScreen(
                 GtRingCard(h.gtScore, verdict, vs)
                 PlantCard(h)
 
-                Text(
-                    "Data provided by CoinGecko",
-                    Modifier.padding(top = 14.dp).clickable { uri.openUri("https://www.coingecko.com") },
-                    fontFamily = Inter, fontSize = 12.sp, color = t.muted,
-                )
+                CoinGeckoAttribution()
             }
         }
     }
@@ -310,7 +308,6 @@ private fun SignalsCard(d: TokenDetail?, h: TokenHolding, verdict: Verdict, vs: 
             }
         }
         Text("A risk signal, not financial advice.", Modifier.padding(top = 8.dp), fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, color = t.muted)
-        Text("Data provided by CoinGecko", fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, color = t.muted)
     }
 }
 
