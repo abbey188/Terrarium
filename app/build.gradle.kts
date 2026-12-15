@@ -21,6 +21,16 @@ val releaseProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl")
     ?: "").trimEnd('/')
 val debugProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl.debug") ?: "http://10.0.2.2:3000").trimEnd('/')
 
+/**
+ * Release signing from keystore.properties at the repo root (gitignored, never committed):
+ * storeFile, storePassword, keyAlias, keyPassword. Without it, release builds fall back to the
+ * debug key with a warning, so the build still works on any machine; such an APK is not for
+ * the dApp Store.
+ */
+val keystoreProps: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f ->
+    Properties().apply { f.inputStream().use { load(it) } }
+}
+
 android {
     namespace = "com.tobirama.terrarium"
     compileSdk = 37
@@ -35,12 +45,32 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystoreProps != null) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "PROXY_BASE_URL", "\"$debugProxyUrl\"")
         }
         release {
             buildConfigField("String", "PROXY_BASE_URL", "\"$releaseProxyUrl\"")
+            signingConfig = if (keystoreProps != null) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn(
+                    "WARNING: keystore.properties not found at the repo root. The release APK is signed " +
+                        "with the DEBUG key. Do not upload it to the dApp Store.",
+                )
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
