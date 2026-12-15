@@ -12,6 +12,8 @@ import java.io.File
 @Serializable
 data class WidgetFeed(
     val snapshot: PortfolioSnapshot,
+    /** Connected wallet the background refresh fetches for; null = sample mode (no fetch). */
+    val wallet: String? = null,
     /** Demo overrides by enum name; null follows the snapshot. */
     val mood: String? = null,
     val health: String? = null,

@@ -34,6 +34,7 @@ import com.tobirama.terrarium.ui.theme.Pixelify
 import com.tobirama.terrarium.ui.tokens.TokenScreen
 import com.tobirama.terrarium.ui.tokens.TokensScreen
 import com.tobirama.terrarium.ui.widgets.WidgetsScreen
+import com.tobirama.terrarium.widget.RefreshWorker
 import com.tobirama.terrarium.ui.theme.Terrarium
 import com.tobirama.terrarium.ui.theme.TerrariumTheme
 import com.tobirama.terrarium.wallet.WalletSection
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        RefreshWorker.schedule(applicationContext)
 
         setContent {
             val home: HomeViewModel = viewModel()

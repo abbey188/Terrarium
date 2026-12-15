@@ -69,10 +69,18 @@ class SquareWidget : TerrariumWidget(hero = false)
 
 class HeroWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = HeroWidget()
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        RefreshWorker.schedule(context)
+    }
 }
 
 class SquareWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SquareWidget()
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        RefreshWorker.schedule(context)
+    }
 }
 
 /** Tap: next strip panel / creature pose. */

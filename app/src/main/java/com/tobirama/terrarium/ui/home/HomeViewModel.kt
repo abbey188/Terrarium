@@ -67,6 +67,7 @@ fun HomeState.toWidgetFeed(): WidgetFeed? {
     val snap = snapshot ?: return null
     return WidgetFeed(
         snapshot = snap,
+        wallet = wallet,
         mood = overrides.mood?.name, health = overrides.health?.name, energy = overrides.energy?.name,
         night = night.takeIf { it != isNightNow() },
         creatureName = creatureName, streakDays = streakDays,
