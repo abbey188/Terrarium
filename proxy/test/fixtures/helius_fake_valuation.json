@@ -1,0 +1,29 @@
+{
+ "balances": [
+  {
+   "mint": "So11111111111111111111111111111111111111111",
+   "symbol": "SOL",
+   "name": "Solana",
+   "balance": 10,
+   "decimals": 9,
+   "usdValue": 550,
+   "pricePerToken": 55,
+   "logoUri": null
+  },
+  {
+   "mint": "ScamPump1111111111111111111111111111111111",
+   "symbol": "OMNI",
+   "name": "Omni",
+   "balance": 1000000000,
+   "decimals": 6,
+   "usdValue": 216000000,
+   "pricePerToken": 0.216,
+   "logoUri": null
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 100,
+  "hasMore": false
+ }
+}

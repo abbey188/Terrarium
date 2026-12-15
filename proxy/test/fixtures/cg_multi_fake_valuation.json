@@ -1,0 +1,28 @@
+{
+ "data": [
+  {
+   "id": "solana_So11111111111111111111111111111111111111112",
+   "type": "token",
+   "attributes": {
+    "address": "So11111111111111111111111111111111111111112",
+    "name": "Wrapped SOL",
+    "symbol": "SOL",
+    "coingecko_coin_id": "wrapped-solana",
+    "price_usd": "55",
+    "total_reserve_in_usd": "1608742115"
+   }
+  },
+  {
+   "id": "solana_ScamPump1111111111111111111111111111111111",
+   "type": "token",
+   "attributes": {
+    "address": "ScamPump1111111111111111111111111111111111",
+    "name": "Omni",
+    "symbol": "OMNI",
+    "coingecko_coin_id": null,
+    "price_usd": "0.216",
+    "total_reserve_in_usd": "4210.55"
+   }
+  }
+ ]
+}

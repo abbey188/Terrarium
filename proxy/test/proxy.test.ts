@@ -259,3 +259,25 @@ describe('contract', () => {
     fs.writeFileSync(path.join(out, 'proxy_token.json'), JSON.stringify(await fetchTokenDetail(c, 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', NOW), null, 1));
   });
 });
+
+describe('fake valuations', () => {
+  it('drops a holding worth more than its token\'s total pool liquidity', () => {
+    const s = buildSnapshot({
+      wallet: WALLET,
+      helius: fx('helius_fake_valuation'),
+      prices: null,
+      multi: fx('cg_multi_fake_valuation'),
+      infos: {}, series: {}, fx: null, now: NOW,
+    });
+    expect(s.tokens.map((t) => t.symbol)).toEqual(['SOL']);
+    expect(s.totalUsd).toBeCloseTo(550, 0); // not $216M
+    expect(s.tokens[0].share).toBeCloseTo(1, 6);
+  });
+
+  it('keeps holdings when liquidity is unknown or large enough', () => {
+    const multi = fx('cg_multi_fake_valuation');
+    multi.data[1].attributes.total_reserve_in_usd = null; // unknown: keep
+    const s = buildSnapshot({ wallet: WALLET, helius: fx('helius_fake_valuation'), prices: null, multi, infos: {}, series: {}, fx: null, now: NOW });
+    expect(s.tokens.map((t) => t.symbol).sort()).toEqual(['OMNI', 'SOL']);
+  });
+});

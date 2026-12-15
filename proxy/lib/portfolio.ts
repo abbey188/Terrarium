@@ -120,8 +120,13 @@ export function buildSnapshot(i: PortfolioInputs): PortfolioSnapshot {
       symbol: (m?.symbol || h.symbol || h.mint.slice(0, 4)).toUpperCase(),
       name: h.mint === WSOL ? 'Solana' : m?.name || h.name || h.symbol || 'Unknown',
       logo: m?.image_url || h.logo || null,
+      liquidity: num(m?.total_reserve_in_usd),
     };
-  }).filter((r) => r.value >= DUST_USD);
+  })
+    .filter((r) => r.value >= DUST_USD)
+    // A holding worth more than all of its token's pool liquidity cannot be real (manipulated or
+    // scam pricing, e.g. a wallet "worth" $216M in a token with a few thousand dollars of pools).
+    .filter((r) => r.liquidity === null || r.value <= r.liquidity);
 
   const total = rows.reduce((a, r) => a + r.value, 0);
   // Value 24h ago with the same holdings: deposits never count as gains.
