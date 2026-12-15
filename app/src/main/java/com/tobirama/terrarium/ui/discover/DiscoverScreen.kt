@@ -282,7 +282,7 @@ private fun SeedCard(s: Seed, planted: Boolean, onPlant: () -> Unit) {
             Modifier.semantics(mergeDescendants = true) { contentDescription = desc },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MarkTile(TokenMarks.forSymbol(s.symbol), tile = 40.dp, markSize = 32.dp)
+            MarkTile(TokenMarks.forSymbol(s.symbol, mint = s.mint), tile = 40.dp, markSize = 32.dp)
             Column(Modifier.weight(1f)) {
                 Text(s.symbol, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp, color = t.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -387,7 +387,7 @@ private fun SeedReport(p: PlantedSeed, s: Seed?) {
             ) { Text("${verdict.label} · GT ${gt ?: "?"}", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = gtColor(gt)) }
         }
         Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MarkTile(TokenMarks.forSymbol(p.symbol), tile = 40.dp, markSize = 32.dp)
+            MarkTile(TokenMarks.forSymbol(p.symbol, mint = p.mint), tile = 40.dp, markSize = 32.dp)
             Column(Modifier.weight(1f)) {
                 Text(p.symbol, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp, color = t.text)
                 Text(plantedAgo(p.plantedAt), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
@@ -409,7 +409,7 @@ private fun PlantedRow(p: PlantedSeed, s: Seed?) {
             .padding(14.dp).semantics(mergeDescendants = true) { contentDescription = "${p.symbol}, ${plantedAgo(p.plantedAt)}, ${pctText(p.gainPct)}" },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        MarkTile(TokenMarks.forSymbol(p.symbol), tile = 40.dp, markSize = 32.dp)
+        MarkTile(TokenMarks.forSymbol(p.symbol, mint = p.mint), tile = 40.dp, markSize = 32.dp)
         Column(Modifier.weight(1f)) {
             Text(p.symbol, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp, color = t.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(plantedAgo(p.plantedAt), fontFamily = Inter, fontSize = 12.sp, color = t.muted)

@@ -230,6 +230,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      * card hides rather than showing anything made up.
      */
     private fun loadPerformance(snap: com.tobirama.terrarium.data.PortfolioSnapshot) {
+        // Token logo art for real data (sample tokens keep their marks); off the main thread, cached by mint.
+        if (snap.source != Source.SAMPLE) {
+            viewModelScope.launch { runCatching { com.tobirama.terrarium.data.LogoArt.prefetch(getApplication(), snap.tokens.map { it.mint to it.logoUri }) } }
+        }
         historyJob?.cancel()
         when (snap.source) {
             Source.SAMPLE -> {

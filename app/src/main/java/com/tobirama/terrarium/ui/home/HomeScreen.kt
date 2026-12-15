@@ -149,7 +149,7 @@ const val SMALL_KEY = "small"
 
 fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
     val sorted = s.tokens.filter { it.valueUsd > 0 }.sortedByDescending { it.valueUsd }
-    val head = sorted.take(top).map { Slice(it.mint, it.symbol, it.name, it.share, it.change24h, TokenMarks.forSymbol(it.symbol, it.risky)) }
+    val head = sorted.take(top).map { Slice(it.mint, it.symbol, it.name, it.share, it.change24h, TokenMarks.forSymbol(it.symbol, it.risky, it.mint)) }
     val rest = sorted.drop(top)
     if (rest.isEmpty()) return head
     val share = rest.sumOf { it.share }
@@ -402,7 +402,7 @@ private fun Dome(
     val weed = snap.tokens.filter { it.risky }.maxByOrNull { it.valueUsd }
     val spec = SceneSpec(
         weather = state.weather, night = state.night, plants = plants,
-        stableMark = stable?.let { TokenMarks.forSymbol(it.symbol) }, stableMint = stable?.mint,
+        stableMark = stable?.let { TokenMarks.forSymbol(it.symbol, mint = it.mint) }, stableMint = stable?.mint,
         weedMint = weed?.mint, look = look,
         sprouts = state.seedSymbols.take(GardenLayout.SPROUT_SLOTS).map { TokenMarks.forSymbol(it) },
     )
@@ -456,7 +456,7 @@ private fun Dome(
     }
 }
 
-private fun TokenHolding.toSlice() = Slice(mint, symbol, name, share, change24h, TokenMarks.forSymbol(symbol, risky))
+private fun TokenHolding.toSlice() = Slice(mint, symbol, name, share, change24h, TokenMarks.forSymbol(symbol, risky, mint))
 
 @Composable
 private fun BoxScope.SpeechBubble(text: String, name: String) {

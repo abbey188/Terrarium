@@ -167,7 +167,7 @@ fun MovedScreen(
     if (whatIf && selected != null) WhatIfSheet(snap, selected) { whatIf = false }
 }
 
-private fun markFor(r: MoveRow): TokenMark = if (r.key == Movers.SMALL_KEY) TokenMarks.SMALL else TokenMarks.forSymbol(r.symbol, r.risky)
+private fun markFor(r: MoveRow): TokenMark = if (r.key == Movers.SMALL_KEY) TokenMarks.SMALL else TokenMarks.forSymbol(r.symbol, r.risky, r.key)
 
 @Composable
 private fun MoveRowItem(r: MoveRow, picked: Boolean, maxPts: Double, onPick: () -> Unit) {

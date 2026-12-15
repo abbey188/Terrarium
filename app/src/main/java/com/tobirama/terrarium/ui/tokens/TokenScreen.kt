@@ -430,11 +430,11 @@ private fun PlantCard(h: TokenHolding) {
                 val stem = when (state) { 0 -> px(0xFF2F7D4A); 1 -> px(0xFF7C8F5A); else -> px(0xFF8C7AA6) }
                 val leaf = if (state == 0) px(0xFF5FCB71) else px(0xFF8C9A6A)
                 when (state) {
-                    0 -> { rect(9, 9, 2, 10, stem); rect(5, 14, 4, 2, leaf); rect(11, 12, 4, 2, leaf); drawMark(TokenMarks.forSymbol(h.symbol), 6f, 1f) }
+                    0 -> { rect(9, 9, 2, 10, stem); rect(5, 14, 4, 2, leaf); rect(11, 12, 4, 2, leaf); drawMark(TokenMarks.forSymbol(h.symbol, mint = h.mint), 6f, 1f) }
                     1 -> {
                         rect(9, 14, 2, 5, stem); rect(9, 12, 2, 2, stem); rect(11, 11, 2, 2, stem)
                         rect(5, 17, 4, 2, leaf); rect(11, 16, 3, 2, leaf)
-                        drawMark(TokenMarks.forSymbol(h.symbol), 12f, 11f, alpha = .75f)
+                        drawMark(TokenMarks.forSymbol(h.symbol, mint = h.mint), 12f, 11f, alpha = .75f)
                     }
                     else -> {
                         rect(4, 14, 2, 5, stem); rect(8, 11, 2, 8, stem); rect(12, 13, 2, 6, stem); rect(15, 16, 2, 3, stem)

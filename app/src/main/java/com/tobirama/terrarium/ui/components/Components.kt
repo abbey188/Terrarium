@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 
@@ -105,7 +107,10 @@ fun MarkTile(mark: TokenMark, modifier: Modifier = Modifier, tile: Dp = 40.dp, m
         modifier.size(tile).background(Color(mark.tint).copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        PixelArt(markSize) { drawMark(mark, 0f, 0f) }
+        // Own offscreen layer: a 16x16 logo is many rects, so scrolling reuses the rasterised tile.
+        Box(Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+            PixelArt(markSize) { drawMark(mark, 0f, 0f) }
+        }
     }
 }
 

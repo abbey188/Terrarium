@@ -45,10 +45,10 @@ data class WidgetSceneSpec(
             s.tokens.filter { !it.stable && !it.risky && it.valueUsd > 0 }
                 .sortedByDescending { it.share }
                 .take(3)
-                .map { WidgetPlant(TokenMarks.forSymbol(it.symbol), it.share, it.change24h < 0) }
+                .map { WidgetPlant(TokenMarks.forSymbol(it.symbol, mint = it.mint), it.share, it.change24h < 0) }
 
         fun stableOf(s: PortfolioSnapshot): TokenMark? =
-            s.tokens.filter { it.stable }.maxByOrNull { it.share }?.let { TokenMarks.forSymbol(it.symbol) }
+            s.tokens.filter { it.stable }.maxByOrNull { it.share }?.let { TokenMarks.forSymbol(it.symbol, mint = it.mint) }
     }
 }
 

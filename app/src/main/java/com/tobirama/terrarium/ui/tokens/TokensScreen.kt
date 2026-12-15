@@ -272,7 +272,7 @@ private fun TokenRow(h: TokenHolding, spark: List<Double>?, indent: Dp = 0.dp, o
     val label = "${h.symbol}, ${priceText(h.price)}, ${pct(h.change24h)} today, ${sharePct(h.share)} of wallet" +
         if (h.risky) ", risky, GT Score ${h.gtScore ?: "unknown"}" else ""
     RowCard(h.risky, onClick, label, Modifier.padding(start = indent)) {
-        MarkTile(TokenMarks.forSymbol(h.symbol, h.risky), tile = 44.dp, markSize = 32.dp)
+        MarkTile(TokenMarks.forSymbol(h.symbol, h.risky, h.mint), tile = 44.dp, markSize = 32.dp)
         Column(Modifier.weight(1f)) {
             Text(h.symbol, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = t.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (h.risky) {
@@ -369,7 +369,7 @@ private fun SeedsSection(seeds: List<com.tobirama.terrarium.data.PlantedSeed>, o
                 },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MarkTile(TokenMarks.forSymbol(p.symbol), tile = 36.dp, markSize = 24.dp)
+                MarkTile(TokenMarks.forSymbol(p.symbol, mint = p.mint), tile = 36.dp, markSize = 24.dp)
                 Column(Modifier.weight(1f)) {
                     Text(p.symbol, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = t.text, maxLines = 1)
                     Text(priceText(p.lastPrice), fontFamily = Inter, fontSize = 12.sp, color = t.text2)

@@ -167,7 +167,7 @@ private fun MoverRow(h: TokenHolding, label: String, onOpen: (String) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        MarkTile(TokenMarks.forSymbol(h.symbol, h.risky), tile = 36.dp, markSize = 24.dp)
+        MarkTile(TokenMarks.forSymbol(h.symbol, h.risky, h.mint), tile = 36.dp, markSize = 24.dp)
         Column(Modifier.weight(1f)) {
             Text(h.symbol, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = t.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted)

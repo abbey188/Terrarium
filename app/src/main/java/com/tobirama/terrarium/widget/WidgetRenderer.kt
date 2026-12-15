@@ -111,6 +111,9 @@ fun newestSeed(context: Context, feed: WidgetFeed): PlantedSeed? {
 
 /** Draws widget bitmaps: the pixel scene through BitmapSink, text with the app's own fonts. */
 class WidgetRenderer(private val context: Context) {
+    // Widgets never fetch: only logo art already cached on disk.
+    init { runCatching { com.tobirama.terrarium.data.LogoArt.warm(context) } }
+
     private val d = context.resources.displayMetrics.density
     private fun dp(v: Float) = v * d
 
@@ -232,7 +235,7 @@ class WidgetRenderer(private val context: Context) {
             else -> {
                 val sd = m.seed
                 val tile = dp(36f); val ty = top + (boxH - tile) / 2
-                val mark = TokenMarks.forSymbol(sd?.symbol ?: "NIMBUS")
+                val mark = TokenMarks.forSymbol(sd?.symbol ?: "NIMBUS", mint = sd?.mint)
                 c.drawRoundRect(RectF(l, ty, l + tile, ty + tile), dp(10f), dp(10f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = (mark.tint and 0xFFFFFF) or 0x2E000000 })
                 val ms = dp(28f) / 8f
                 BitmapSink(c, ms, l + (tile - dp(28f)) / 2, ty + (tile - dp(28f)) / 2).drawMark(mark, 0f, 0f, alpha = if (sd == null) .4f else 1f)

@@ -77,7 +77,7 @@ object GardenLayout {
             .sortedByDescending { it.share }
             .take(slots.size)
             .mapIndexed { i, t ->
-                PlantSpec(t.mint, t.symbol, TokenMarks.forSymbol(t.symbol), slots[i].first, slots[i].second, baseHeight(t.share))
+                PlantSpec(t.mint, t.symbol, TokenMarks.forSymbol(t.symbol, mint = t.mint), slots[i].first, slots[i].second, baseHeight(t.share))
             }
 
     /** Weather multiplier on stem height. */

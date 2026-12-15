@@ -6,8 +6,8 @@ import com.tobirama.terrarium.ui.pixel.px
 /** One rect of an 8x8 mark. */
 data class R(val x: Int, val y: Int, val w: Int, val h: Int, val c: Int)
 
-/** An 8x8 pixel token logo (the bloom) plus its tile tint colour for lists. */
-class TokenMark(val rects: List<R>, val tint: Int)
+/** A pixel token logo (the bloom) plus its tile tint colour for lists. Hand-made marks are 8x8; fetched logos 16x16. */
+class TokenMark(val rects: List<R>, val tint: Int, val grid: Int = 8)
 
 private fun rs(c: Long, vararg xywh: Int): List<R> = xywh.toList().chunked(4).map { (x, y, w, h) -> R(x, y, w, h, px(c)) }
 
@@ -68,10 +68,13 @@ object TokenMarks {
         return TokenMark(rects, px(c))
     }
 
-    fun forSymbol(symbol: String, risky: Boolean = false): TokenMark =
-        if (risky) WEED else known[symbol.uppercase()] ?: generated(symbol.uppercase())
+    /** Risky tokens keep the grey weed; then the token's fetched logo art (by mint), else the existing marks. */
+    fun forSymbol(symbol: String, risky: Boolean = false, mint: String? = null): TokenMark =
+        if (risky) WEED else mint?.let { com.tobirama.terrarium.data.LogoArt.marks[it] } ?: known[symbol.uppercase()] ?: generated(symbol.uppercase())
 }
 
 fun PixelSink.drawMark(mark: TokenMark, x: Float, y: Float, scale: Float = 1f, alpha: Float = 1f) {
-    for (r in mark.rects) rect(x + r.x * scale, y + r.y * scale, r.w * scale, r.h * scale, r.c, alpha)
+    // Every mark fills the same 8-unit box, so a 16x16 logo draws at half-unit pixels.
+    val k = scale * 8f / mark.grid
+    for (r in mark.rects) rect(x + r.x * k, y + r.y * k, r.w * k, r.h * k, r.c, alpha)
 }
