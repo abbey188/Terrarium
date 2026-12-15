@@ -52,4 +52,18 @@ class StreakTest {
         val m = StreakRules.message("Wa11et", today, 6)
         assertTrue(m.contains("2026-12-14")); assertTrue(m.contains("not a transaction"))
     }
+
+    @Test fun weekRowIsTheCalendarWeekMondayToSunday() {
+        // Tue Dec 15 2026: Mon 14 .. Sun 20, later days still to come.
+        val tue = LocalDate.of(2026, 12, 15)
+        val week = StreakRules.weekOf(tue)
+        assertEquals(LocalDate.of(2026, 12, 14), week.first())
+        assertEquals(LocalDate.of(2026, 12, 20), week.last())
+        assertEquals(7, week.size)
+        val s = StreakRules.summarize(setOf(tue.minusDays(1)), tue)
+        assertEquals(DayKind.FUTURE, StreakRules.kindOf(week.last(), tue, s, emptySet()))
+        // Monday and Sunday land at the ends of their own week.
+        assertEquals(listOf(LocalDate.of(2026, 12, 14)), StreakRules.weekOf(LocalDate.of(2026, 12, 14)).take(1))
+        assertEquals(LocalDate.of(2026, 12, 14), StreakRules.weekOf(LocalDate.of(2026, 12, 20)).first())
+    }
 }

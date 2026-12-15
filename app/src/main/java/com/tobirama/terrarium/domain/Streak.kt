@@ -66,6 +66,12 @@ object StreakRules {
         return StreakSummary(current, best, checkedToday, freezes, frozen, Reward.entries.firstOrNull { it.days > current })
     }
 
+    /** The calendar week containing [today], Monday first, Sunday last. */
+    fun weekOf(today: LocalDate): List<LocalDate> {
+        val monday = today.minusDays((today.dayOfWeek.value - java.time.DayOfWeek.MONDAY.value).toLong())
+        return (0L..6L).map { monday.plusDays(it) }
+    }
+
     fun kindOf(day: LocalDate, today: LocalDate, s: StreakSummary, checkIns: Set<LocalDate>): DayKind = when {
         day.isAfter(today) -> DayKind.FUTURE
         day in checkIns -> DayKind.DONE

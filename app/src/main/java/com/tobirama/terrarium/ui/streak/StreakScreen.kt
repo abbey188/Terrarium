@@ -119,11 +119,6 @@ fun StreakScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Streak", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
-                Box(
-                    Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, t.border, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(if (state.sample) "Sample data" else "On this device", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.muted) }
-                Spacer(Modifier.width(8.dp))
                 CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 96.dp)) {
@@ -163,10 +158,11 @@ fun StreakScreen(
                     }
                 }
 
-                // this week
+                // this week: the calendar week, Monday to Sunday (later days still to come)
+                val weekStart = StreakRules.weekOf(state.today).first()
                 Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("This week", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = t.text)
-                    s.frozen.filter { !it.isBefore(state.today.minusDays(6)) }.maxOrNull()?.let { d ->
+                    s.frozen.filter { !it.isBefore(weekStart) && !it.isAfter(state.today) }.maxOrNull()?.let { d ->
                         Row(
                             Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(chip).padding(start = 8.dp, end = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -177,10 +173,10 @@ fun StreakScreen(
                     }
                 }
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (6 downTo 0).map { state.today.minusDays(it.toLong()) }.forEach { d ->
+                    StreakRules.weekOf(state.today).forEach { d ->
                         val kind = StreakRules.kindOf(d, state.today, s, state.record.dates)
                         val isToday = d == state.today
-                        val spoken = when (kind) { DayKind.DONE -> "checked in"; DayKind.FREEZE -> "saved by a freeze"; DayKind.TODAY_PENDING -> "today, not checked in yet"; else -> "no check-in" }
+                        val spoken = when (kind) { DayKind.DONE -> "checked in"; DayKind.FREEZE -> "saved by a freeze"; DayKind.TODAY_PENDING -> "today, not checked in yet"; DayKind.FUTURE -> "still to come"; else -> "no check-in" }
                         Column(
                             Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "${d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.UK)} ${d.dayOfMonth}, $spoken" },
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -188,7 +184,7 @@ fun StreakScreen(
                             Text(d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.UK), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = if (isToday) t.text else t.muted)
                             Box(
                                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(when (kind) { DayKind.DONE -> doneBg; DayKind.FREEZE -> freezeBg; else -> t.card })
+                                    .background(when (kind) { DayKind.DONE -> doneBg; DayKind.FREEZE -> freezeBg; DayKind.FUTURE -> Color.Transparent; else -> t.card })
                                     .border(if (isToday) 2.dp else 1.dp, if (isToday) t.accent else t.border, RoundedCornerShape(14.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
