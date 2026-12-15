@@ -216,12 +216,24 @@ fun HomeScreen(
             if (snap == null) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 Spacer(Modifier.height(64.dp))
-                // Loading: skeleton dome and placeholder rows.
-                SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SkeletonBlock(200.dp, 56.dp)
-                    SkeletonBlock(null, 20.dp)
-                    SkeletonBlock(null, 96.dp, radius = 20.dp)
+                if (state.loadFailed && !state.loading) {
+                    // A real wallet that couldn't load and has nothing cached: no sample stand-in.
+                    Column(Modifier.fillMaxWidth().padding(top = 48.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Couldn't load your garden.", fontFamily = Inter, fontSize = 16.sp, color = t.text)
+                        state.notice?.let { Text(it, Modifier.padding(top = 4.dp), fontFamily = Inter, fontSize = 13.sp, color = t.muted) }
+                        Text(
+                            "Retry", Modifier.padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onRefresh).padding(12.dp),
+                            fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = t.accent,
+                        )
+                    }
+                } else {
+                    // Loading: skeleton dome and placeholder rows.
+                    SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SkeletonBlock(200.dp, 56.dp)
+                        SkeletonBlock(null, 20.dp)
+                        SkeletonBlock(null, 96.dp, radius = 20.dp)
+                    }
                 }
             } else {
                 Dome(state, snap, currency, selected, showTip, showSay,

@@ -78,6 +78,8 @@ data class HomeState(
     val notice: String? = null,
     /** Cold start without a cache: the labelled sample stands in while the live fetch continues. */
     val interimSample: Boolean = false,
+    /** A real wallet's first load failed and nothing is cached: Home shows "Couldn't load" with Retry (never sample data). */
+    val loadFailed: Boolean = false,
     /** Counts failed refreshes for a real wallet; Home shows a short "Couldn't refresh" each time it rises. */
     val refreshFailures: Int = 0,
     /** Performance card series by period (value at today's holdings); empty = hide the card. */
@@ -190,19 +192,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         refreshJob?.cancel()
         fallbackJob?.cancel()
         val wallet = _state.value.wallet
-        // Nothing on screen yet for a real wallet: skeleton for at most SKELETON_MAX_MS, then the
-        // labelled sample while the live fetch keeps going (see StartupPolicy).
-        if (wallet != null && base == null) {
-            fallbackJob = viewModelScope.launch {
-                delay(StartupPolicy.SKELETON_MAX_MS)
-                if (base == null && StartupPolicy.whileLoading(false, StartupPolicy.SKELETON_MAX_MS) == StartupPolicy.Show.SAMPLE) {
-                    base = SampleData.load(getApplication())
-                    _state.update { it.copy(interimSample = true, details = sampleDetails) }
-                    loadPerformance(base!!)
-                    recompute()
-                }
-            }
-        }
+        // Nothing on screen yet for a real wallet: the skeleton stays until the fetch resolves.
+        // Sample data is never put in for a real wallet; it is only shown when the user picks it.
         refreshJob = viewModelScope.launch {
             _state.update { it.copy(loading = true) }
             var outcome = runCatching { repo.load(wallet) }.getOrNull()
@@ -215,7 +206,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             fallbackJob?.cancel()
             if (outcome != null) {
                 showFallback(outcome, wallet)
-                if (wallet != null && outcome !is PortfolioRepository.Outcome.Live) {
+                if (wallet != null && outcome !is PortfolioRepository.Outcome.Live && base != null) {
                     _state.update { it.copy(refreshFailures = it.refreshFailures + 1) }
                 }
             }
@@ -264,6 +255,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Applies a load outcome (live, cached or sample) to the screen. */
     private fun showFallback(outcome: PortfolioRepository.Outcome, wallet: String?) {
+        // A real wallet with no live or cached data: show the error state, never sample data.
+        if (outcome is PortfolioRepository.Outcome.Sample && wallet != null) {
+            _state.update {
+                it.copy(
+                    loadFailed = base == null, interimSample = false,
+                    notice = (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly,
+                )
+            }
+            return
+        }
+        _state.update { it.copy(loadFailed = false) }
             run {
                 base = outcome.snapshot
                 val sample = outcome is PortfolioRepository.Outcome.Sample && wallet == null
