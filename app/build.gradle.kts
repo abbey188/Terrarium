@@ -7,19 +7,19 @@ plugins {
 }
 
 /**
- * Proxy base URL: local.properties `terrarium.proxyBaseUrl`, else env/Gradle property
- * PROXY_BASE_URL, else the emulator's view of the dev machine (vercel dev on port 3000).
- * It is a public URL, not a secret; API keys live only in the proxy's environment.
+ * Proxy base URLs (public, not secrets; API keys live only in the proxy's environment).
+ * Release: local.properties `terrarium.proxyBaseUrl`, else env/Gradle property PROXY_BASE_URL.
+ * Debug: local.properties `terrarium.proxyBaseUrl.debug`, else the emulator's view of the dev
+ * machine running `vercel dev` on port 3000.
  */
-val proxyBaseUrl: String = run {
-    val local = Properties().apply {
-        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-    }
-    (local.getProperty("terrarium.proxyBaseUrl")
-        ?: System.getenv("PROXY_BASE_URL")
-        ?: providers.gradleProperty("PROXY_BASE_URL").orNull
-        ?: "http://10.0.2.2:3000").trimEnd('/')
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
+val releaseProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl")
+    ?: System.getenv("PROXY_BASE_URL")
+    ?: providers.gradleProperty("PROXY_BASE_URL").orNull
+    ?: "").trimEnd('/')
+val debugProxyUrl: String = (localProps.getProperty("terrarium.proxyBaseUrl.debug") ?: "http://10.0.2.2:3000").trimEnd('/')
 
 android {
     namespace = "com.tobirama.terrarium"
@@ -33,11 +33,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "PROXY_BASE_URL", "\"$debugProxyUrl\"")
+        }
         release {
+            buildConfigField("String", "PROXY_BASE_URL", "\"$releaseProxyUrl\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
