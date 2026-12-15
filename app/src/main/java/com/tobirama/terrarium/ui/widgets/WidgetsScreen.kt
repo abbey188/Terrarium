@@ -145,8 +145,4 @@ private fun Caption(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, fontFamily = Inter, fontSize = 12.sp, color = Terrarium.colors.muted)
 }
 
-/** Asks the launcher to place the widget (Android 8+; launchers may decline). */
-private fun pin(context: Context, receiver: Class<*>) {
-    val m = AppWidgetManager.getInstance(context)
-    if (m.isRequestPinAppWidgetSupported) m.requestPinAppWidget(ComponentName(context, receiver), null, null)
-}
+private fun pin(context: Context, receiver: Class<*>) { com.tobirama.terrarium.widget.WidgetPins.request(context, receiver) }

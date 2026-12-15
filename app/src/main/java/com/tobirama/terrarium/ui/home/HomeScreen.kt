@@ -188,10 +188,12 @@ fun HomeScreen(
                 if (state.emptyWallet) {
                     // Empty wallet: the creature in a bare garden and one line.
                     EmptyLine("Nothing is growing yet. Tokens in this wallet will sprout here.")
+                    AddWidgetCard()
                 } else {
                     ChangeRow(snap, currency) { currency = it }
                     Allocation(snap, selected) { selected = if (selected == it) null else it; showSay = false }
                     MovedCard(snap, currency, onOpenMoved)
+                    AddWidgetCard()
                     snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
                 }
                 CoinGeckoLine()

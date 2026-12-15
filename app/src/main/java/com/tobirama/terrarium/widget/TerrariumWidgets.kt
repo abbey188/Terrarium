@@ -105,3 +105,21 @@ object TerrariumWidgets {
         }
     }
 }
+
+/** Placing widgets from inside the app (Home's add card and Settings > Widgets). */
+object WidgetPins {
+    /** True when at least one Terrarium widget (4x2 or 2x2) is on the home screen. */
+    fun placed(context: Context): Boolean {
+        val m = android.appwidget.AppWidgetManager.getInstance(context)
+        return listOf(HeroWidgetReceiver::class.java, SquareWidgetReceiver::class.java).any {
+            m.getAppWidgetIds(android.content.ComponentName(context, it)).isNotEmpty()
+        }
+    }
+
+    /** Asks the launcher to place the widget (Android 8+; launchers may decline). False if unsupported. */
+    fun request(context: Context, receiver: Class<*>): Boolean {
+        val m = android.appwidget.AppWidgetManager.getInstance(context)
+        if (!m.isRequestPinAppWidgetSupported) return false
+        return m.requestPinAppWidget(android.content.ComponentName(context, receiver), null, null)
+    }
+}
