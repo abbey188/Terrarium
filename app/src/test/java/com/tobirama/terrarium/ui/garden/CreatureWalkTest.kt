@@ -20,6 +20,16 @@ class CreatureWalkTest {
         assertTrue(moved)
     }
 
+    @Test fun asleepStandsStill() {
+        for (i in 0..240) assertEquals(0f, CreatureWalk.dx(i / 10f, still = false, asleep = true))
+        val sleepy = com.tobirama.terrarium.ui.creature.lookOf(
+            com.tobirama.terrarium.domain.Mood.CONTENT, com.tobirama.terrarium.domain.Health.HEALTHY,
+            com.tobirama.terrarium.domain.Energy.SLEEPY, null,
+        )
+        assertTrue(sleepy.zzz) // Zzz and the slow breathing stay; only the stroll stops
+        assertEquals(com.tobirama.terrarium.ui.creature.BodyAnim.SLEEP, sleepy.anim)
+    }
+
     @Test fun loopsBackToHome() {
         assertEquals(0f, CreatureWalk.dx(0f, false))
         assertEquals(0f, CreatureWalk.dx(CreatureWalk.CYCLE - 0.1f, false))

@@ -36,8 +36,8 @@ fun EmptyWalletCard(
 ) {
     val t = Terrarium.colors
     Column(
-        modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(t.card).border(1.dp, t.border, RoundedCornerShape(20.dp)).padding(18.dp),
+        // Plain text on the page, no card.
+        modifier.padding(start = 24.dp, end = 24.dp, top = 0.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -46,13 +46,13 @@ fun EmptyWalletCard(
             fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = t.text, textAlign = TextAlign.Center,
         )
         Text(
-            "This wallet holds no tokens, so $name's garden is bare. Tokens you add will sprout here. Meanwhile, look around:",
+            "This wallet holds no tokens yet, so $name's garden is bare.",
             fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.sp, color = t.text2, textAlign = TextAlign.Center,
         )
         if (onExample != null) {
             ChunkyButton("See a live example wallet", onExample, Modifier.padding(top = 4.dp).fillMaxWidth(), height = 48.dp)
         }
         ChunkyButton("Try sample data", onSample, Modifier.fillMaxWidth(), fill = t.bg, edge = t.border, textColor = t.text, height = 48.dp)
-        Text("The example is read only: nothing is signed.", fontFamily = Inter, fontSize = 12.sp, color = t.muted, textAlign = TextAlign.Center)
+        Text("Read only: nothing is signed.", fontFamily = Inter, fontSize = 12.sp, color = t.muted, textAlign = TextAlign.Center)
     }
 }

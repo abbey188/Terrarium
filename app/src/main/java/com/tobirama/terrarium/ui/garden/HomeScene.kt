@@ -57,8 +57,9 @@ object CreatureWalk {
     const val RIGHT = 18f
     const val CYCLE = 24f
 
-    fun dx(t: Float, still: Boolean): Float {
-        if (still) return 0f
+    /** An asleep creature (Zzz) stays put: it walks only when awake. */
+    fun dx(t: Float, still: Boolean, asleep: Boolean = false): Float {
+        if (still || asleep) return 0f
         val c = ((t % CYCLE) + CYCLE) % CYCLE
         fun walk(from: Float, to: Float, t0: Float, t1: Float) = floor(from + (to - from) * (c - t0) / (t1 - t0))
         return when {
@@ -75,6 +76,9 @@ object CreatureWalk {
 
 /** Fade from the soil into the page below the scene. */
 val SOIL_FADE = 56.dp
+
+/** Rows shown on an empty wallet: the scene down to a strip of soil (ground is at 104). */
+const val EMPTY_ROWS = 120
 
 /**
  * Home's hero: a full-bleed scene. The sky runs behind the status bar and header ([topInset]),
@@ -100,11 +104,13 @@ fun HomeScene(
     plantLabels: Map<String, String> = emptyMap(),
     pondLabel: String? = null,
     weedLabel: String? = null,
+    /** Art rows to show (the full scene by default); fewer rows trim the soil, e.g. an empty wallet. */
+    rows: Int = SCENE_H,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val art = maxWidth / SCENE_W
-        val sceneH = art * SCENE_H
+        val sceneH = art * rows
         Box(Modifier.fillMaxWidth().height(topInset + sceneH + SOIL_FADE)) {
             val sky = skyColors(spec.weather, spec.night)
             val soil = Color(soilColor(spec.weather, spec.night))
@@ -120,7 +126,7 @@ fun HomeScene(
                             val plant = spec.plants.firstOrNull { hit(GardenLayout.plantBounds(it, spec.weather)) }
                             when {
                                 plant != null -> onTap(DomeTap.Plant(plant.mint))
-                                hit(GardenLayout.creatureBounds, CreatureWalk.dx(time(), still)) -> onTap(DomeTap.Creature)
+                                hit(GardenLayout.creatureBounds, CreatureWalk.dx(time(), still, spec.look.zzz)) -> onTap(DomeTap.Creature)
                                 spec.stableMint != null && hit(GardenLayout.pondBounds) -> onTap(DomeTap.Pond)
                                 spec.weedMint != null && hit(GardenLayout.weedBounds) -> onTap(DomeTap.Weed)
                             }
@@ -129,7 +135,7 @@ fun HomeScene(
                     .drawWithCache {
                         val sc = size.width / SCENE_W
                         val oy = topInset.toPx()
-                        val artBottom = oy + SCENE_H * sc
+                        val artBottom = oy + rows * sc
                         // Static backdrop (sky, hills, ground, soil, pond) once per size and weather.
                         val bmp = ImageBitmap(size.width.roundToInt().coerceAtLeast(1), artBottom.roundToInt().coerceAtLeast(1))
                         CanvasDrawScope().draw(this, layoutDirection, GCanvas(bmp), Size(bmp.width.toFloat(), bmp.height.toFloat())) {
@@ -143,7 +149,7 @@ fun HomeScene(
                             drawImage(bmp)
                             drawRect(fade, topLeft = fadeTop, size = fadeSize)
                             val t = time()
-                            drawGarden(ComposeSink(this, sc, 0f, oy), spec, t, still, SceneLayer.FOREGROUND, CreatureWalk.dx(t, still))
+                            drawGarden(ComposeSink(this, sc, 0f, oy), spec, t, still, SceneLayer.FOREGROUND, CreatureWalk.dx(t, still, spec.look.zzz))
                         }
                     },
             ) {}
@@ -162,7 +168,7 @@ fun HomeScene(
             if (spec.weedMint != null && weedLabel != null) Target(GardenLayout.weedBounds, weedLabel, "check it", DomeTap.Weed)
 
             if (showPill) WeatherPill(spec, changeText, showTip, onPill, Modifier.fillMaxWidth().padding(top = topInset + 4.dp))
-            Box(Modifier.padding(top = topInset).fillMaxWidth().height(sceneH)) { overlay() }
+            Box(Modifier.padding(top = topInset).fillMaxWidth().height(art * SCENE_H.coerceAtMost(rows))) { overlay() }
         }
     }
 }
