@@ -3,7 +3,7 @@ package com.tobirama.terrarium.domain
 import java.time.LocalDate
 
 /** What happened on a day of the streak calendar. */
-enum class DayKind { DONE, FREEZE, MISSED, TODAY_PENDING, FUTURE }
+enum class DayKind { DONE, MISSED, TODAY_PENDING, FUTURE }
 
 /** Collection rewards unlocked by the best streak (board: Stars, Scarf, Glasses, Crown, Gold rim, Aura). */
 enum class Reward(val days: Int, val title: String, val short: String) {
@@ -14,56 +14,33 @@ enum class Reward(val days: Int, val title: String, val short: String) {
 data class StreakSummary(
     /** Consecutive days through today, or through yesterday while today is still open. */
     val current: Int,
+    /** Longest run ever recorded on this device for the wallet. */
     val best: Int,
     val checkedInToday: Boolean,
-    val freezesLeft: Int,
-    /** Days a freeze covered (a single missed day between check-ins). */
-    val frozen: Set<LocalDate>,
     val next: Reward?,
 )
 
 /**
- * Pure streak rules. A check-in is a free signed message, one per day. A single missed day
- * between check-ins is covered by a freeze if one is left (it keeps the run alive but does not
- * count as a day) (you start with one and earn one
- * every 7 days of streak, holding at most 2). Nothing here ever nags: an open day just waits.
+ * Pure streak rules. A check-in is a free signed message, one per day; consecutive days make a
+ * run and a missed day ends it. Computed from the saved check-in dates only, so saved records
+ * read the same as before. Nothing here ever nags: an open day just waits.
  */
 object StreakRules {
-    const val START_FREEZES = 1
-    const val MAX_FREEZES = 2
-    const val FREEZE_EVERY = 7
-
     fun summarize(checkIns: Set<LocalDate>, today: LocalDate): StreakSummary {
         val days = checkIns.filter { !it.isAfter(today) }.sorted()
-        var freezes = START_FREEZES
-        val frozen = mutableSetOf<LocalDate>()
         var run = 0
         var best = 0
         var prev: LocalDate? = null
         for (d in days) {
-            run = when {
-                prev == null -> 1
-                d == prev.plusDays(1) -> run + 1
-                d == prev.plusDays(2) && freezes > 0 -> { freezes--; frozen += prev.plusDays(1); run + 1 }
-                else -> 1
-            }
-            if (run % FREEZE_EVERY == 0) freezes = minOf(MAX_FREEZES, freezes + 1)
+            run = if (prev != null && d == prev.plusDays(1)) run + 1 else 1
             best = maxOf(best, run)
             prev = d
         }
         val last = prev
-        val checkedToday = last == today
-        // A run is alive if it reaches today or yesterday (today still open), or the day before
-        // yesterday when a freeze can cover yesterday.
-        val current = when {
-            last == null -> 0
-            last == today || last == today.minusDays(1) -> run
-            last == today.minusDays(2) && freezes > 0 -> { frozen += today.minusDays(1); run }
-            else -> 0
-        }
-        if (last == today.minusDays(2) && current > 0) freezes--
+        // A run is alive if it reaches today, or yesterday while today is still open.
+        val current = if (last != null && (last == today || last == today.minusDays(1))) run else 0
         best = maxOf(best, current)
-        return StreakSummary(current, best, checkedToday, freezes, frozen, Reward.entries.firstOrNull { it.days > current })
+        return StreakSummary(current, best, last == today, Reward.entries.firstOrNull { it.days > current })
     }
 
     /** The calendar week containing [today], Monday first, Sunday last. */
@@ -75,7 +52,6 @@ object StreakRules {
     fun kindOf(day: LocalDate, today: LocalDate, s: StreakSummary, checkIns: Set<LocalDate>): DayKind = when {
         day.isAfter(today) -> DayKind.FUTURE
         day in checkIns -> DayKind.DONE
-        day in s.frozen -> DayKind.FREEZE
         day == today -> DayKind.TODAY_PENDING
         else -> DayKind.MISSED
     }

@@ -22,13 +22,17 @@ class StreakTest {
         assertEquals(6, after.current); assertTrue(after.checkedInToday)
     }
 
-    @Test fun specSampleFreezeCoversOneMissedDay() {
-        // Dec 9-13 checked in, Dec 8 saved by a freeze, Dec 7 checked in: 6 check-in days.
-        val s = StreakRules.summarize(days(1, 2, 3, 4, 5, 7), today)
-        assertEquals(6, s.current)
-        assertTrue(today.minusDays(6) in s.frozen)
-        assertEquals(DayKind.FREEZE, StreakRules.kindOf(today.minusDays(6), today, s, days(1, 2, 3, 4, 5, 7)))
-        assertEquals(DayKind.TODAY_PENDING, StreakRules.kindOf(today, today, s, days(1, 2, 3, 4, 5, 7)))
+    @Test fun aMissedDayEndsTheRunButBestIsKept() {
+        // Dec 9-13 checked in, Dec 8 missed, Dec 5-7 checked in: current 5, best 5.
+        val s = StreakRules.summarize(days(1, 2, 3, 4, 5, 7, 8, 9), today)
+        assertEquals(5, s.current); assertEquals(5, s.best)
+        assertEquals(DayKind.MISSED, StreakRules.kindOf(today.minusDays(6), today, s, days(1, 2, 3, 4, 5, 7, 8, 9)))
+        assertEquals(DayKind.TODAY_PENDING, StreakRules.kindOf(today, today, s, days(1, 2, 3, 4, 5, 7, 8, 9)))
+    }
+
+    @Test fun bestSurvivesABrokenRun() {
+        val s = StreakRules.summarize(days(10, 11, 12, 13, 14, 15, 16, 1), today)
+        assertEquals(1, s.current); assertEquals(7, s.best)
     }
 
     @Test fun twoMissedDaysBreakTheRun() {
@@ -36,16 +40,22 @@ class StreakTest {
         assertEquals(0, s.current); assertEquals(3, s.best)
     }
 
-    @Test fun yesterdayMissedUsesFreezeWhileTodayIsOpen() {
+    @Test fun yesterdayMissedEndsTheRunWhileTodayIsOpen() {
         val s = StreakRules.summarize(days(2, 3), today)
-        assertEquals(2, s.current)
-        assertEquals(0, s.freezesLeft)
+        assertEquals(0, s.current); assertEquals(2, s.best)
     }
 
-    @Test fun freezesEarnedEverySevenDaysCappedAtTwo() {
+    @Test fun longRunCountsEveryDay() {
         val s = StreakRules.summarize((0L..20L).map { today.minusDays(it) }.toSet(), today)
-        assertEquals(21, s.current); assertEquals(StreakRules.MAX_FREEZES, s.freezesLeft)
+        assertEquals(21, s.current); assertEquals(21, s.best)
         assertEquals(Reward.CROWN, s.next)
+    }
+
+    @Test fun savedRecordsStillLoad() {
+        // The stored format (check-in dates as ISO strings) is unchanged by removing freezes.
+        val rec = com.tobirama.terrarium.data.StreakRecord(checkIns = listOf("2026-12-12", "2026-12-13"))
+        val s = StreakRules.summarize(rec.dates, today)
+        assertEquals(2, s.current)
     }
 
     @Test fun messageIsAFreeSignedMessage() {

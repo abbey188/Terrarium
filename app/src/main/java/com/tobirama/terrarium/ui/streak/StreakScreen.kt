@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.streak
 
+import com.tobirama.terrarium.ui.components.card
+
 import com.tobirama.terrarium.ui.components.navBottomPadding
 
 import androidx.compose.foundation.Canvas
@@ -64,7 +66,6 @@ private typealias Art = PixelSink.() -> Unit
 
 private fun PixelSink.rs(c: Long, vararg xywh: Int) = xywh.toList().chunked(4).forEach { (x, y, w, h) -> rect(x, y, w, h, px(c)) }
 
-private val FREEZE: Art = { rs(0xFF4FB8E0, 3, 0, 1, 7, 0, 3, 7, 1, 1, 1, 1, 1, 5, 1, 1, 1, 1, 5, 1, 1, 5, 5, 1, 1) }
 private val SPROUT: Art = { rs(0xFF2F7D4A, 3, 3, 2, 5); rs(0xFF5FCB71, 2, 0, 4, 3, 0, 4, 3, 1, 5, 5, 3, 1) }
 private fun trophy(gold: Long): Art = { rs(gold, 1, 0, 6, 1, 0, 1, 8, 2, 1, 3, 6, 1, 2, 4, 4, 1, 3, 5, 2, 1, 2, 6, 4, 2) }
 
@@ -112,7 +113,6 @@ fun StreakScreen(
     val chip = if (t.isNight) Color(0xFF241D45) else Color(0xFFEFEAFF)
     val gold = if (t.isNight) 0xFFF5C84B else 0xFFC9971C
     val doneBg = if (t.isNight) Color(0xFF1F3D2B) else Color(0xFFDDF3E4)
-    val freezeBg = if (t.isNight) Color(0xFF16384A) else Color(0xFFD8F2FC)
 
     Box(Modifier.fillMaxSize().background(t.bg)) {
         Column(Modifier.fillMaxSize()) {
@@ -123,36 +123,22 @@ fun StreakScreen(
                 Text("Streak", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = navBottomPadding())) {
-                // One plain line, then what a freeze is. Dashes until this wallet's record has loaded.
-                val summary = if (state.loaded) "Day ${s.current} · Best ${s.best} · ${s.freezesLeft} freeze" else "Day – · Best – · – freeze"
-                Text(
-                    summary,
-                    Modifier.semantics {
-                        contentDescription = if (state.loaded) "${s.current} day streak, best ${s.best}, ${s.freezesLeft} freeze left" else "Streak loading"
-                    },
-                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = t.text,
-                )
-                Text("A freeze saves your streak if you miss a day.", Modifier.padding(top = 2.dp), fontFamily = Inter, fontSize = 13.sp, color = t.muted)
+                // Two equal tiles: the current streak and the best. Dashes until this wallet's record has loaded.
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StatTile("Streak", if (state.loaded) s.current else null, Modifier.weight(1f))
+                    StatTile("Best", if (state.loaded) s.best else null, Modifier.weight(1f))
+                }
 
                 // this week: the calendar week, Monday to Sunday (later days still to come)
                 val weekStart = StreakRules.weekOf(state.today).first()
                 Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("This week", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = t.text)
-                    s.frozen.filter { !it.isBefore(weekStart) && !it.isAfter(state.today) }.maxOrNull()?.let { d ->
-                        Row(
-                            Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(chip).padding(start = 8.dp, end = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Pixel(12.dp, 7, art = FREEZE)
-                            Text("Freeze saved ${d.month.getDisplayName(TextStyle.SHORT, Locale.UK)} ${d.dayOfMonth}", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = t.text2)
-                        }
-                    }
                 }
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StreakRules.weekOf(state.today).forEach { d ->
                         val kind = StreakRules.kindOf(d, state.today, s, state.record.dates)
                         val isToday = d == state.today
-                        val spoken = when (kind) { DayKind.DONE -> "checked in"; DayKind.FREEZE -> "saved by a freeze"; DayKind.TODAY_PENDING -> "today, not checked in yet"; DayKind.FUTURE -> "still to come"; else -> "no check-in" }
+                        val spoken = when (kind) { DayKind.DONE -> "checked in"; DayKind.TODAY_PENDING -> "today, not checked in yet"; DayKind.FUTURE -> "still to come"; else -> "no check-in" }
                         Column(
                             Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "${d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.UK)} ${d.dayOfMonth}, $spoken" },
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -160,13 +146,12 @@ fun StreakScreen(
                             Text(d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.UK), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = if (isToday) t.text else t.muted)
                             Box(
                                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(when (kind) { DayKind.DONE -> doneBg; DayKind.FREEZE -> freezeBg; DayKind.FUTURE -> Color.Transparent; else -> t.card })
+                                    .background(when (kind) { DayKind.DONE -> doneBg; DayKind.FUTURE -> Color.Transparent; else -> t.card })
                                     .border(if (isToday) 2.dp else 1.dp, if (isToday) t.accent else t.border, RoundedCornerShape(14.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 when (kind) {
                                     DayKind.DONE -> Pixel(24.dp, 8, art = SPROUT)
-                                    DayKind.FREEZE -> Pixel(22.dp, 7, art = FREEZE)
                                     DayKind.TODAY_PENDING -> Box(Modifier.size(5.dp).background(t.accent))
                                     else -> Unit
                                 }
@@ -177,7 +162,7 @@ fun StreakScreen(
                 }
 
                 CheckInCard(state, chip, gold, onCheckIn, onConnect, onShare, viewing)
-                MonthCard(state, chip, doneBg = t.gain, freezeBg = Color(0xFF6FD3F5))
+                MonthCard(state, chip, doneBg = t.gain)
                 CollectionCard(s.best, s.next, chip, t.isNight)
             }
         }
@@ -267,7 +252,7 @@ private fun Caption(text: String) {
 }
 
 @Composable
-private fun MonthCard(state: StreakState, chip: Color, doneBg: Color, freezeBg: Color) {
+private fun MonthCard(state: StreakState, chip: Color, doneBg: Color) {
     val t = Terrarium.colors
     val today = state.today
     val first = today.withDayOfMonth(1)
@@ -296,7 +281,6 @@ private fun MonthCard(state: StreakState, chip: Color, doneBg: Color, freezeBg: 
                     val kind = StreakRules.kindOf(d, today, state.summary, state.record.dates)
                     val (bg, fg, border) = when (kind) {
                         DayKind.DONE -> Triple(doneBg, if (t.isNight) Color(0xFF0E0B1A) else Color.White, null)
-                        DayKind.FREEZE -> Triple(freezeBg, Color(0xFF0E0B1A), null)
                         DayKind.TODAY_PENDING -> Triple(Color.Transparent, t.text, t.accent)
                         DayKind.MISSED -> Triple(chip, t.muted, null)
                         DayKind.FUTURE -> Triple(Color.Transparent, t.muted, t.border)
@@ -362,5 +346,20 @@ private fun CollectionCard(best: Int, next: Reward?, chip: Color, night: Boolean
                 }
             }
         }
+    }
+}
+
+/** One stat tile in the card style: a small muted label and the value in days. */
+@Composable
+private fun StatTile(label: String, days: Int?, modifier: Modifier = Modifier) {
+    val t = Terrarium.colors
+    val value = days?.let { "$it ${if (it == 1) "day" else "days"}" } ?: "–"
+    Column(
+        modifier.card(t.border, t.card).padding(horizontal = 16.dp, vertical = 14.dp)
+            .semantics(mergeDescendants = true) { contentDescription = if (days == null) "$label loading" else "$label: $value" },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+        Text(value, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = t.text, maxLines = 1)
     }
 }
