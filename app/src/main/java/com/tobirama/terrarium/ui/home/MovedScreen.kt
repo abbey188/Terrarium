@@ -117,7 +117,6 @@ fun MovedScreen(
                     Text("What moved", fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = t.text)
                 }
                 Spacer(Modifier.weight(1f))
-                CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 100.dp)) {
                 Segmented(MovePeriod.entries.map { it.label }, periodIndex, { periodIndex = it }, Modifier.fillMaxWidth(), itemHeight = 40.dp, fill = true)

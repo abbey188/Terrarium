@@ -119,7 +119,6 @@ fun StreakScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Streak", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
-                CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 96.dp)) {
                 // chips: streak, freezes, best

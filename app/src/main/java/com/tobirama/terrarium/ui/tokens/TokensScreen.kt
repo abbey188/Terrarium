@@ -126,7 +126,6 @@ internal fun TokensTopBar(
             ) { Text(label, fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
             Spacer(Modifier.width(8.dp))
         }
-        CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
     }
 }
 
@@ -322,7 +321,6 @@ fun TokensLoading(night: Boolean, onToggleNight: () -> Unit) {
     Column(Modifier.fillMaxSize().background(t.bg).statusBarsPadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Tokens", Modifier.weight(1f), fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
-            CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
         }
         SkeletonBlock(240.dp, 32.dp, Modifier.padding(top = 4.dp), radius = 16.dp)
         SkeletonBlock(null, 48.dp, Modifier.padding(vertical = 12.dp), radius = 16.dp)

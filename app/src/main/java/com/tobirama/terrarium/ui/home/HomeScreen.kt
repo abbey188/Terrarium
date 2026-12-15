@@ -249,7 +249,6 @@ private fun Header(
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
                 )
             }
-            CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night", onToggleNight)
         }
     }
 }

@@ -152,7 +152,6 @@ fun DiscoverScreen(
                     ) { Text("Offline · sample", fontFamily = Inter, fontSize = 12.sp, color = t.muted) }
                     Spacer(Modifier.width(8.dp))
                 }
-                CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
             }
 
             // Discover | Seeds (count)

@@ -126,7 +126,6 @@ fun OnboardingScreen(
                     CircleIconButton(Icons.Close, "Close", onClose)
                     Spacer(Modifier.width(8.dp))
                 }
-                CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Toggle day and night", onToggleNight)
             }
 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {

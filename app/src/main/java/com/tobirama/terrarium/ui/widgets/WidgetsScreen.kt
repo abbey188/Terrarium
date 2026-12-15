@@ -67,12 +67,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Board order and labels from docs/design/Widgets.dc.html. */
-private val CHIPS = listOf(
-    Weather.SUNNY to "Sunny", Weather.PARTLY_CLOUDY to "Mixed", Weather.DRIZZLE to "Soft dip",
-    Weather.STORM to "Sharp drop", Weather.RAINBOW to "New high",
-)
-
 /** Widgets tab: live previews of the 4x2 and 2x2 home-screen widgets, drawn by the widget renderer itself. */
 @Composable
 fun WidgetsScreen(
@@ -114,31 +108,8 @@ fun WidgetsScreen(
                     )
                     Text(now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.UK)), fontFamily = Inter, fontSize = 14.sp, color = t.text2)
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircleIconButton(if (t.isNight) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
-                }
             }
 
-            FlowRow(
-                Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CHIPS.forEach { (w, label) ->
-                    val on = w == state.weather
-                    Box(
-                        Modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
-                            .background(if (on) Color(0xFF5B4BDB) else t.card)
-                            .border(1.dp, if (on) Color(0xFF5B4BDB) else t.border, RoundedCornerShape(18.dp))
-                            .semantics { contentDescription = "Weather: $label"; this.selected = on }
-                            .clickable(role = Role.Button) { onWeather(w) }
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(label, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = if (on) Color.White else t.text2)
-                    }
-                }
-            }
-            Caption("Weather = 24h change · now ${pct(feed.snapshot.change24hPct)}", Modifier.padding(start = 24.dp, top = 6.dp))
 
             Image(
                 hero, contentDescription = model.description(step),
