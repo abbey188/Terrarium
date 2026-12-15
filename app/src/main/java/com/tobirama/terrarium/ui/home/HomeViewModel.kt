@@ -57,7 +57,8 @@ data class HomeState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val overrides: DemoOverrides = DemoOverrides(),
     val creatureName: String = DEFAULT_NAME,
-    val streakDays: Int = 5,
+    /** Null until the streak for the wallet on screen has loaded (shown as a dash). */
+    val streakDays: Int? = null,
     val seeds: Int = 2,
     /** Token screen details by mint: the sample file in sample mode, the proxy's /token/{mint} when live. */
     val details: Map<String, TokenDetail> = emptyMap(),
@@ -104,12 +105,14 @@ fun HomeState.toWidgetFeed(): WidgetFeed? {
     // The stand-in sample never reaches the home screen as if it were this wallet.
     if (interimSample) return null
     val snap = snapshot ?: return null
+    // Wait for the streak of this wallet, so the widget never shows a default or stale streak.
+    val streak = streakDays ?: return null
     return WidgetFeed(
         snapshot = snap,
         wallet = wallet,
         mood = overrides.mood?.name, health = overrides.health?.name, energy = overrides.energy?.name,
         night = night.takeIf { it != isNightNow() },
-        creatureName = creatureName, streakDays = streakDays,
+        creatureName = creatureName, streakDays = streak,
     )
 }
 
@@ -285,7 +288,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setViewOnly(on: Boolean) = _state.update { it.copy(viewOnly = on) }
 
     /** Streak length from the Streak tab (device data), shown on Home and in the widget. */
-    fun setStreakDays(days: Int) {
+    fun setStreakDays(days: Int?) {
         if (days == _state.value.streakDays) return
         _state.update { it.copy(streakDays = days) }
         pushToWidgets()

@@ -509,7 +509,7 @@ private fun Vitals(state: HomeState) {
     // The chip names the weather's mood, unless the creature is sick (then it says so).
     val t = Terrarium.colors
     val mood = if (state.creature.health == com.tobirama.terrarium.domain.Health.SICK) "Sick" else state.weather.moodChip
-    val days = "${state.streakDays} ${if (state.streakDays == 1) "day" else "days"}"
+    val days = state.streakDays?.let { "$it ${if (it == 1) "day" else "days"}" } ?: "–"
     val seeds = "${state.seeds}"
     Row(
         Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))

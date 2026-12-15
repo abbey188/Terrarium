@@ -85,3 +85,13 @@ object StreakRules {
         "Terrarium daily check-in\nWallet: $wallet\nDate: $day\nStreak: $streakAfter ${if (streakAfter == 1) "day" else "days"}\n" +
             "This is a free signed message, not a transaction."
 }
+
+/**
+ * The streak number Home and the widget may show. Null (shown as a dash) until the streak record
+ * for the wallet on screen has loaded, so a default or another wallet's value never flashes up
+ * while loading or offline. The streak is device data, so being offline never changes it.
+ */
+object StreakDisplay {
+    fun value(shownWallet: String?, loadedWallet: String?, loaded: Boolean, current: Int): Int? =
+        if (loaded && loadedWallet == shownWallet) current else null
+}

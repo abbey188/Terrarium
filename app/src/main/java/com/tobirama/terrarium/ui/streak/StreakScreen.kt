@@ -123,41 +123,16 @@ fun StreakScreen(
                 Text("Streak", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = navBottomPadding())) {
-                // chips: streak, freezes, best
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatChip(chip, "${s.current}", "${s.current} day streak") { Pixel(16.dp, 16, 20) { flame(this, 0f) } }
-                    StatChip(chip, "${s.freezesLeft} freeze", "${s.freezesLeft} streak freeze left") { Pixel(16.dp, 7, art = FREEZE) }
-                    StatChip(chip, "Best ${s.best}", "Best streak ${s.best} days") { Pixel(16.dp, 8, art = trophy(gold)) }
-                }
-
-                // big flame card
-                val next = s.next ?: Reward.AURA
-                val toGo = (next.days - s.current).coerceAtLeast(0)
-                Column(
-                    Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(t.card)
-                        .border(1.dp, t.border, RoundedCornerShape(24.dp)).padding(16.dp)
-                        .semantics(mergeDescendants = true) { contentDescription = "${s.current} day streak. $toGo days to the ${next.short}." },
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Box(Modifier.size(80.dp, 100.dp)) {
-                            Box(Modifier.offset((-10).dp, (-6).dp).size(170.dp).background(Brush.radialGradient(listOf(Color(0x4DFF9A2E), Color.Transparent))))
-                            val still = rememberReduceMotion()
-                            val clock = rememberFrameClock(12, enabled = !still)
-                            Canvas(Modifier.size(80.dp, 100.dp)) { flame(ComposeSink(this, size.width / 16f), if (still) 0f else clock.floatValue) }
-                        }
-                        Column {
-                            Text("${s.current}", fontFamily = Doto, fontWeight = FontWeight.Bold, fontSize = 84.sp, lineHeight = 88.sp, color = t.text)
-                            Text("day streak", fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 24.sp, color = t.text)
-                        }
-                    }
-                    Row(Modifier.padding(top = 14.dp)) {
-                        Text(if (s.next == null) "Every reward collected" else "$toGo ${if (toGo == 1) "day" else "days"} to the ${next.short}", Modifier.weight(1f), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = t.text2)
-                        Text("${s.current} / ${next.days}", fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = t.muted)
-                    }
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(chip).border(1.dp, t.border, RoundedCornerShape(5.dp))) {
-                        Box(Modifier.fillMaxWidth((s.current.toFloat() / next.days).coerceIn(0f, 1f)).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFFF9A2E)))
-                    }
-                }
+                // One plain line, then what a freeze is. Dashes until this wallet's record has loaded.
+                val summary = if (state.loaded) "Day ${s.current} · Best ${s.best} · ${s.freezesLeft} freeze" else "Day – · Best – · – freeze"
+                Text(
+                    summary,
+                    Modifier.semantics {
+                        contentDescription = if (state.loaded) "${s.current} day streak, best ${s.best}, ${s.freezesLeft} freeze left" else "Streak loading"
+                    },
+                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = t.text,
+                )
+                Text("A freeze saves your streak if you miss a day.", Modifier.padding(top = 2.dp), fontFamily = Inter, fontSize = 13.sp, color = t.muted)
 
                 // this week: the calendar week, Monday to Sunday (later days still to come)
                 val weekStart = StreakRules.weekOf(state.today).first()

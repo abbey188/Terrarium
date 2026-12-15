@@ -25,6 +25,8 @@ data class StreakState(
     /** Signature from a check-in made in this session (shows the stamp). */
     val justSigned: String? = null,
     val error: String? = null,
+    /** True once [record] was read from the device for [wallet]. */
+    val loaded: Boolean = false,
 ) {
     val sample: Boolean get() = wallet == null
 }
@@ -35,11 +37,13 @@ class StreakViewModel(application: Application) : AndroidViewModel(application) 
     val state: StateFlow<StreakState> = _state.asStateFlow()
 
     fun bind(wallet: String?) {
-        if (wallet == _state.value.wallet && _state.value.record.checkIns.isNotEmpty()) return
+        if (wallet == _state.value.wallet && _state.value.loaded) return
+        // Not loaded for this wallet yet: nothing shows a number until the record is read.
+        _state.value = StreakState(wallet = wallet, loaded = false)
         viewModelScope.launch {
             val today = LocalDate.now()
             val rec = withContext(Dispatchers.IO) { StreakStore.load(getApplication(), wallet ?: StreakStore.SAMPLE_KEY, today) }
-            _state.value = StreakState(wallet, rec, today, StreakRules.summarize(rec.dates, today))
+            if (_state.value.wallet == wallet) _state.value = StreakState(wallet, rec, today, StreakRules.summarize(rec.dates, today), loaded = true)
         }
     }
 

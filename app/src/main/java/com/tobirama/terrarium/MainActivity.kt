@@ -131,7 +131,11 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(state.wallet) { discover.bind(state.wallet) }
             // Streak days are per wallet on device; Home's chip and the widget show the same number.
             LaunchedEffect(state.wallet) { streak.bind(state.wallet) }
-            LaunchedEffect(streakState.summary.current) { home.setStreakDays(streakState.summary.current) }
+            LaunchedEffect(streakState.loaded, streakState.wallet, streakState.summary.current, state.wallet) {
+                home.setStreakDays(
+                    com.tobirama.terrarium.domain.StreakDisplay.value(state.wallet, streakState.wallet, streakState.loaded, streakState.summary.current),
+                )
+            }
 
             LaunchedEffect(state.night) {
                 val bars = if (state.night) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
