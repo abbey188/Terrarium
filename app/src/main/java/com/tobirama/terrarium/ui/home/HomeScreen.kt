@@ -1,5 +1,9 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
+import androidx.compose.ui.layout.layout
+
 import com.tobirama.terrarium.ui.components.NAV_CLEARANCE
 
 import com.tobirama.terrarium.data.DataAge
@@ -226,6 +230,22 @@ fun HomeScreen(
                     onCreature = { showSay = !showSay; selected = null },
                     onOpenToken = onOpenToken,
                 )
+                if (state.emptyWallet) {
+                    // Empty wallet: the card rises into the soil so both buttons sit above the
+                    // fold and clear of the floating nav; no $0.00 headline.
+                    EmptyWalletCard(
+                        state.creatureName,
+                        onExample = onSeeExample.takeIf { viewing != com.tobirama.terrarium.data.ExampleWallet.ADDRESS },
+                        onSample = onTrySample,
+                        modifier = Modifier.layout { m, c ->
+                            val pull = EMPTY_CARD_PULL.roundToPx()
+                            val p = m.measure(c)
+                            layout(p.width, (p.height - pull).coerceAtLeast(0)) { p.place(0, -pull) }
+                        },
+                    )
+                    Vitals(state)
+                    AddWidgetCard()
+                } else {
                 Vitals(state)
                 // Notice slot: below the stats, so the scene never shifts when one appears.
                 // (Cached data shows silently; a failed refresh is a short snackbar instead.)
@@ -246,15 +266,6 @@ fun HomeScreen(
                 DataAge.label(snap, java.time.Instant.now())?.let { age ->
                     Text(age, Modifier.padding(start = 20.dp, top = 2.dp), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
                 }
-                if (state.emptyWallet) {
-                    // Empty wallet: the creature in a bare garden and one line.
-                    EmptyWalletCard(
-                        state.creatureName,
-                        onExample = onSeeExample.takeIf { viewing != com.tobirama.terrarium.data.ExampleWallet.ADDRESS },
-                        onSample = onTrySample,
-                    )
-                    AddWidgetCard()
-                } else {
                     // Order: hero, today's headline, performance, top movers, allocation, risk,
                     // what moved, add-widget (until placed), attribution.
                     ChangeRow(snap, currency) { currency = it }
@@ -267,8 +278,7 @@ fun HomeScreen(
                 }
                 CoinGeckoAttribution(Modifier.padding(horizontal = 20.dp))
             }
-            Spacer(Modifier.height(NAV_CLEARANCE))
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            Spacer(Modifier.height(navBottomPadding()))
         }
         }
         // A failed refresh: a short, self-dismissing note with Retry (cached data stays on screen).
@@ -297,6 +307,9 @@ fun HomeScreen(
 }
 
 /** Header scrim: fully on after [FULL_DP] of scroll. Pure, so it is unit tested. */
+/** How far the empty-wallet card rises into the soil, so its buttons stay above the fold. */
+private val EMPTY_CARD_PULL = 150.dp
+
 internal object HeaderScrim {
     const val FULL_DP = 24f
     fun alpha(scrollPx: Float, density: Float): Float = (scrollPx / (FULL_DP * density)).coerceIn(0f, 1f)

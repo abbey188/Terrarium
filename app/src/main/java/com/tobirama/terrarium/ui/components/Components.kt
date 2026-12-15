@@ -1,5 +1,8 @@
 package com.tobirama.terrarium.ui.components
 
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+
 import androidx.compose.ui.text.withStyle
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -266,6 +269,12 @@ enum class Tab(val label: String, val icon: ImageVector) {
  * counting the system navigation inset. Scroll content ends with this plus that inset.
  */
 val NAV_CLEARANCE = 92.dp
+
+/** Bottom padding for scroll content: the floating nav plus the system navigation inset. */
+@Composable
+fun navBottomPadding(): androidx.compose.ui.unit.Dp =
+    NAV_CLEARANCE + androidx.compose.foundation.layout.WindowInsets.navigationBars
+        .asPaddingValues().calculateBottomPadding()
 
 /** Floating glass pill: active item shows a capsule with its label, others icon only. */
 @Composable
