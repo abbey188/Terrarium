@@ -51,9 +51,13 @@ class CreatureStateTest {
         assertEquals(Health.QUEASY, CreatureRules.health(snap(tokens = listOf(tok("A", 99.0, 90), tok("F", 1.0, 90, freeze = true)))))
     }
 
-    @Test fun energyThirds() {
-        assertEquals(Energy.WIRED, CreatureRules.energy(6.0, night = false))
-        assertEquals(Energy.WIRED, CreatureRules.energy(6.0, night = true))
+    @Test fun energyThresholds() {
+        // Wired above 7% daily volatility, Sleepy below 2.5% at night, otherwise Calm.
+        assertEquals(Energy.WIRED, CreatureRules.energy(7.1, night = false))
+        assertEquals(Energy.WIRED, CreatureRules.energy(7.1, night = true))
+        assertEquals(Energy.CALM, CreatureRules.energy(7.0, night = false))
+        assertEquals(Energy.CALM, CreatureRules.energy(5.7, night = false)) // a SOL-only wallet
+        assertEquals(Energy.CALM, CreatureRules.energy(2.5, night = true))
         assertEquals(Energy.SLEEPY, CreatureRules.energy(1.0, night = true))
         assertEquals(Energy.CALM, CreatureRules.energy(1.0, night = false))
         assertEquals(Energy.CALM, CreatureRules.energy(3.0, night = true))

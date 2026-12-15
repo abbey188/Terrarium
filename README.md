@@ -35,7 +35,7 @@ All market data comes from the CoinGecko API through our proxy.
 | **Weather** | 24h portfolio change: Rainbow >= +8% or new 7-day high, Sunny +1..+8%, Partly cloudy -1..+1%, Drizzle -1..-5%, Storm <= -5% | `simple/token_price` (`include_24hr_change`) weighted by holdings |
 | **Creature mood** | 24h and 7-day change: Ecstatic, Thriving, Relieved, Content, Shrug, Worried, Sad | 24h change as above; 7-day change from `coins/{id}/market_chart` (hourly) or onchain token OHLCV |
 | **Creature health** | Share of the wallet in tokens with GT Score < 50, a honeypot flag or an active freeze authority: Glowing, Healthy, Queasy, Sick | `onchain/networks/solana/tokens/{address}/info` (`gt_score`, `is_honeypot`, `freeze_authority`, `mint_authority`, holders) |
-| **Creature energy** | 14-day volatility of daily returns, plus night time: Sleepy, Calm, Wired | the same hourly series, sampled daily |
+| **Creature energy** | 14-day volatility of daily returns: Wired above 7%, Sleepy below 2.5% at night, otherwise Calm | the same hourly series, sampled daily |
 | **Weeds** | GT Score < 50 or honeypot: a grey weed in the dome and a "risk signal, not advice" card | token info |
 | **Plants and blooms** | Share of wallet, price, market cap, volume, liquidity | `onchain/.../tokens/multi/{addresses}` |
 | **Seeds** | Trending and new pools, each seed's GT Score and price path | `onchain/networks/solana/trending_pools`, `.../new_pools`, token info |

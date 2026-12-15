@@ -25,9 +25,10 @@ data class CreatureState(
 )
 
 object CreatureRules {
-    /** Volatility thirds (stdev of daily returns, %). Below LOW is the bottom third, above HIGH the top. */
+    /** Energy thresholds on 14-day volatility (stdev of daily returns, %): Sleepy below LOW at night, Wired above HIGH. */
     const val VOL_LOW = 2.5
-    const val VOL_HIGH = 5.0
+    /** Daily volatility (%) above which the creature is Wired. Plain SOL runs around 5-6%. */
+    const val VOL_HIGH = 7.0
     const val RISK_SICK = 0.15
     const val GT_WEED = 50
     const val GT_GLOW = 80
