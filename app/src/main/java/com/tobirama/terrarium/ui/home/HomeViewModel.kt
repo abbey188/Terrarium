@@ -108,14 +108,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private var lastRefresh = 0L
     private val sampleDetails by lazy { runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap()) }
 
+    /** False until the activity says which wallet to show; until then Home shows the skeleton,
+     *  so a cold start never flashes the sample garden before the saved wallet restores. */
+    private var walletKnown = false
+
     init {
         _state.update { it.copy(creatureName = names.get(null) ?: HomeState.DEFAULT_NAME) }
-        refresh()
     }
 
     /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */
     fun setWallet(address: String?) {
-        if (address == _state.value.wallet && base != null) return
+        if (walletKnown && address == _state.value.wallet && base != null) return
+        walletKnown = true
         // A different wallet: show the skeleton dome until its own data arrives.
         base = null
         _state.update {
@@ -129,6 +133,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Fetch from the proxy (live), falling back to cached then sample. Throttled to once a minute unless forced. */
     fun refresh(force: Boolean = false) {
+        if (!walletKnown) return
         val now = System.currentTimeMillis()
         if (!force && now - lastRefresh < 60_000 && base != null) return
         lastRefresh = now

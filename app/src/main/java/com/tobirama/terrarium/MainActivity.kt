@@ -95,7 +95,9 @@ class MainActivity : ComponentActivity() {
             var lookOpen by rememberSaveable { mutableStateOf(false) }
             /** Debug extra, then a viewed address, then the connected wallet. */
             val activeWallet = debugWallet ?: viewing ?: walletState.address
-            LaunchedEffect(activeWallet) {
+            LaunchedEffect(activeWallet, walletState.restored) {
+                // Wait for the saved wallet to restore (unless an address is already explicit).
+                if (!walletState.restored && debugWallet == null && viewing == null) return@LaunchedEffect
                 home.setWallet(activeWallet)
                 home.setViewOnly(debugWallet == null && viewing != null)
             }
