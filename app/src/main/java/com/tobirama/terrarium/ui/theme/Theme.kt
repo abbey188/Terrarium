@@ -1,58 +1,50 @@
 package com.tobirama.terrarium.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import java.time.LocalTime
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+val LocalTerrariumColors = staticCompositionLocalOf { DayColors }
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+object Terrarium {
+    val colors: TerrariumColors
+        @Composable @ReadOnlyComposable get() = LocalTerrariumColors.current
+}
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
+/** Day runs 06:00 to 18:00 on the phone clock, same rule as the design boards. */
+fun isNightNow(now: LocalTime = LocalTime.now()): Boolean = now.hour < 6 || now.hour >= 18
 
+/**
+ * The app theme follows the time of day (not the system dark mode), because the sky in the
+ * dome does. Demo controls can flip it.
+ */
 @Composable
 fun TerrariumTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    night: Boolean = isNightNow(),
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val c = if (night) NightColors else DayColors
+    val scheme = if (night) {
+        darkColorScheme(
+            primary = c.accent, onPrimary = androidx.compose.ui.graphics.Color.White,
+            background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
+            surfaceVariant = c.card, onSurfaceVariant = c.text2, outline = c.border,
+            surfaceContainerLow = c.card, surfaceContainer = c.card, surfaceContainerHigh = c.card,
+        )
+    } else {
+        lightColorScheme(
+            primary = c.accent, onPrimary = androidx.compose.ui.graphics.Color.White,
+            background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
+            surfaceVariant = c.card, onSurfaceVariant = c.text2, outline = c.border,
+            surfaceContainerLow = c.card, surfaceContainer = c.card, surfaceContainerHigh = c.card,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalTerrariumColors provides c) {
+        MaterialTheme(colorScheme = scheme, typography = Typography, content = content)
+    }
 }

@@ -10,6 +10,7 @@ kotlin = "2.4.10"
 lifecycle = "2.11.0"
 multimult = "0.2.6"
 seekerConnect = "0.2.0"
+kotlinxSerialization = "1.13.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -32,7 +33,10 @@ multimult = { group = "io.github.funkatronics", name = "multimult", version.ref 
 seeker-connect = { group = "com.solanamobile", name = "seeker-connect", version.ref = "seekerConnect" }
 seeker-connect-compose = { group = "com.solanamobile", name = "seeker-connect-compose", version.ref = "seekerConnect" }
 
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
