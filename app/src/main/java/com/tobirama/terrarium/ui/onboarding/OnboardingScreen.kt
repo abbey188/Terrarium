@@ -94,6 +94,8 @@ fun OnboardingScreen(
     onFinish: () -> Unit,
     closeable: Boolean = false,
     onClose: () -> Unit = {},
+    /** Read-only "look at any wallet" from the Connect step. */
+    onLookAtWallet: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     var step by rememberSaveable(start) { mutableStateOf(start) }
@@ -181,6 +183,7 @@ fun OnboardingScreen(
                         Secondary(if (closeable) "Keep sample data" else "Try sample data") {
                             if (closeable) onClose() else { onSample(); next(OnboardingStep.HATCH) }
                         }
+                        Secondary("Look at any wallet", onLookAtWallet)
                     }
                     OnboardingStep.HATCH -> {
                         Primary(if (taps >= 3) "Meet your creature" else "Tap the seed") {

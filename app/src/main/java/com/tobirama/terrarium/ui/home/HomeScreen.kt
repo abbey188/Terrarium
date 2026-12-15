@@ -140,6 +140,8 @@ fun HomeScreen(
     onOpenSettings: () -> Unit = {},
     onConnect: () -> Unit = {},
     onOpenMoved: () -> Unit = {},
+    viewing: String? = null,
+    onViewingChip: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -161,7 +163,7 @@ fun HomeScreen(
             Spacer(Modifier.height(64.dp))
             StatusBanner(
                 state.issue, snap?.let { lastUpdatedText(it.asOf) }, onRefresh,
-                Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden",
+                Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden", message = state.notice,
             )
             if (snap == null) {
                 // Loading: skeleton dome and placeholder rows.
@@ -200,6 +202,8 @@ fun HomeScreen(
             onChip = if (state.wallet == null) onConnect else onRefresh,
             chipAction = if (state.wallet == null) "Connect wallet" else "Refresh",
             onOpenSettings = onOpenSettings,
+            viewing = viewing?.takeIf { state.viewOnly },
+            onViewingChip = onViewingChip,
         )
     }
 }
@@ -215,6 +219,8 @@ private fun Header(
     onChip: () -> Unit,
     chipAction: String,
     onOpenSettings: () -> Unit,
+    viewing: String? = null,
+    onViewingChip: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     Row(
@@ -230,7 +236,13 @@ private fun Header(
             fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, letterSpacing = 0.5.sp, color = t.text,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            snap?.let {
+            if (viewing != null) {
+                // Read-only mode: say whose garden this is; tap to change or stop viewing.
+                InfoChip(
+                    "Viewing ${com.tobirama.terrarium.data.ViewedWallet.short(viewing)}",
+                    Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Change or stop viewing", onClick = onViewingChip),
+                )
+            } else snap?.let {
                 InfoChip(
                     if (loading) "Updating…" else sourceLabel(it, offline),
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),

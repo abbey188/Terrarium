@@ -103,6 +103,7 @@ fun StreakScreen(
     onCheckIn: () -> Unit,
     onConnect: () -> Unit,
     onShare: (String) -> Unit,
+    viewing: String? = null,
 ) {
     val t = Terrarium.colors
     val s = state.summary
@@ -203,7 +204,7 @@ fun StreakScreen(
                     }
                 }
 
-                CheckInCard(state, chip, gold, onCheckIn, onConnect, onShare)
+                CheckInCard(state, chip, gold, onCheckIn, onConnect, onShare, viewing)
                 MonthCard(state, chip, doneBg = t.gain, freezeBg = Color(0xFF6FD3F5))
                 CollectionCard(s.best, s.next, chip, t.isNight)
             }
@@ -235,7 +236,7 @@ private fun flame(s: PixelSink, t: Float) {
 }
 
 @Composable
-private fun CheckInCard(state: StreakState, chip: Color, gold: Long, onCheckIn: () -> Unit, onConnect: () -> Unit, onShare: (String) -> Unit) {
+private fun CheckInCard(state: StreakState, chip: Color, gold: Long, onCheckIn: () -> Unit, onConnect: () -> Unit, onShare: (String) -> Unit, viewing: String?) {
     val t = Terrarium.colors
     val s = state.summary
     // Not clipped, so the CHECKED IN stamp can sit over the card's top edge as on the board.
@@ -245,6 +246,11 @@ private fun CheckInCard(state: StreakState, chip: Color, gold: Long, onCheckIn: 
     ) {
         Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
             when {
+                viewing != null -> {
+                    // Read-only view of someone's wallet: nothing can be signed for it.
+                    ChunkyButton("Check in today", {}, Modifier.fillMaxWidth(), fill = t.border, edge = t.border, textColor = t.muted, height = 48.dp)
+                    Caption("Check-ins are off while viewing ${com.tobirama.terrarium.data.ViewedWallet.short(viewing)}: only the wallet's owner can sign.")
+                }
                 state.signing -> {
                     Row(
                         Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp)).background(chip).border(1.dp, t.accent, RoundedCornerShape(16.dp)),

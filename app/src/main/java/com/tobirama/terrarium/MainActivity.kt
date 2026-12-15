@@ -47,6 +47,8 @@ import com.tobirama.terrarium.ui.creature.lookOf
 import com.tobirama.terrarium.ui.onboarding.OnboardingScreen
 import com.tobirama.terrarium.ui.onboarding.OnboardingStep
 import com.tobirama.terrarium.ui.settings.SettingsSheet
+import com.tobirama.terrarium.ui.settings.LookSheet
+import com.tobirama.terrarium.data.ViewedWallet
 import com.tobirama.terrarium.ui.streak.StreakScreen
 import com.tobirama.terrarium.ui.streak.StreakViewModel
 import com.tobirama.terrarium.wallet.WalletViewModel
@@ -87,18 +89,27 @@ class MainActivity : ComponentActivity() {
             // reads any public address through the proxy (QA without a funded wallet). Ignored in release.
             val debugWallet = remember { if (BuildConfig.DEBUG) intent?.getStringExtra("wallet") else null }
             // An explicit debug extra wins over a connected wallet (QA with real holdings).
-            LaunchedEffect(walletState.address, debugWallet) { home.setWallet(debugWallet ?: walletState.address) }
+            // Look at any wallet (read only): a pasted public address, remembered on device.
+            val viewedStore = remember { ViewedWallet(applicationContext) }
+            var viewing by remember { mutableStateOf(viewedStore.get()) }
+            var lookOpen by rememberSaveable { mutableStateOf(false) }
+            /** Debug extra, then a viewed address, then the connected wallet. */
+            val activeWallet = debugWallet ?: viewing ?: walletState.address
+            LaunchedEffect(activeWallet) {
+                home.setWallet(activeWallet)
+                home.setViewOnly(debugWallet == null && viewing != null)
+            }
 
             // First run and new wallets: once the saved wallet (if any) is restored, decide whether
             // to show onboarding. A wallet with a stored name skips it; a new wallet hatches anew.
-            LaunchedEffect(walletState.restored, walletState.address) {
+            LaunchedEffect(walletState.restored, walletState.address, viewing) {
                 if (!walletState.restored) return@LaunchedEffect
-                val address = walletState.address ?: debugWallet
+                val address = viewing ?: walletState.address ?: debugWallet
                 val named = names.get(address) != null
                 when {
                     named && onboarding == OnboardingStep.CONNECT && onboardingCloseable -> onboarding = null
                     named -> Unit
-                    walletState.address != null && onboarding == null -> { onboarding = OnboardingStep.HATCH; onboardingCloseable = false }
+                    (viewing ?: walletState.address) != null && onboarding == null -> { onboarding = OnboardingStep.HATCH; onboardingCloseable = false }
                     address == null && !names.onboardedOnce && onboarding == null -> { onboarding = OnboardingStep.WELCOME; onboardingCloseable = false }
                 }
             }
@@ -133,7 +144,8 @@ class MainActivity : ComponentActivity() {
                         night = state.night,
                         connecting = walletState.isLoading,
                         connectError = walletState.message?.takeIf { it.startsWith("Failed") }?.let { "Connect did not finish. Try again or use sample data." },
-                        connectedAddress = walletState.address,
+                        connectedAddress = viewing ?: walletState.address,
+                        onLookAtWallet = { lookOpen = true },
                         onToggleNight = home::toggleNight,
                         onConnect = { wallet.connect(this@MainActivity) },
                         onSample = { home.setWallet(null) },
@@ -157,6 +169,8 @@ class MainActivity : ComponentActivity() {
                             onOpenSettings = { settingsOpen = true },
                             onConnect = { onboarding = OnboardingStep.CONNECT; onboardingCloseable = true },
                             onOpenMoved = { movedOpen = true },
+                            viewing = viewing,
+                            onViewingChip = { lookOpen = true },
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
@@ -181,6 +195,7 @@ class MainActivity : ComponentActivity() {
                         )
                         Tab.STREAK -> StreakScreen(
                             streakState, state.night, home::toggleNight,
+                            viewing = viewing,
                             onCheckIn = {
                                 streak.message()?.let { msg ->
                                     streak.signing(true)
@@ -219,7 +234,17 @@ class MainActivity : ComponentActivity() {
                         onConnect = { wallet.connect(this@MainActivity) },
                         onDisconnect = { wallet.disconnect() },
                         onReplayOnboarding = { settingsOpen = false; onboarding = OnboardingStep.WELCOME; onboardingCloseable = false },
+                        viewing = viewing,
+                        onLookAtWallet = { settingsOpen = false; lookOpen = true },
                         onDismiss = { settingsOpen = false },
+                    )
+                }
+                if (lookOpen) {
+                    LookSheet(
+                        viewing = viewing,
+                        onView = { a -> viewedStore.set(a); viewing = a; lookOpen = false; tab = Tab.HOME; movedOpen = false; openMint = null },
+                        onStop = { viewedStore.clear(); viewing = null; lookOpen = false },
+                        onDismiss = { lookOpen = false },
                     )
                 }
                 SeekerConnectDialogs(wallet.dialogs)

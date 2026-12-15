@@ -63,6 +63,10 @@ data class HomeState(
     /** Token details being fetched, and ones whose fetch failed (Token screen shows retry). */
     val detailLoading: Set<String> = emptySet(),
     val detailFailed: Set<String> = emptySet(),
+    /** Read-only "look at any wallet" mode: nothing is signed. */
+    val viewOnly: Boolean = false,
+    /** A friendly line for the banner (e.g. the proxy's wallet limit), else the default text. */
+    val notice: String? = null,
 ) {
     /** Banner state for data screens. */
     val issue: DataIssue
@@ -140,6 +144,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         details = if (outcome.snapshot.source == Source.SAMPLE) sampleDetails else it.details.filterKeys { k -> outcome.snapshot.tokens.any { t -> t.mint == k } },
                         offline = !sample && outcome !is PortfolioRepository.Outcome.Live,
+                        notice = when (outcome) {
+                            is PortfolioRepository.Outcome.Cached -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
+                            is PortfolioRepository.Outcome.Sample -> (outcome.error as? com.tobirama.terrarium.data.ProxyClient.ProxyException)?.friendly
+                            else -> null
+                        },
                     )
                 }
             }
@@ -147,6 +156,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             recompute()
         }
     }
+
+    fun setViewOnly(on: Boolean) = _state.update { it.copy(viewOnly = on) }
 
     /** Streak length from the Streak tab (device data), shown on Home and in the widget. */
     fun setStreakDays(days: Int) {

@@ -57,6 +57,8 @@ fun SettingsSheet(
     onDisconnect: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onDismiss: () -> Unit,
+    viewing: String? = null,
+    onLookAtWallet: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     var name by remember(creatureName) { mutableStateOf(creatureName) }
@@ -100,6 +102,19 @@ fun SettingsSheet(
             Label("Wallet")
             WalletSection(state = wallet, onConnect = onConnect, onDisconnect = onDisconnect)
             Text("Read only: Terrarium never holds your keys.", fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+
+            Label("Look at any wallet")
+            Box(
+                Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(t.bg)
+                    .border(1.dp, t.border, RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onLookAtWallet)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    viewing?.let { "Viewing ${com.tobirama.terrarium.data.ViewedWallet.short(it)} · change or stop" } ?: "Paste a public address (read only)",
+                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = t.text,
+                )
+            }
 
             Box(
                 Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(14.dp))
