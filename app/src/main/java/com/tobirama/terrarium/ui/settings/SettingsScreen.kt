@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.settings
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import androidx.compose.foundation.background
@@ -77,7 +79,7 @@ fun SettingsScreen(
     Box(Modifier.fillMaxSize().background(t.bg)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 112.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = navBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(

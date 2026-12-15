@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import androidx.compose.foundation.Canvas
@@ -120,7 +122,7 @@ fun MovedScreen(
                 }
                 Spacer(Modifier.weight(1f))
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 120.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = navBottomPadding())) {
                 Segmented(MovePeriod.entries.map { it.label }, periodIndex, { periodIndex = it }, Modifier.fillMaxWidth(), itemHeight = 40.dp, fill = true)
 
                 // hero

@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.tokens
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import com.tobirama.terrarium.data.DataLabels
@@ -176,7 +178,7 @@ fun TokensScreen(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 120.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = navBottomPadding()),
             ) {
                 StatusBanner(issue, lastUpdatedText(snap.updatedAt), onRetry, Modifier.padding(bottom = 12.dp), what = "tokens")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

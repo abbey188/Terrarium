@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.tokens
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import androidx.compose.foundation.Canvas
@@ -163,7 +165,7 @@ fun TokenScreen(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 120.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = navBottomPadding()),
             ) {
                 val tabs = tabTokens(snap)
                 val sel = tabs.indexOfFirst { it.mint == mint }

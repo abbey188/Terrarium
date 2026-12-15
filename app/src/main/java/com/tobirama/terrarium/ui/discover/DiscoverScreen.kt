@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.discover
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import com.tobirama.terrarium.ui.components.CoinGeckoAttribution
 
 import com.tobirama.terrarium.data.DataLabels
@@ -181,7 +183,7 @@ fun DiscoverScreen(
 
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 120.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = navBottomPadding()),
             ) {
                 StatusBanner(
                     if (state.offline) DataIssue.FALLBACK_SAMPLE else DataIssue.NONE, null, onRefresh,

@@ -1,5 +1,7 @@
 package com.tobirama.terrarium.ui.streak
 
+import com.tobirama.terrarium.ui.components.navBottomPadding
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,7 +122,7 @@ fun StreakScreen(
             ) {
                 Text("Streak", Modifier.weight(1f).semantics { heading() }, fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 96.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = navBottomPadding())) {
                 // chips: streak, freezes, best
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatChip(chip, "${s.current}", "${s.current} day streak") { Pixel(16.dp, 16, 20) { flame(this, 0f) } }
