@@ -51,7 +51,7 @@ object WhatMoved {
         val stable = s.tokens.firstOrNull { it.stable && it.share >= 0.1 }
         val w = Weather.of(s)
         return when (w) {
-            Weather.RAINBOW -> "New high! ${lifter?.token?.symbol ?: "Everything"} did the lifting."
+            Weather.RAINBOW -> "New high. ${lifter?.token?.symbol ?: "Everything"} did the lifting."
             Weather.SUNNY -> if (lifter != null && dragger != null) "${lifter.token.symbol} carried you. ${dragger.token.symbol} dragged."
             else "${lifter?.token?.symbol ?: "Your garden"} carried you today."
             Weather.PARTLY_CLOUDY -> "Quiet day. Nothing big moved."

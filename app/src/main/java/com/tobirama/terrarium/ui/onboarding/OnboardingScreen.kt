@@ -156,7 +156,7 @@ fun OnboardingScreen(
                         "A tiny garden that grows with your wallet. Read only: Terrarium never holds your keys.",
                     )
                     OnboardingStep.CONNECT -> Triple(
-                        "STEP 1 OF $total", "Connect your Seeker wallet",
+                        "Step 1 of $total", "Connect your Seeker wallet",
                         "We read your public balances and ask for one free signed message. No transactions, no keys.",
                     )
                     OnboardingStep.HATCH -> {
@@ -166,11 +166,11 @@ fun OnboardingScreen(
                             "Almost there" to "One more tap.",
                             "It hatched" to "Say hello to your creature.",
                         )
-                        Triple("STEP 2 OF $total", lines[taps.coerceIn(0, 3)].first, lines[taps.coerceIn(0, 3)].second)
+                        Triple("Step 2 of $total", lines[taps.coerceIn(0, 3)].first, lines[taps.coerceIn(0, 3)].second)
                     }
-                    OnboardingStep.NAME -> Triple("STEP 3 OF $total", "What will you call it?", "Only you see this name. It stays on your device.")
+                    OnboardingStep.NAME -> Triple("Step 3 of $total", "What will you call it?", "Only you see this name. It stays on your device.")
                     OnboardingStep.SIGN -> Triple(
-                        "STEP 4 OF 4 · OPTIONAL", "Sign your first check-in",
+                        "Step 4 of 4 · optional", "Sign your first check-in",
                         when (signResult) {
                             true -> "Signed. Day 1 of your streak is in. It cost nothing and moved nothing."
                             false -> "Not signed, and that's fine. You can check in any day from the Streak tab."
