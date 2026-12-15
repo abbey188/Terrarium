@@ -25,7 +25,7 @@ object CreatureSpeech {
     fun healthReason(h: Health, s: PortfolioSnapshot): String {
         val riskShare = (CreatureRules.riskShare(s) * 100).roundToInt()
         return when (h) {
-            Health.GLOWING -> "every holding has a GT Score of 80 or more"
+            Health.GLOWING -> "every holding over 1% of your wallet has a GT Score of 80 or more"
             Health.HEALTHY -> "no flagged tokens"
             Health.QUEASY -> "$riskShare% of your wallet is in risky tokens"
             Health.SICK -> "$riskShare% of your wallet is in risky tokens"

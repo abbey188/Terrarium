@@ -43,6 +43,12 @@ class CreatureStateTest {
 
     @Test fun healthThresholds() {
         assertEquals(Health.GLOWING, CreatureRules.health(snap(tokens = listOf(tok("A", 50.0, 80), tok("B", 50.0, 95)))))
+        // Dust under 1% of the wallet does not block Glowing (a $6 token next to $70K of SOL)...
+        assertEquals(Health.GLOWING, CreatureRules.health(snap(tokens = listOf(tok("SOL", 99.5, 90), tok("FO", 0.5, 61)))))
+        // ...but a holding of 1% or more does.
+        assertEquals(Health.HEALTHY, CreatureRules.health(snap(tokens = listOf(tok("SOL", 99.0, 90), tok("FO", 1.0, 61)))))
+        // Risky dust still counts as risk: Queasy, not Glowing.
+        assertEquals(Health.QUEASY, CreatureRules.health(snap(tokens = listOf(tok("SOL", 99.5, 90), tok("W", 0.5, 22)))))
         assertEquals(Health.HEALTHY, CreatureRules.health(snap(tokens = listOf(tok("A", 50.0, 79), tok("B", 50.0, 95)))))
         assertEquals(Health.HEALTHY, CreatureRules.health(snap(tokens = listOf(tok("A", 50.0, null)))))
         assertEquals(Health.QUEASY, CreatureRules.health(snap(tokens = listOf(tok("A", 90.0, 90), tok("W", 10.0, 22)))))

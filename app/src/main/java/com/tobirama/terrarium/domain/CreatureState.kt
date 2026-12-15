@@ -32,6 +32,8 @@ object CreatureRules {
     const val RISK_SICK = 0.15
     const val GT_WEED = 50
     const val GT_GLOW = 80
+    /** Holdings under this share of the wallet do not block Glowing (dust). They still count as risk. */
+    const val GLOW_MIN_SHARE = 0.01
     val MOMENT_LENGTH: Duration = Duration.ofSeconds(3)
 
     fun mood(change24h: Double, change7d: Double, newHigh7d: Boolean): Mood = when {
@@ -62,7 +64,8 @@ object CreatureRules {
         return when {
             riskShare >= RISK_SICK || flagged.any { it.isHoneypot } -> Health.SICK
             riskShare > 0.0 -> Health.QUEASY
-            holdings.all { it.gtScore != null && it.gtScore >= GT_GLOW } -> Health.GLOWING
+            holdings.filter { it.valueUsd / holdings.sumOf { h -> h.valueUsd } >= GLOW_MIN_SHARE }
+                .all { it.gtScore != null && it.gtScore >= GT_GLOW } -> Health.GLOWING
             else -> Health.HEALTHY
         }
     }
