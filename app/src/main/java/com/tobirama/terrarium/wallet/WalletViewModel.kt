@@ -31,12 +31,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
 
     val dialogs = SeekerConnectDialogState()
 
-    // Replace with your app's own domain and host a Digital Asset Links file there so
-    // wallets can verify your app identity: https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter
+    // App identity shown by the wallet. Chain id "solana:mainnet" maps to the MWA cluster "mainnet-beta" in seeker-connect 0.2.0.
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
-            identity = DappIdentity("Terrarium", "https://yourdapp.com", "favicon.ico"),
-            chain = "solana:devnet",
+            identity = DappIdentity("Terrarium", "https://github.com/abbey188/Terrarium", "favicon.ico"),
+            chain = "solana:mainnet",
         ),
         MwaSeekerLink(application),
         SharedPreferencesAuthorizationCache(application),
