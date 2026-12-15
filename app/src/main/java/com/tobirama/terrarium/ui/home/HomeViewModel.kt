@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobirama.terrarium.data.PortfolioSnapshot
 import com.tobirama.terrarium.data.SampleData
+import com.tobirama.terrarium.data.SampleTokens
+import com.tobirama.terrarium.data.TokenDetail
 import com.tobirama.terrarium.data.SnapshotCache
 import com.tobirama.terrarium.data.WidgetFeed
 import com.tobirama.terrarium.domain.CreatureRules
@@ -47,6 +49,8 @@ data class HomeState(
     val creatureName: String = DEFAULT_NAME,
     val streakDays: Int = 5,
     val seeds: Int = 2,
+    /** Token screen details by mint (sample file now; the proxy's /token/{mint} later). */
+    val details: Map<String, TokenDetail> = emptyMap(),
 ) {
     companion object { const val DEFAULT_NAME = "Mochi" }
 }
@@ -73,6 +77,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             base = runCatching { SampleData.load(getApplication()) }.getOrNull()
+            val details = runCatching { SampleTokens.load(getApplication()) }.getOrDefault(emptyMap())
+            _state.update { it.copy(details = details) }
             recompute()
         }
     }

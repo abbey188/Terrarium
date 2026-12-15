@@ -110,7 +110,7 @@ fun slicesOf(s: PortfolioSnapshot, top: Int = 4): List<Slice> {
     return head + Slice(SMALL_KEY, "Small", "Smaller tokens", share, move, TokenMarks.SMALL)
 }
 
-private fun sourceLabel(s: PortfolioSnapshot): String = when (s.source) {
+internal fun sourceLabel(s: PortfolioSnapshot): String = when (s.source) {
     Source.SAMPLE -> "Sample data"
     Source.LIVE -> "Live"
     Source.CACHED -> "Cached " + runCatching {

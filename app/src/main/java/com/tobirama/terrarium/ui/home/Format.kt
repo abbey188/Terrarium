@@ -37,3 +37,13 @@ fun signedMoney(usd: Double, cur: Currency, fx: Double): String {
 }
 
 fun sharePct(share: Double): String = "${(share * 100).roundToLong()}%"
+
+/**
+ * Token price: $152.40, $0.92 (list) or $0.920 (detail), $0.000021 (two significant digits under a cent).
+ */
+fun priceText(p: Double, detail: Boolean = false): String = when {
+    p >= 1.0 -> "$" + money2.format(p)
+    p >= 0.01 -> "$" + String.format(Locale.US, if (detail) "%.3f" else "%.2f", p)
+    p <= 0.0 -> "$0"
+    else -> "$" + java.math.BigDecimal(p).round(java.math.MathContext(2)).stripTrailingZeros().toPlainString()
+}

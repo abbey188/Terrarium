@@ -2,6 +2,7 @@ package com.tobirama.terrarium
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,6 +29,8 @@ import com.tobirama.terrarium.ui.home.DemoSheet
 import com.tobirama.terrarium.ui.home.HomeScreen
 import com.tobirama.terrarium.ui.home.HomeViewModel
 import com.tobirama.terrarium.ui.theme.Pixelify
+import com.tobirama.terrarium.ui.tokens.TokenScreen
+import com.tobirama.terrarium.ui.tokens.TokensScreen
 import com.tobirama.terrarium.ui.widgets.WidgetsScreen
 import com.tobirama.terrarium.ui.theme.Terrarium
 import com.tobirama.terrarium.ui.theme.TerrariumTheme
@@ -46,6 +49,12 @@ class MainActivity : ComponentActivity() {
             val walletState by wallet.uiState.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
             var demoOpen by rememberSaveable { mutableStateOf(false) }
+            /** Token open on the Tokens tab; "small" opens the list with smaller tokens expanded. */
+            var openMint by rememberSaveable { mutableStateOf<String?>(null) }
+            BackHandler(enabled = tab == Tab.TOKENS && openMint != null && openMint != "small") { openMint = null }
+            BackHandler(enabled = tab != Tab.HOME && (tab != Tab.TOKENS || openMint == null || openMint == "small")) {
+                tab = Tab.HOME; openMint = null
+            }
 
             LaunchedEffect(state.night) {
                 val bars = if (state.night) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -60,12 +69,25 @@ class MainActivity : ComponentActivity() {
                             state = state,
                             onToggleNight = home::toggleNight,
                             onOpenDemo = { demoOpen = true },
-                            onOpenToken = { tab = Tab.TOKENS },
+                            onOpenToken = { openMint = it; tab = Tab.TOKENS },
                         )
+                        Tab.TOKENS -> {
+                            val snap = state.snapshot
+                            val mint = openMint
+                            if (snap == null) ComingSoon(tab)
+                            else if (mint != null && mint != "small") TokenScreen(
+                                snap, mint, state.details, state.night, home::toggleNight,
+                                onBack = { openMint = null }, onOpen = { openMint = it },
+                            )
+                            else TokensScreen(
+                                snap, state.details, state.night, expandSmall = mint == "small",
+                                onToggleNight = home::toggleNight, onOpen = { openMint = it },
+                            )
+                        }
                         Tab.WIDGETS -> WidgetsScreen(state, home::toggleNight, home::setWeather)
                         else -> ComingSoon(tab)
                     }
-                    FloatingNav(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
+                    FloatingNav(tab, { if (it == Tab.TOKENS && tab == Tab.TOKENS) openMint = null; tab = it }, Modifier.align(Alignment.BottomCenter))
                 }
                 if (demoOpen) {
                     DemoSheet(
