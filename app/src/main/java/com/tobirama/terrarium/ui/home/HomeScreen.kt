@@ -1,5 +1,25 @@
 package com.tobirama.terrarium.ui.home
 
+import com.tobirama.terrarium.ui.components.NAV_CLEARANCE
+
+import com.tobirama.terrarium.data.DataAge
+
+import androidx.compose.foundation.layout.navigationBarsPadding
+
+import androidx.compose.runtime.LaunchedEffect
+
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+
+import androidx.compose.material3.SnackbarResult
+
+import androidx.compose.material3.SnackbarHostState
+
+import androidx.compose.material3.SnackbarHost
+
+import androidx.compose.material3.SnackbarDuration
+
+import androidx.compose.material3.Snackbar
+
 import com.tobirama.terrarium.ui.garden.skyIsDark
 
 import com.tobirama.terrarium.ui.garden.HomeScene
@@ -147,6 +167,7 @@ internal fun sourceLabel(s: PortfolioSnapshot, offline: Boolean = false): String
     }.getOrDefault("")
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: HomeState,
@@ -172,10 +193,21 @@ fun HomeScreen(
     var showTip by rememberSaveable { mutableStateOf(false) }
     var showSay by rememberSaveable { mutableStateOf(false) }
 
+    val snackbar = remember { SnackbarHostState() }
+    var pulling by remember { mutableStateOf(false) }
+    LaunchedEffect(state.loading) { if (!state.loading) pulling = false }
+    LaunchedEffect(state.refreshFailures) {
+        if (state.refreshFailures > 0) {
+            val r = snackbar.showSnackbar(state.notice ?: "Couldn't refresh", actionLabel = "Retry", duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) onRefresh()
+        }
+    }
+
     Box(modifier.fillMaxSize().background(t.bg)) {
         val scroll = rememberScrollState()
         val density = androidx.compose.ui.platform.LocalDensity.current.density
         val scrimmed by remember { derivedStateOf { scroll.value > 24 * density } }
+        PullToRefreshBox(isRefreshing = pulling && state.loading, onRefresh = { pulling = true; onRefresh() }, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             if (snap == null) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
@@ -196,10 +228,7 @@ fun HomeScreen(
                 )
                 Vitals(state)
                 // Notice slot: below the stats, so the scene never shifts when one appears.
-            StatusBanner(
-                state.issue, snap?.let { lastUpdatedText(it.updatedAt) }, onRefresh,
-                Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden", message = state.notice,
-            )
+                // (Cached data shows silently; a failed refresh is a short snackbar instead.)
             onBackToWallet?.let { back ->
                 Row(
                     Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -214,6 +243,9 @@ fun HomeScreen(
                 }
             }
                 Hero(snap, currency)
+                DataAge.label(snap, java.time.Instant.now())?.let { age ->
+                    Text(age, Modifier.padding(start = 20.dp, top = 2.dp), fontFamily = Inter, fontSize = 12.sp, color = t.muted)
+                }
                 if (state.emptyWallet) {
                     // Empty wallet: the creature in a bare garden and one line.
                     EmptyWalletCard(
@@ -235,8 +267,18 @@ fun HomeScreen(
                 }
                 CoinGeckoAttribution(Modifier.padding(horizontal = 20.dp))
             }
-            Spacer(Modifier.height(104.dp))
+            Spacer(Modifier.height(NAV_CLEARANCE))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+        }
+        // A failed refresh: a short, self-dismissing note with Retry (cached data stays on screen).
+        SnackbarHost(
+            snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = NAV_CLEARANCE),
+        ) { data ->
+            Snackbar(
+                data, containerColor = t.card, contentColor = t.text, actionColor = t.accent,
+                shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(horizontal = 20.dp).border(1.dp, t.border, RoundedCornerShape(16.dp)),
+            )
         }
         Header(
             scrim = { HeaderScrim.alpha(scroll.value.toFloat(), density) },
@@ -315,12 +357,8 @@ private fun Header(
                     "Viewing ${com.tobirama.terrarium.data.ViewedWallet.short(viewing)}",
                     Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Change or stop viewing", onClick = onViewingChip),
                 )
-            } else snap?.let { sourceLabel(it, offline) }?.let { label ->
-                InfoChip(
-                    label,
-                    Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = chipAction, onClick = onChip),
-                )
             }
+            // No Cached chip on Home: cached data shows quietly; a failed refresh is a snackbar.
             CircleIconButton(Icons.Search, "Look at any wallet", onSearch)
         }
     }

@@ -75,6 +75,8 @@ data class HomeState(
     val notice: String? = null,
     /** Cold start without a cache: the labelled sample stands in while the live fetch continues. */
     val interimSample: Boolean = false,
+    /** Counts failed refreshes for a real wallet; Home shows a short "Couldn't refresh" each time it rises. */
+    val refreshFailures: Int = 0,
     /** Performance card series by period (value at today's holdings); empty = hide the card. */
     val performance: Map<PerfPeriod, List<Double>> = emptyMap(),
 ) {
@@ -205,6 +207,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             fallbackJob?.cancel()
             if (outcome != null) {
                 showFallback(outcome, wallet)
+                if (wallet != null && outcome !is PortfolioRepository.Outcome.Live) {
+                    _state.update { it.copy(refreshFailures = it.refreshFailures + 1) }
+                }
             }
             _state.update { it.copy(loading = false) }
             recompute()

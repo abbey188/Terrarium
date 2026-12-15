@@ -261,6 +261,12 @@ enum class Tab(val label: String, val icon: ImageVector) {
     STREAK("Streak", Icons.Flame), SETTINGS("Settings", Icons.Sliders),
 }
 
+/**
+ * Space the floating nav takes at the bottom (64 dp pill + 12 dp margin + a little air), not
+ * counting the system navigation inset. Scroll content ends with this plus that inset.
+ */
+val NAV_CLEARANCE = 92.dp
+
 /** Floating glass pill: active item shows a capsule with its label, others icon only. */
 @Composable
 fun FloatingNav(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
