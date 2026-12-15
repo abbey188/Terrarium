@@ -152,6 +152,10 @@ fun HomeScreen(
     viewing: String? = null,
     onViewingChip: () -> Unit = {},
     onSearch: () -> Unit = {},
+    onSeeExample: () -> Unit = {},
+    onTrySample: () -> Unit = {},
+    /** Non-null while a connected wallet is showing the sample by choice: back to the wallet. */
+    onBackToWallet: (() -> Unit)? = null,
 ) {
     val t = Terrarium.colors
     val snap = state.snapshot
@@ -175,6 +179,19 @@ fun HomeScreen(
                 state.issue, snap?.let { lastUpdatedText(it.updatedAt) }, onRefresh,
                 Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden", message = state.notice,
             )
+            onBackToWallet?.let { back ->
+                Row(
+                    Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(t.card).border(1.dp, t.border, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("You're trying sample data.", Modifier.weight(1f), fontFamily = Inter, fontSize = 13.sp, color = t.text2)
+                    Text(
+                        "Back to my wallet", Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = back).padding(6.dp),
+                        fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = t.accent,
+                    )
+                }
+            }
             if (snap == null) {
                 // Loading: skeleton dome and placeholder rows.
                 SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
@@ -194,7 +211,11 @@ fun HomeScreen(
                 Hero(snap, currency)
                 if (state.emptyWallet) {
                     // Empty wallet: the creature in a bare garden and one line.
-                    EmptyLine("Nothing is growing yet. Tokens in this wallet will sprout here.")
+                    EmptyWalletCard(
+                        state.creatureName,
+                        onExample = onSeeExample.takeIf { viewing != com.tobirama.terrarium.data.ExampleWallet.ADDRESS },
+                        onSample = onTrySample,
+                    )
                     AddWidgetCard()
                 } else {
                     ChangeRow(snap, currency) { currency = it }

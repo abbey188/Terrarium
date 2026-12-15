@@ -120,7 +120,7 @@ fun MovedScreen(
                 }
                 Spacer(Modifier.weight(1f))
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 100.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 120.dp)) {
                 Segmented(MovePeriod.entries.map { it.label }, periodIndex, { periodIndex = it }, Modifier.fillMaxWidth(), itemHeight = 40.dp, fill = true)
 
                 // hero

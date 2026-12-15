@@ -31,6 +31,7 @@ import com.tobirama.terrarium.ui.home.DemoActions
 import com.tobirama.terrarium.ui.home.DemoSheet
 import com.tobirama.terrarium.ui.home.HomeScreen
 import com.tobirama.terrarium.ui.home.HomeViewModel
+import com.tobirama.terrarium.ui.home.HomeState
 import com.tobirama.terrarium.ui.home.MovedScreen
 import com.tobirama.terrarium.ui.theme.Pixelify
 import com.tobirama.terrarium.ui.discover.DiscoverScreen
@@ -95,11 +96,14 @@ class MainActivity : ComponentActivity() {
             val viewedStore = remember { ViewedWallet(applicationContext) }
             var viewing by remember { mutableStateOf(viewedStore.get()) }
             var lookOpen by rememberSaveable { mutableStateOf(false) }
+            /** Empty wallet > Try sample data: sample for this session while staying connected. */
+            var trySample by rememberSaveable { mutableStateOf(false) }
             /** Debug extra, then a viewed address, then the connected wallet. */
             val activeWallet = debugWallet ?: viewing ?: walletState.address
             LaunchedEffect(activeWallet, walletState.restored) {
                 // Wait for the saved wallet to restore (unless an address is already explicit).
                 if (!walletState.restored && debugWallet == null && viewing == null) return@LaunchedEffect
+                trySample = false
                 home.setWallet(activeWallet)
                 home.setViewOnly(debugWallet == null && viewing != null)
             }
@@ -175,6 +179,17 @@ class MainActivity : ComponentActivity() {
                             viewing = viewing,
                             onViewingChip = { lookOpen = true },
                             onSearch = { lookOpen = true },
+                            onSeeExample = {
+                                // A demo shortcut: no hatch for the example, it gets a default name.
+                                if (names.get(com.tobirama.terrarium.data.ExampleWallet.ADDRESS) == null) {
+                                    names.set(com.tobirama.terrarium.data.ExampleWallet.ADDRESS, HomeState.DEFAULT_NAME)
+                                }
+                                viewedStore.set(com.tobirama.terrarium.data.ExampleWallet.ADDRESS)
+                                viewing = com.tobirama.terrarium.data.ExampleWallet.ADDRESS
+                            },
+                            // Sample by choice for this session; the wallet stays connected.
+                            onTrySample = { trySample = true; home.setWallet(null) },
+                            onBackToWallet = if (trySample) ({ trySample = false; home.setWallet(activeWallet) }) else null,
                         )
                         Tab.TOKENS -> {
                             val snap = state.snapshot
