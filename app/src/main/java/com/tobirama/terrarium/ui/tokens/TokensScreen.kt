@@ -55,6 +55,12 @@ import com.tobirama.terrarium.ui.components.CircleIconButton
 import com.tobirama.terrarium.ui.components.Icons
 import com.tobirama.terrarium.ui.components.MarkTile
 import com.tobirama.terrarium.ui.components.Segmented
+import com.tobirama.terrarium.ui.components.DataIssue
+import com.tobirama.terrarium.ui.components.EmptyLine
+import com.tobirama.terrarium.ui.components.SkeletonBlock
+import com.tobirama.terrarium.ui.components.SkeletonRows
+import com.tobirama.terrarium.ui.components.StatusBanner
+import com.tobirama.terrarium.ui.components.lastUpdatedText
 import com.tobirama.terrarium.ui.garden.R
 import com.tobirama.terrarium.ui.garden.TokenMark
 import com.tobirama.terrarium.ui.garden.TokenMarks
@@ -130,6 +136,8 @@ fun TokensScreen(
     expandSmall: Boolean,
     onToggleNight: () -> Unit,
     onOpen: (String) -> Unit,
+    issue: DataIssue = DataIssue.NONE,
+    onRetry: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -156,6 +164,7 @@ fun TokensScreen(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 100.dp),
             ) {
+                StatusBanner(issue, lastUpdatedText(snap.asOf), onRetry, Modifier.padding(bottom = 12.dp), what = "tokens")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val (sym, whole, cents) = heroParts(snap.totalUsd, Currency.USD, snap.fx.usdNgn)
                     Pill(t.card, t.border) {
@@ -195,12 +204,7 @@ fun TokensScreen(
                         TokenRow(h, chartFor(details[h.mint], h, "1D"), indent = 16.dp, onClick = { onOpen(h.mint) })
                     }
                 }
-                if (!any) {
-                    Text(
-                        "Nothing here today", Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                        fontFamily = Inter, fontSize = 14.sp, color = t.muted, textAlign = TextAlign.Center,
-                    )
-                }
+                if (!any) EmptyLine(if (snap.isEmpty) "No tokens in this wallet yet." else "Nothing here today.")
                 Text(
                     "Data provided by CoinGecko",
                     Modifier.padding(top = 6.dp).clickable { uri.openUri("https://www.coingecko.com") },
@@ -307,5 +311,20 @@ private fun Spark(points: List<Double>?, color: Color) {
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(path, color, style = Stroke(2.5.dp.toPx() * .875f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** Tokens tab while the first snapshot loads. */
+@Composable
+fun TokensLoading(night: Boolean, onToggleNight: () -> Unit) {
+    val t = Terrarium.colors
+    Column(Modifier.fillMaxSize().background(t.bg).statusBarsPadding().padding(horizontal = 20.dp)) {
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Tokens", Modifier.weight(1f), fontFamily = Pixelify, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = t.text)
+            CircleIconButton(if (night) Icons.Moon else Icons.Sun, "Switch between day and night theme", onToggleNight)
+        }
+        SkeletonBlock(240.dp, 32.dp, Modifier.padding(top = 4.dp), radius = 16.dp)
+        SkeletonBlock(null, 48.dp, Modifier.padding(vertical = 12.dp), radius = 16.dp)
+        SkeletonRows(5)
     }
 }

@@ -48,6 +48,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         if (newKey == key && liveData == live && _state.value.seeds.isNotEmpty()) return
         key = newKey
         live = liveData
+        _state.value = DiscoverState(loading = true)
         load(force = true)
     }
 

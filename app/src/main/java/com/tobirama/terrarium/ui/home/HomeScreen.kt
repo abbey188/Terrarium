@@ -65,6 +65,11 @@ import com.tobirama.terrarium.domain.WhatMoved
 import com.tobirama.terrarium.ui.components.ChunkyButton
 import com.tobirama.terrarium.ui.components.CircleIconButton
 import com.tobirama.terrarium.ui.components.Icons
+import com.tobirama.terrarium.ui.components.EmptyLine
+import com.tobirama.terrarium.ui.components.SkeletonBlock
+import com.tobirama.terrarium.ui.components.SkeletonDome
+import com.tobirama.terrarium.ui.components.StatusBanner
+import com.tobirama.terrarium.ui.components.lastUpdatedText
 import com.tobirama.terrarium.ui.components.InfoChip
 import com.tobirama.terrarium.ui.components.MarkTile
 import com.tobirama.terrarium.ui.components.Segmented
@@ -149,8 +154,18 @@ fun HomeScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             Spacer(Modifier.height(64.dp))
+            StatusBanner(
+                state.issue, snap?.let { lastUpdatedText(it.asOf) }, onRefresh,
+                Modifier.padding(horizontal = 20.dp, vertical = 4.dp), what = "garden",
+            )
             if (snap == null) {
-                Box(Modifier.fillMaxWidth().height(324.dp)) // loading; skeleton dome comes with the states pass
+                // Loading: skeleton dome and placeholder rows.
+                SkeletonDome(Modifier.align(Alignment.CenterHorizontally))
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SkeletonBlock(200.dp, 56.dp)
+                    SkeletonBlock(null, 20.dp)
+                    SkeletonBlock(null, 96.dp, radius = 20.dp)
+                }
             } else {
                 Dome(state, snap, currency, selected, showTip, showSay,
                     onSelect = { selected = if (selected == it) null else it; showSay = false },
@@ -160,10 +175,15 @@ fun HomeScreen(
                 )
                 Vitals(state)
                 Hero(snap, currency)
-                ChangeRow(snap, currency) { currency = it }
-                Allocation(snap, selected) { selected = if (selected == it) null else it; showSay = false }
-                MovedCard(snap, currency)
-                snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
+                if (state.emptyWallet) {
+                    // Empty wallet: the creature in a bare garden and one line.
+                    EmptyLine("Nothing is growing yet. Tokens in this wallet will sprout here.")
+                } else {
+                    ChangeRow(snap, currency) { currency = it }
+                    Allocation(snap, selected) { selected = if (selected == it) null else it; showSay = false }
+                    MovedCard(snap, currency)
+                    snap.tokens.firstOrNull { it.risky }?.let { WeedCard(it) { onOpenToken(it.mint) } }
+                }
                 CoinGeckoLine()
             }
             Spacer(Modifier.height(104.dp))

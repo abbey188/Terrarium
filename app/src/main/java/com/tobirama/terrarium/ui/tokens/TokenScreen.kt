@@ -63,6 +63,8 @@ import com.tobirama.terrarium.domain.RiskSignals
 import com.tobirama.terrarium.domain.Verdict
 import com.tobirama.terrarium.ui.components.Icons
 import com.tobirama.terrarium.ui.components.Segmented
+import com.tobirama.terrarium.ui.components.ErrorCard
+import com.tobirama.terrarium.ui.components.SkeletonBlock
 import com.tobirama.terrarium.ui.garden.TokenMarks
 import com.tobirama.terrarium.ui.garden.drawMark
 import com.tobirama.terrarium.ui.home.Currency
@@ -128,6 +130,10 @@ fun TokenScreen(
     onToggleNight: () -> Unit,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
+    /** Live mode: this token's detail is being fetched / failed to fetch. */
+    detailLoading: Boolean = false,
+    detailFailed: Boolean = false,
+    onRetryDetail: () -> Unit = {},
 ) {
     val t = Terrarium.colors
     val h = snap.tokens.firstOrNull { it.mint == mint } ?: return onBackMissing(onBack)
@@ -223,20 +229,31 @@ fun TokenScreen(
                         }
                     }
                 }
-                PriceChart(chart, lineColor, tf, "$name price chart, ${pct(move)} over the ${TF_WORD[tf]}")
-                Segmented(TIMEFRAMES, tfIndex, { tfIndex = it }, Modifier.fillMaxWidth().padding(top = 8.dp), itemHeight = 40.dp, fill = true)
+                if (d == null && detailLoading) {
+                    // Loading: chart and stats placeholders.
+                    SkeletonBlock(null, 184.dp, Modifier.padding(top = 8.dp), radius = 16.dp)
+                    SkeletonBlock(null, 48.dp, Modifier.padding(top = 8.dp), radius = 16.dp)
+                    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SkeletonBlock(null, 72.dp, Modifier.weight(1f), radius = 20.dp); SkeletonBlock(null, 72.dp, Modifier.weight(1f), radius = 20.dp)
+                    }
+                } else if (d == null && detailFailed) {
+                    ErrorCard("Couldn't load the chart and stats for ${h.symbol}.", onRetryDetail, Modifier.padding(top = 12.dp))
+                } else {
+                    PriceChart(chart, lineColor, tf, "$name price chart, ${pct(move)} over the ${TF_WORD[tf]}")
+                    Segmented(TIMEFRAMES, tfIndex, { tfIndex = it }, Modifier.fillMaxWidth().padding(top = 8.dp), itemHeight = 40.dp, fill = true)
 
-                // stats
-                val stats = listOf(
-                    "Market cap" to d?.marketCapUsd?.let(RiskSignals::compactUsd),
-                    "24h volume" to d?.volume24hUsd?.let(RiskSignals::compactUsd),
-                    "Holders" to d?.holders?.let { RiskSignals.compact(it.toDouble()) },
-                    "Liquidity" to d?.liquidityUsd?.let(RiskSignals::compactUsd),
-                )
-                Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    stats.chunked(2).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { (label, value) -> StatCard(label, value ?: "--", Modifier.weight(1f)) }
+                    // stats
+                    val stats = listOf(
+                        "Market cap" to d?.marketCapUsd?.let(RiskSignals::compactUsd),
+                        "24h volume" to d?.volume24hUsd?.let(RiskSignals::compactUsd),
+                        "Holders" to d?.holders?.let { RiskSignals.compact(it.toDouble()) },
+                        "Liquidity" to d?.liquidityUsd?.let(RiskSignals::compactUsd),
+                    )
+                    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        stats.chunked(2).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                row.forEach { (label, value) -> StatCard(label, value ?: "--", Modifier.weight(1f)) }
+                            }
                         }
                     }
                 }

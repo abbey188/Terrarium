@@ -8,6 +8,7 @@ import com.tobirama.terrarium.data.CreatureNames
 import com.tobirama.terrarium.data.PortfolioRepository
 import com.tobirama.terrarium.data.SampleData
 import com.tobirama.terrarium.data.Source
+import com.tobirama.terrarium.ui.components.DataIssue
 import com.tobirama.terrarium.data.SampleTokens
 import com.tobirama.terrarium.data.TokenDetail
 import com.tobirama.terrarium.data.SnapshotCache
@@ -59,7 +60,21 @@ data class HomeState(
     val loading: Boolean = false,
     /** True when a live fetch failed and we fell back (to cached or sample). */
     val offline: Boolean = false,
+    /** Token details being fetched, and ones whose fetch failed (Token screen shows retry). */
+    val detailLoading: Set<String> = emptySet(),
+    val detailFailed: Set<String> = emptySet(),
 ) {
+    /** Banner state for data screens. */
+    val issue: DataIssue
+        get() = when {
+            !offline -> DataIssue.NONE
+            snapshot?.source == Source.CACHED -> DataIssue.CACHED
+            else -> DataIssue.FALLBACK_SAMPLE
+        }
+
+    /** A real (live or cached) wallet with nothing in it. */
+    val emptyWallet: Boolean get() = snapshot?.let { it.source != Source.SAMPLE && it.isEmpty } == true
+
     companion object { const val DEFAULT_NAME = "Mochi" }
 }
 
@@ -97,7 +112,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** Wallet connected (address) or disconnected (null). A new wallet fetches right away. */
     fun setWallet(address: String?) {
         if (address == _state.value.wallet && base != null) return
-        _state.update { it.copy(wallet = address, creatureName = names.get(address) ?: HomeState.DEFAULT_NAME) }
+        // A different wallet: show the skeleton dome until its own data arrives.
+        base = null
+        _state.update {
+            it.copy(
+                wallet = address, creatureName = names.get(address) ?: HomeState.DEFAULT_NAME, snapshot = null,
+                offline = false, details = emptyMap(), detailFailed = emptySet(), detailLoading = emptySet(),
+            )
+        }
         refresh(force = true)
     }
 
@@ -144,10 +166,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** Token detail for the Token screen; sample mode already has every token's detail. */
     fun loadDetail(mint: String) {
         val s = _state.value
-        if (s.snapshot?.source == Source.SAMPLE || s.details.containsKey(mint)) return
+        if (s.snapshot?.source == Source.SAMPLE || s.details.containsKey(mint) || mint in s.detailLoading) return
+        _state.update { it.copy(detailLoading = it.detailLoading + mint, detailFailed = it.detailFailed - mint) }
         viewModelScope.launch {
-            val d = repo.token(mint) ?: return@launch
-            _state.update { it.copy(details = it.details + (mint to d)) }
+            val d = repo.token(mint)
+            _state.update {
+                if (d != null) it.copy(details = it.details + (mint to d), detailLoading = it.detailLoading - mint)
+                else it.copy(detailLoading = it.detailLoading - mint, detailFailed = it.detailFailed + mint)
+            }
         }
     }
 

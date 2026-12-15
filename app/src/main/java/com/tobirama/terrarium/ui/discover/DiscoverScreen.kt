@@ -57,6 +57,9 @@ import com.tobirama.terrarium.ui.components.ChunkyButton
 import com.tobirama.terrarium.ui.components.CircleIconButton
 import com.tobirama.terrarium.ui.components.Icons
 import com.tobirama.terrarium.ui.components.MarkTile
+import com.tobirama.terrarium.ui.components.DataIssue
+import com.tobirama.terrarium.ui.components.SkeletonRows
+import com.tobirama.terrarium.ui.components.StatusBanner
 import com.tobirama.terrarium.ui.garden.TokenMarks
 import com.tobirama.terrarium.ui.theme.Brand
 import com.tobirama.terrarium.ui.theme.Doto
@@ -186,6 +189,10 @@ fun DiscoverScreen(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 100.dp),
             ) {
+                StatusBanner(
+                    if (state.offline) DataIssue.FALLBACK_SAMPLE else DataIssue.NONE, null, onRefresh,
+                    Modifier.padding(bottom = 8.dp), message = "Couldn't reach Discover. Showing sample seeds.",
+                )
                 if (tab == 0) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Filter.entries.forEachIndexed { i, f ->
@@ -207,7 +214,8 @@ fun DiscoverScreen(
                         Filter.NEW -> state.seeds.filter { it.isNew }.sortedByDescending { it.poolCreatedAt ?: "" }
                         Filter.HEALTHY -> state.seeds.filter { (it.gtScore ?: 0) >= RiskSignals.HEALTHY_GT && !it.isHoneypot }.sortedByDescending { it.gtScore ?: 0 }
                     }
-                    if (list.isEmpty() && !state.loading) Empty("Nothing to plant here right now.")
+                    if (state.loading && state.seeds.isEmpty()) Column(Modifier.padding(top = 4.dp)) { SkeletonRows(3, rowHeight = 132.dp) }
+                    else if (list.isEmpty()) Empty("Nothing to plant here right now.")
                     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         list.forEach { s -> SeedCard(s, planted = state.planted.any { it.mint == s.mint }) { onPlant(s) } }
                     }

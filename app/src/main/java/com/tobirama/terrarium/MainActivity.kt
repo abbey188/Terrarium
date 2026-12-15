@@ -36,6 +36,7 @@ import com.tobirama.terrarium.ui.discover.DiscoverScreen
 import com.tobirama.terrarium.ui.discover.DiscoverViewModel
 import com.tobirama.terrarium.ui.tokens.TokenScreen
 import com.tobirama.terrarium.ui.tokens.TokensScreen
+import com.tobirama.terrarium.ui.tokens.TokensLoading
 import com.tobirama.terrarium.ui.widgets.WidgetsScreen
 import com.tobirama.terrarium.widget.RefreshWorker
 import com.tobirama.terrarium.ui.theme.Terrarium
@@ -151,14 +152,17 @@ class MainActivity : ComponentActivity() {
                         Tab.TOKENS -> {
                             val snap = state.snapshot
                             val mint = openMint
-                            if (snap == null) ComingSoon(tab)
+                            if (snap == null) TokensLoading(state.night, home::toggleNight)
                             else if (mint != null && mint != "small") TokenScreen(
                                 snap, mint, state.details, state.night, home::toggleNight,
                                 onBack = { openMint = null }, onOpen = { openMint = it },
+                                detailLoading = mint in state.detailLoading, detailFailed = mint in state.detailFailed,
+                                onRetryDetail = { home.loadDetail(mint) },
                             )
                             else TokensScreen(
                                 snap, state.details, state.night, expandSmall = mint == "small",
                                 onToggleNight = home::toggleNight, onOpen = { openMint = it },
+                                issue = state.issue, onRetry = { home.refresh(force = true) },
                             )
                         }
                         Tab.WIDGETS -> WidgetsScreen(state, discoverState.planted.hashCode(), home::toggleNight, home::setWeather)
